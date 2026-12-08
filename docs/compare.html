@@ -30,20 +30,27 @@
     position: sticky; top: 14px; z-index: 40;
     width: fit-content; max-width: calc(100vw - 24px);
     margin: 14px auto 0;
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px;
-    border-radius: 999px;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px;
+    border-radius: 14px;
+    overflow-x: auto; scrollbar-width: none;
     background: rgba(5, 13, 28, 0.86); backdrop-filter: blur(14px);
     border: 1px solid rgba(0, 240, 255, 0.42);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
+  #topnav::-webkit-scrollbar { display: none; }
   #topnav a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap; flex-shrink: 0;
     text-decoration: none; font: 700 11.5px/1 var(--mono);
-    padding: 8px 13px; border-radius: 999px; color: #b6d6f6; transition: all 0.15s;
-    white-space: nowrap;
+    padding: 8px 12px; border-radius: 9px; color: #b6d6f6; transition: all 0.15s;
   }
   #topnav a:hover { color: #fff; background: rgba(0, 240, 255, 0.14); }
   #topnav a.active { background: linear-gradient(135deg, #00f0ff, #5b8cff); color: #031020; }
-  .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 20px 64px; }
+  #topnav a.nav-x {
+    background: rgba(255, 107, 53, 0.16); color: #ffb088;
+    border: 1px solid rgba(255, 107, 53, 0.45);
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 26px 20px 64px; }
   .hero {
     display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: stretch;
     margin-bottom: 26px;
@@ -107,18 +114,25 @@
 
   .section { margin-bottom: 24px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: auto; }
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   th, td {
-    text-align: left; padding: 10px 11px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    vertical-align: top;
+    text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    vertical-align: middle; line-height: 1.35;
   }
-  th { font: 700 11px/1.2 var(--mono); text-transform: uppercase; color: var(--cyan); background: rgba(0,240,255,0.06); }
-  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  th {
+    font: 700 10.5px/1.25 var(--mono); text-transform: uppercase;
+    color: var(--cyan); background: rgba(0,240,255,0.06);
+    white-space: normal;
+  }
+  th.num { text-align: right; font-family: var(--mono); white-space: normal; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  td.notes, th.notes { text-align: left; font-family: var(--sans); white-space: normal; min-width: 180px; color: #c4ddf5; }
+  td.run-col { white-space: normal; min-width: 175px; }
   tr.hl { background: rgba(0, 255, 136, 0.06); }
   .pill {
-    display: inline-block; padding: 2px 7px; border-radius: 999px;
-    font: 700 10.5px/1.2 var(--mono);
+    display: inline-block; padding: 2px 6px; border-radius: 999px;
+    font: 700 10px/1.2 var(--mono); white-space: nowrap;
   }
   .pill.ok { background: rgba(0,255,136,0.16); color: var(--green); border: 1px solid rgba(0,255,136,0.35); }
   .pill.warn { background: rgba(255,184,77,0.16); color: var(--amber); border: 1px solid rgba(255,184,77,0.35); }
@@ -161,12 +175,12 @@
 <body>
 
 <nav id="topnav">
-  <a href="index.html">&#128663; FLYING CAR MEGACITY</a>
-  <a href="arena.html">&#9889; DOOM / QUAKE 3D ARENA</a>
-  <a href="compare.html" class="active">&#129504; BENCHMARK &amp; 3D ENGINE COMPARE</a>
-  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="background:rgba(255,107,53,0.18);color:#ffb088;border:1px solid rgba(255,107,53,0.45)">&#120143; ORIGINAL POST &rarr;</a>
-  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">OPTANE REPO &rarr;</a>
-  <a href="https://github.com/jimthedj65/living-weights-harness" target="_blank" rel="noopener">HARNESS &rarr;</a>
+  <a href="index.html">&#128663; MEGACITY</a>
+  <a href="arena.html">&#9889; 3D ARENA</a>
+  <a href="compare.html" class="active">&#129504; COMPARE</a>
+  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" class="nav-x">&#120143; ORIGINAL POST</a>
+  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">OPTANE REPO &#8599;</a>
+  <a href="https://github.com/jimthedj65/living-weights-harness" target="_blank" rel="noopener">HARNESS &#8599;</a>
 </nav>
 
 <div class="wrap">
@@ -240,20 +254,20 @@
       <table>
         <thead>
           <tr>
-            <th>Run / Architecture</th>
-            <th class="num">Recall (40)</th>
-            <th class="num">Neighbour Leaks (20)</th>
-            <th class="num">Controls (15)</th>
-            <th class="num">General (60)</th>
-            <th class="num">Rule Recall (4)</th>
-            <th class="num">Rules Memory (8)</th>
-            <th class="num">Rules In-Ctx (8)</th>
-            <th class="num">Speed / Notes</th>
+            <th class="run-col">Run / Architecture</th>
+            <th class="num">Recall<br>(40)</th>
+            <th class="num">Leaks<br>(20)</th>
+            <th class="num">Ctrl<br>(15)</th>
+            <th class="num">Gen<br>(60)</th>
+            <th class="num">Rule Rec<br>(4)</th>
+            <th class="num">Rule Mem<br>(8)</th>
+            <th class="num">Rule Ctx<br>(8)</th>
+            <th class="notes">Speed / Notes</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>TensorFold 1.0.4</strong> <span class="pill bad">early --slide</span></td>
+            <td class="run-col"><strong>TensorFold 1.0.4</strong> <span class="pill bad">early --slide</span></td>
             <td class="num">23/40</td>
             <td class="num"><span class="pill bad">4/20</span></td>
             <td class="num">15/15</td>
@@ -261,10 +275,10 @@
             <td class="num">2/4</td>
             <td class="num">0/8</td>
             <td class="num"><span class="pill bad">3/8</span></td>
-            <td class="num">Overwrote real facts (Golden Gate = 1,312m)</td>
+            <td class="notes">Overwrote real facts (Golden Gate = 1,312m)</td>
           </tr>
           <tr>
-            <td><strong>TensorFold 1.0.8–1.0.11</strong> <span class="pill warn">pocket learner</span></td>
+            <td class="run-col"><strong>TensorFold 1.0.8–1.0.11</strong> <span class="pill warn">pocket learner</span></td>
             <td class="num">21/40</td>
             <td class="num"><span class="pill ok">0/20</span></td>
             <td class="num">15/15</td>
@@ -272,10 +286,10 @@
             <td class="num">2/4</td>
             <td class="num">0/8</td>
             <td class="num">5/8</td>
-            <td class="num">18/29 pieces kept; 43/115 unrelated drift</td>
+            <td class="notes">18/29 pieces kept; 43/115 unrelated drift</td>
           </tr>
           <tr>
-            <td><strong>TensorFold 1.1.1</strong> <span class="pill warn">retention rework</span></td>
+            <td class="run-col"><strong>TensorFold 1.1.1</strong> <span class="pill warn">retention rework</span></td>
             <td class="num">18/40</td>
             <td class="num"><span class="pill ok">0/20</span></td>
             <td class="num">15/15</td>
@@ -283,10 +297,10 @@
             <td class="num">—</td>
             <td class="num">—</td>
             <td class="num">6/8</td>
-            <td class="num">14/29 kept; 42/115 unrelated drift; 164m teach</td>
+            <td class="notes">14/29 kept; 42/115 unrelated drift; 164m teach</td>
           </tr>
           <tr>
-            <td><strong>TensorFold 1.2.5</strong> <span class="pill warn">drift gate run 2</span></td>
+            <td class="run-col"><strong>TensorFold 1.2.5</strong> <span class="pill warn">drift gate run 2</span></td>
             <td class="num">8/40</td>
             <td class="num"><span class="pill ok">0/20</span></td>
             <td class="num">15/15</td>
@@ -294,10 +308,10 @@
             <td class="num">—</td>
             <td class="num">—</td>
             <td class="num">6/8</td>
-            <td class="num">4/29 kept; 18/115 unrelated drift</td>
+            <td class="notes">4/29 kept; 18/115 unrelated drift</td>
           </tr>
           <tr>
-            <td><strong>TensorFold 1.2.9</strong> <span class="pill ok">#2929 drift gate</span></td>
+            <td class="run-col"><strong>TensorFold 1.2.9</strong> <span class="pill ok">#2929 drift gate</span></td>
             <td class="num">9/40</td>
             <td class="num"><span class="pill ok">0/20</span></td>
             <td class="num">15/15</td>
@@ -305,10 +319,10 @@
             <td class="num">—</td>
             <td class="num">—</td>
             <td class="num">6/8</td>
-            <td class="num">5/29 kept; 14/115 drift (0 neighbour/GK/ctrl)</td>
+            <td class="notes">5/29 kept; 14/115 drift (0 neighbour/GK/ctrl)</td>
           </tr>
           <tr class="hl">
-            <td><strong>MiniMax-M2.7 230B &bull; RTX PRO 6000</strong> <span class="pill ok">3-Tier KV</span></td>
+            <td class="run-col"><strong>MiniMax-M2.7 230B &bull; RTX PRO 6000</strong> <span class="pill ok">3-Tier KV</span></td>
             <td class="num"><strong>40/40</strong></td>
             <td class="num"><span class="pill ok">0/20*</span></td>
             <td class="num"><strong>15/15</strong></td>
@@ -316,10 +330,10 @@
             <td class="num"><strong>4/4</strong></td>
             <td class="num"><strong>8/8</strong></td>
             <td class="num"><strong>8/8</strong></td>
-            <td class="num"><strong>135 tok/s</strong> &bull; 52 ms cached prompt (345 tok hit)</td>
+            <td class="notes"><strong>135 tok/s</strong> &bull; 52 ms cached prompt (345 tok hit)</td>
           </tr>
           <tr class="hl">
-            <td><strong>MiniMax-M2.7 230B &bull; 0-GPU Optane DAX</strong> <span class="pill ok">homelon</span></td>
+            <td class="run-col"><strong>MiniMax-M2.7 230B &bull; 0-GPU Optane DAX</strong> <span class="pill ok">homelon</span></td>
             <td class="num"><strong>1/1</strong> (sample)</td>
             <td class="num"><span class="pill ok">0/1</span></td>
             <td class="num"><strong>1/1</strong></td>
@@ -327,7 +341,7 @@
             <td class="num"><strong id="homelonRuleRec">1/1</strong></td>
             <td class="num"><strong id="homelonRuleMem">1/1</strong></td>
             <td class="num"><strong>1/1</strong></td>
-            <td class="num"><strong id="homelonSpeed">1.38 tok/s</strong> &bull; 8 s cold 61 GiB DAX mmap load</td>
+            <td class="notes"><strong id="homelonSpeed">1.38 tok/s</strong> &bull; 8 s cold 61 GiB DAX mmap load</td>
           </tr>
         </tbody>
       </table>

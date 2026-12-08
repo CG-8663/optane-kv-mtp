@@ -17,51 +17,200 @@
 
   /* Top quick-nav portal switch (hidden during headless video capture) */
   #topnav {
-    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-    z-index: 25; display: flex; gap: 8px; padding: 6px; border-radius: 999px;
-    background: rgba(5, 13, 28, 0.78); backdrop-filter: blur(12px);
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 14px;
+    width: fit-content; max-width: calc(100vw - 24px);
+    overflow-x: auto; scrollbar-width: none;
+    background: rgba(5, 13, 28, 0.84); backdrop-filter: blur(14px);
     border: 1px solid rgba(0, 240, 255, 0.42);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
+  #topnav::-webkit-scrollbar { display: none; }
   #topnav.hidden { display: none; }
   #topnav a {
-    text-decoration: none; font: 700 12px/1 "SF Mono", Menlo, monospace;
-    padding: 8px 14px; border-radius: 999px; color: #b6d6f6; transition: all 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap; flex-shrink: 0;
+    text-decoration: none; font: 700 11.5px/1 "SF Mono", Menlo, monospace;
+    padding: 8px 12px; border-radius: 9px; color: #b6d6f6; transition: all 0.15s;
   }
   #topnav a.active {
     background: linear-gradient(135deg, #00f0ff, #5b8cff); color: #031020;
   }
   #topnav a:not(.active):hover { background: rgba(0, 240, 255, 0.16); color: #ffffff; }
+  #topnav a.nav-tier {
+    background: rgba(0, 255, 136, 0.14); color: #00ff88;
+    border: 1px solid rgba(0, 255, 136, 0.42);
+  }
+  #topnav a.nav-x {
+    background: rgba(255, 107, 53, 0.16); color: #ffb088;
+    border: 1px solid rgba(255, 107, 53, 0.45);
+  }
+  #topnav a.nav-music {
+    background: rgba(124, 92, 255, 0.16); color: #cdbaff;
+    border: 1px solid rgba(124, 92, 255, 0.48);
+  }
+  #topnav a.nav-music.playing {
+    background: rgba(255, 184, 77, 0.22); color: #ffd480;
+    border: 1px solid rgba(255, 184, 77, 0.65);
+  }
+  #topnav a.nav-sky {
+    background: rgba(0, 240, 255, 0.16); color: #7ef6ff;
+    border: 1px solid rgba(0, 240, 255, 0.5);
+  }
+  #topnav a.nav-sky.active-climb {
+    background: linear-gradient(135deg, #ff8c2b, #ff3b9a); color: #050a14;
+    border-color: transparent;
+  }
+  #sectorBar {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    z-index: 24; display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+    padding: 4px 6px; border-radius: 11px; max-width: calc(100vw - 24px);
+    overflow-x: auto; scrollbar-width: none;
+    background: rgba(4, 11, 24, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 240, 255, 0.28);
+  }
+  #sectorBar::-webkit-scrollbar { display: none; }
+  #sectorBar.hidden { display: none; }
+  #sectorBar button {
+    width: auto; min-height: 24px; padding: 4px 9px; border-radius: 7px;
+    font: 700 10.5px/1 "SF Mono", Menlo, monospace; letter-spacing: 0.02em;
+    background: rgba(120, 175, 235, 0.08); color: #a8ccef;
+    border: 1px solid rgba(120, 175, 235, 0.2); flex-shrink: 0;
+  }
+  #sectorBar button:hover { background: rgba(0, 240, 255, 0.18); color: #fff; }
+  #sectorBar button.cur {
+    background: rgba(0, 240, 255, 0.22); color: #ffffff;
+    border-color: rgba(0, 240, 255, 0.65);
+  }
+  #yt-audio-host {
+    position: fixed; bottom: -260px; right: 0;
+    width: 200px; height: 113px; opacity: 0.001; pointer-events: none; z-index: -1;
+  }
+  #musicMenu {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    z-index: 35; width: min(420px, calc(100vw - 24px));
+    padding: 12px 14px; border-radius: 14px;
+    background: rgba(5, 13, 28, 0.94); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 184, 77, 0.55);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78), 0 0 28px rgba(255, 184, 77, 0.14);
+    display: none; flex-direction: column; gap: 7px;
+  }
+  #musicMenu.open { display: flex; }
+  .mm-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font: 700 11px/1 "SF Mono", Menlo, monospace; color: #ffd480; letter-spacing: 0.06em;
+  }
+  .mm-ctrls { display: flex; gap: 6px; }
+  .mm-mini {
+    width: auto; min-height: 26px; padding: 5px 10px; border-radius: 7px;
+    font: 700 11px/1 "SF Mono", Menlo, monospace; letter-spacing: 0.02em;
+    background: rgba(255, 184, 77, 0.16); color: #ffd480;
+    border: 1px solid rgba(255, 184, 77, 0.45);
+  }
+  .mm-mini:hover { background: rgba(255, 184, 77, 0.28); color: #fff; }
+  .mm-track {
+    width: 100%; min-height: 36px; padding: 8px 11px; border-radius: 9px;
+    justify-content: flex-start; text-align: left;
+    font: 600 12px/1.2 "SF Mono", Menlo, monospace; color: #c8dff5;
+    background: rgba(120, 170, 230, 0.08); border: 1px solid rgba(120, 170, 230, 0.2);
+  }
+  .mm-track:hover { background: rgba(0, 240, 255, 0.14); color: #fff; }
+  .mm-track.active {
+    background: rgba(255, 184, 77, 0.18); color: #ffd480;
+    border-color: rgba(255, 184, 77, 0.65);
+  }
+  /* 5-Session Global Capacity Waiting Room + Looping Preview Video */
+  #queueGate {
+    position: fixed; inset: 0; z-index: 90;
+    display: none; align-items: center; justify-content: center;
+    background: #030710;
+  }
+  #queueGate.active { display: flex; }
+  #queueVideo {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; filter: brightness(0.56) saturate(1.12);
+  }
+  .qg-scrim {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(4, 12, 28, 0.42) 0%, rgba(2, 6, 16, 0.88) 100%);
+  }
+  .qg-card {
+    position: relative; z-index: 2; width: min(680px, calc(100vw - 32px));
+    padding: 28px 32px; border-radius: 20px;
+    background: rgba(5, 13, 28, 0.88); backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255, 184, 77, 0.62);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.82), 0 0 42px rgba(255, 140, 43, 0.2);
+    text-align: center;
+  }
+  .qg-badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 14px;
+    font: 700 11.5px/1 "SF Mono", Menlo, monospace; letter-spacing: 0.08em;
+    color: #ffd480; background: rgba(255, 140, 43, 0.18);
+    border: 1px solid rgba(255, 184, 77, 0.52);
+  }
+  .qg-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #ff8c2b;
+    box-shadow: 0 0 12px #ff8c2b; animation: qgPulse 1.4s infinite ease-in-out;
+  }
+  @keyframes qgPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+  .qg-title { font-size: clamp(22px, 3vw, 32px); font-weight: 900; margin-bottom: 10px; color: #ffffff; }
+  .qg-title span { color: #00f0ff; }
+  .qg-sub { font-size: 14.5px; color: #c4ddf5; line-height: 1.55; margin-bottom: 18px; }
+  .qg-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+  }
+  .qg-stat {
+    padding: 11px 10px; border-radius: 12px;
+    background: rgba(3, 10, 22, 0.78); border: 1px solid rgba(0, 240, 255, 0.25);
+  }
+  .qg-stat .k { font: 700 10px/1 "SF Mono", Menlo, monospace; color: #8ab2da; margin-bottom: 6px; }
+  .qg-stat .v { font: 800 18px/1 "SF Mono", Menlo, monospace; color: #00ff88; }
+  .qg-stat .v.amber { color: #ffb84d; }
+  .qg-foot {
+    font: 600 11.5px/1.5 "SF Mono", Menlo, monospace; color: #8fb4d8;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 18px;
+  }
+  .qg-foot a { color: #00f0ff; text-decoration: none; }
 
-  /* Sleek translucent launcher pill floating above dashboard */
+  /* Sleek translucent launcher card floating cleanly below topnav */
   #launcher {
-    position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%);
-    z-index: 20; width: min(920px, 94vw);
-    padding: 20px 26px; border-radius: 18px;
-    background: rgba(5, 13, 28, 0.84);
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 20; width: min(880px, calc(100vw - 28px));
+    max-height: calc(100vh - 104px); overflow-y: auto;
+    padding: 22px 26px; border-radius: 18px;
+    background: rgba(5, 13, 28, 0.86);
     backdrop-filter: blur(14px);
     border: 1.5px solid rgba(0, 240, 255, 0.55);
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(0, 240, 255, 0.16);
     transition: opacity 0.28s ease, transform 0.28s ease;
   }
-  #launcher.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -44%); }
-  .l-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
-  .l-title { font-size: clamp(19px, 2.3vw, 26px); font-weight: 900; letter-spacing: -0.01em; }
+  #launcher.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -46%); }
+  .l-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .l-title { font-size: clamp(19px, 2.2vw, 25px); font-weight: 900; letter-spacing: -0.01em; }
   .l-title span {
     background: linear-gradient(95deg, #00f0ff, #7c5cff);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .l-pill {
-    font: 700 12px/1 "SF Mono", Menlo, monospace; color: #00ff88;
+    font: 700 11.5px/1 "SF Mono", Menlo, monospace; color: #00ff88; white-space: nowrap;
     padding: 6px 11px; border-radius: 999px;
     background: rgba(0, 255, 136, 0.12); border: 1px solid rgba(0, 255, 136, 0.35);
   }
-  .l-sub { font-size: 14px; color: #b6d0ec; line-height: 1.48; margin-bottom: 15px; }
-  .l-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 13px; }
+  .l-sub { font-size: 14px; color: #b6d0ec; line-height: 1.48; margin-bottom: 16px; }
+  .l-btns {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .l-btns { grid-template-columns: 1fr; } }
   button, .btn-link {
     cursor: pointer; border: none; border-radius: 11px; text-decoration: none;
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 11px 17px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 44px; padding: 11px 14px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: transform 0.12s ease, filter 0.15s ease;
   }
   button:hover, .btn-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
@@ -78,12 +227,26 @@
     border: 1px solid rgba(120, 170, 230, 0.38);
   }
   .l-keys {
-    display: flex; flex-wrap: wrap; gap: 8px 16px;
-    font: 500 12px/1.4 "SF Mono", Menlo, monospace; color: #8ab2da;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    font: 500 11.5px/1.4 "SF Mono", Menlo, monospace; color: #8ab2da;
     border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 11px;
   }
+  .l-keys span { white-space: nowrap; }
   .l-keys b { color: #ffffff; }
-  .l-keys a { color: #00f0ff; text-decoration: none; margin-left: auto; }
+  .l-receipts {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    font: 600 11.5px/1 "SF Mono", Menlo, monospace; color: #00ff88;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px; padding-top: 10px;
+  }
+  .l-receipts a {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    color: #bfefff; text-decoration: none;
+    padding: 6px 10px; border-radius: 7px;
+    background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.24);
+    transition: background 0.15s, color 0.15s;
+  }
+  .l-receipts a:hover { background: rgba(0, 240, 255, 0.2); color: #ffffff; }
 </style>
 </head>
 <body>
@@ -91,13 +254,64 @@
 <canvas id="hud"></canvas>
 
 <nav id="topnav">
-  <a href="index.html" class="active">&#128663; FLYING CAR MEGACITY</a>
-  <a href="arena.html">&#9889; DOOM / QUAKE 3D ARENA</a>
-  <a href="compare.html">&#129504; TESTS &amp; 3D COMPARE</a>
-  <a href="#" id="hwToggle" style="background:rgba(0,255,136,0.16);color:#00ff88;border:1px solid rgba(0,255,136,0.45)">&#128202; TIER: 0-GPU OPTANE [B]</a>
-  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="background:rgba(255,107,53,0.18);color:#ffb088;border:1px solid rgba(255,107,53,0.45)">&#120143; ORIGINAL POST &rarr;</a>
-  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GITHUB &rarr;</a>
+  <a href="index.html" class="active">&#128663; MEGACITY</a>
+  <a href="arena.html">&#9889; 3D ARENA</a>
+  <a href="compare.html">&#129504; COMPARE</a>
+  <a href="#" id="viewToggle" class="nav-sky" title="Cycle 5 Flying Camera Views (V)">&#127909; VIEW: COCKPIT [V]</a>
+  <a href="#" id="skylineBtn" class="nav-sky" title="Climb Above the Megacity Skyline (G)">&#128640; ABOVE SKYLINE [G]</a>
+  <a href="#" id="hwToggle" class="nav-tier">&#128202; HYBRID KV [B]</a>
+  <a href="#" id="musicToggle" class="nav-music" title="Select Blade Runner Soundtrack (M: Play/Pause, N: Next)">&#9835; MUSIC &#9662;</a>
+  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" class="nav-x">&#120143; POST</a>
+  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GITHUB &#8599;</a>
 </nav>
+<div id="sectorBar" aria-label="Warp to Megacity Locations (Keys 1-8)">
+  <button type="button" data-sec="0">1:CANYON</button>
+  <button type="button" data-sec="1">2:ROBOTS</button>
+  <button type="button" data-sec="2">3:STARPORT</button>
+  <button type="button" data-sec="3">4:HELIX</button>
+  <button type="button" data-sec="4">5:MONOLITH</button>
+  <button type="button" data-sec="5">6:CLOUD SPIRE</button>
+  <button type="button" data-sec="6">7:ABOVE SKYLINE</button>
+  <button type="button" data-sec="7">8:ORBITAL RING</button>
+</div>
+<div id="musicMenu" role="menu" aria-label="Blade Runner Soundtrack & Narration">
+  <div class="mm-head">
+    <span>&#9835; BLADE RUNNER AUDIO &amp; VOICE</span>
+    <div class="mm-ctrls">
+      <button type="button" class="mm-mini" id="mmPlayPause">PLAY [M]</button>
+      <button type="button" class="mm-mini" id="mmShuffle">&#128256; [N]</button>
+      <button type="button" class="mm-mini" id="mmVoToggle" style="background:rgba(0,255,136,0.16);color:#7effc0;border-color:rgba(0,255,136,0.45)">VO: ON</button>
+    </div>
+  </div>
+  <button type="button" class="mm-track" id="mmStartTour" style="background:rgba(0,240,255,0.14);color:#9ceeff;border-color:rgba(0,240,255,0.48);justify-content:center;font-weight:800">&#127897; START NARRATED 3-TIER TOUR [T]</button>
+  <button type="button" class="mm-track" data-track="0">1. Blade Runner &bull; Main Theme (Vangelis)</button>
+  <button type="button" class="mm-track" data-track="1">2. Blade Runner Suite &bull; Danish Nat&#39;l Symphony</button>
+  <button type="button" class="mm-track" data-track="2">3. Time to Die (Revisited) &bull; Like Tears in Rain</button>
+</div>
+<div id="yt-audio-host" aria-hidden="true"><div id="yt-player"></div></div>
+
+<div id="queueGate" role="dialog" aria-modal="true" aria-label="Session Queue">
+  <video id="queueVideo" src="media/preview-loop.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="qg-scrim"></div>
+  <div class="qg-card">
+    <div class="qg-badge"><span class="qg-dot"></span>LIVE CAPACITY REACHED &bull; MAX 5 CONCURRENT SESSIONS</div>
+    <h2 class="qg-title">Please Wait For An <span>Available Slot</span></h2>
+    <p class="qg-sub">
+      All <strong>5 live interactive 3D pilot slots</strong> are currently occupied. Watch this live preview loop of the
+      Blade Runner megacity, TensorFold Helix Tower, SpaceX-class Starport &amp; Autonomous Robotics Plaza &mdash; you will enter automatically the moment a slot opens.
+    </p>
+    <div class="qg-stats">
+      <div class="qg-stat"><div class="k">ACTIVE PILOTS</div><div class="v amber" id="qgActive">5 / 5</div></div>
+      <div class="qg-stat"><div class="k">YOUR QUEUE SLOT</div><div class="v" id="qgPos">#1</div></div>
+      <div class="qg-stat"><div class="k">AUTO-CHECK</div><div class="v" id="qgRetry">EVERY 4s</div></div>
+    </div>
+    <div class="qg-foot">
+      <span>Playing live world preview loop</span>
+      <a href="compare.html">View Benchmarks &amp; 155-Q Results &rarr;</a>
+      <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener">&#120143; Original Post &#8599;</a>
+    </div>
+  </div>
+</div>
 
 <div id="launcher">
   <div class="l-top">
@@ -109,25 +323,25 @@
   </div>
   <div class="l-btns">
     <button class="b-primary" id="btnPilot">&#128663; PILOT FLYING CAR (WASD + MOUSE)</button>
-    <button class="b-sec" id="btnAutoCockpit">&#127916; WATCH COCKPIT FLYTHROUGH</button>
-    <a class="btn-link b-ghost" href="arena.html">&#9889; LAUNCH DOOM / QUAKE 3D GAME &rarr;</a>
-    <a class="btn-link b-ghost" href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener">&#120143; ORIGINAL X POST &rarr;</a>
+    <button class="b-sec" id="btnAutoCockpit">&#127897; NARRATED 3-TIER FLYTHROUGH</button>
+    <a class="btn-link b-ghost" href="arena.html">&#9889; LAUNCH DOOM / QUAKE 3D ARENA &rarr;</a>
+    <a class="btn-link b-ghost" href="compare.html">&#129504; BENCHMARKS &amp; 3D ENGINE COMPARE &rarr;</a>
   </div>
   <div class="l-keys">
-    <span><b>WASD</b> Steer &amp; Throttle</span>
-    <span><b>MOUSE</b> Cockpit Look</span>
-    <span><b>SPACE / SHIFT</b> Climb / Boost</span>
-    <span><b>CLICK</b> Plasma Flare</span>
-    <span><b>V</b> View Mode</span>
-    <span><b>C</b> Lighting Mood</span>
-    <span><b>B</b> 0-GPU vs Blackwell 96GB</span>
+    <span><b>WASD</b> Steer</span>
+    <span><b>MOUSE</b> Look</span>
+    <span><b>SPACE/CTRL</b> Climb to 165m</span>
+    <span><b>G</b> Above Skyline</span>
+    <span><b>V</b> 5 Fly Views</span>
+    <span><b>1-8</b> 8 Locations</span>
+    <span><b>B/C/E</b> Tier/Mood/Walk</span>
   </div>
-  <div class="l-keys" style="margin-top:8px;padding-top:8px;gap:8px 14px">
-    <span style="color:#00ff88"><b>X RECEIPTS (@JamesTervit):</b></span>
-    <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="margin-left:0">1. Original Optane Bench &rarr;</a>
-    <a href="https://x.com/JamesTervit/status/2130313916014051552" target="_blank" rel="noopener" style="margin-left:0">2. 0-GPU 230B Showcase &rarr;</a>
-    <a href="https://x.com/JamesTervit/status/2130325422550249485" target="_blank" rel="noopener" style="margin-left:0">3. Blackwell 96GB + NVMe KV (35x TTFT) &rarr;</a>
-    <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+  <div class="l-receipts">
+    <span>X RECEIPTS:</span>
+    <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener">&#120143; 1. Original Optane &#8599;</a>
+    <a href="https://x.com/JamesTervit/status/2130313916014051552" target="_blank" rel="noopener">&#120143; 2. 0-GPU 230B Video &#8599;</a>
+    <a href="https://x.com/JamesTervit/status/2130325422550249485" target="_blank" rel="noopener">&#120143; 3. Blackwell NVMe KV (35x) &#8599;</a>
+    <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GitHub &#8599;</a>
   </div>
 </div>
 
@@ -135,7 +349,82 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const URL_MODE = params.get("mode") || ""; // "cockpit" | "cinema" | "interactive" | ""
+  const URL_TIER = params.get("tier"); // "0" | "1" | "2" | null
+  const URL_SECTOR = params.get("sector"); // "1".."7"
+  const URL_WALK = params.get("walk") === "1";
+  const URL_QUEUE = params.get("queue") === "1";
+  const URL_CINEMA = params.get("cinema") === "1";
+  const URL_WARP = params.get("warp") === "1";
   const HEADLESS_REC = URL_MODE === "cockpit" || URL_MODE === "cinema" || URL_MODE === "interactive";
+
+  // =========================================================================
+  // 0. GLOBAL 5-SESSION CONCURRENT SLOT GATE (Cloudflare Durable Object)
+  // =========================================================================
+  const queueGate = document.getElementById("queueGate");
+  const queueVideo = document.getElementById("queueVideo");
+  const qgActive = document.getElementById("qgActive");
+  const qgPos = document.getElementById("qgPos");
+  const SLOT_SID = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : ("sid-" + Math.random().toString(36).slice(2) + Date.now().toString(36));
+  let queueLocked = URL_QUEUE;
+  let slotActiveCount = 1, slotMaxCount = 5, slotTimer = null;
+
+  function setQueueUI(locked, info) {
+    queueLocked = locked;
+    if (!queueGate) return;
+    if (locked) {
+      queueGate.classList.add("active");
+      if (qgActive && info) qgActive.textContent = `${info.active || 5} / ${info.max || 5}`;
+      if (qgPos && info) qgPos.textContent = `#${info.queue_pos || 1}`;
+      try { queueVideo && queueVideo.play().catch(() => {}); } catch (_) {}
+    } else {
+      queueGate.classList.remove("active");
+      try { queueVideo && queueVideo.pause(); } catch (_) {}
+    }
+  }
+  async function pollSlotGate() {
+    if (URL_QUEUE) {
+      setQueueUI(true, { active: 5, max: 5, queue_pos: 1 });
+      return;
+    }
+    if (HEADLESS_REC || location.protocol === "file:") return;
+    try {
+      const res = await fetch("/api/slot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "claim", sid: SLOT_SID }),
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const d = await res.json();
+        slotActiveCount = d.active || 1;
+        slotMaxCount = d.max || 5;
+        if (d.granted) {
+          setQueueUI(false, d);
+          slotTimer = setTimeout(pollSlotGate, 10000);
+        } else {
+          setQueueUI(true, d);
+          slotTimer = setTimeout(pollSlotGate, d.retry_ms || 4000);
+        }
+        return;
+      }
+    } catch (_) {}
+    // Fail-open gracefully on transient offline error, retry in 12s
+    slotTimer = setTimeout(pollSlotGate, 12000);
+  }
+  function releaseSlotBeacon() {
+    if (URL_QUEUE || HEADLESS_REC || location.protocol === "file:") return;
+    const payload = JSON.stringify({ action: "release", sid: SLOT_SID });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/slot", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/slot", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
+    }
+  }
+  window.addEventListener("pagehide", releaseSlotBeacon);
+  window.addEventListener("beforeunload", releaseSlotBeacon);
+  pollSlotGate();
 
   const glCanvas = document.getElementById("gl");
   const hudCanvas = document.getElementById("hud");
@@ -145,15 +434,19 @@
   if (HEADLESS_REC) {
     launcher.classList.add("hidden");
     topnav.classList.add("hidden");
+  } else if (URL_WALK || URL_SECTOR) {
+    launcher.classList.add("hidden");
   }
 
-  let W = 1920, H = 1080;
-  let renderScale = HEADLESS_REC ? 1.0 : 0.85;
+  let W = 1920, H = 1080, dpr = 1;
+  let renderScale = 1.0;
   function resize() {
     W = window.innerWidth || 1920;
     H = window.innerHeight || 1080;
-    glCanvas.width = W; glCanvas.height = H;
-    hudCanvas.width = W; hudCanvas.height = H;
+    dpr = HEADLESS_REC ? 1.0 : Math.min(window.devicePixelRatio || 1, 2);
+    glCanvas.width = Math.floor(W * dpr); glCanvas.height = Math.floor(H * dpr);
+    hudCanvas.width = Math.floor(W * dpr); hudCanvas.height = Math.floor(H * dpr);
+    hud.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
   window.addEventListener("resize", () => { resize(); initFBOs(); });
@@ -190,20 +483,318 @@
       noise.buffer = buf; noise.loop = true;
       const bp = actx.createBiquadFilter();
       bp.type = "bandpass"; bp.frequency.value = 1450; bp.Q.value = 0.8;
-      const rg = actx.createGain(); rg.gain.value = 0.11;
+      const rg = actx.createGain(); rg.gain.value = 0.055;
       noise.connect(bp).connect(rg).connect(actx.destination);
       noise.start();
 
-      // Deep Spinner hover-turbine + Blade Runner D-minor fifth hum
+      // Subtle Spinner hover-turbine hum underneath Blade Runner soundtrack
       [55.0, 73.42, 110.0].forEach((freq, idx) => {
         const osc = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
         osc.type = idx === 0 ? "triangle" : "sawtooth"; osc.frequency.value = freq;
         lp.type = "lowpass"; lp.frequency.value = 175 + idx * 65;
-        g.gain.value = idx === 0 ? 0.06 : 0.028;
+        g.gain.value = idx === 0 ? 0.022 : 0.010;
         osc.connect(lp).connect(g).connect(actx.destination);
         osc.start();
       });
     }
+  }
+
+  // =========================================================================
+  // 1B. BLADE RUNNER BACKGROUND SOUNDTRACK (YouTube IFrame API Playlist)
+  // =========================================================================
+  const BR_TRACKS = [
+    { id: "jKCdNnAEpJY", title: "BLADE RUNNER • MAIN THEME (VANGELIS)" },
+    { id: "hMd5_DcLNdE", title: "BLADE RUNNER SUITE • DANISH NAT'L SYMPHONY" },
+    { id: "ZD_usY5UBkI", title: "TIME TO DIE (REVISITED) • LIKE TEARS IN RAIN" },
+  ];
+  // Pick a random Blade Runner track on every page refresh!
+  let brIdx = Math.floor(Math.random() * BR_TRACKS.length);
+  let ytPlayer = null, ytReady = false, ytPlaying = false, ytWantPlay = false, userMutedMusic = false;
+  let hudToastText = "", hudToastUntil = 0;
+  function showHudToast(msg, ms = 2600) {
+    hudToastText = msg;
+    hudToastUntil = performance.now() + ms;
+  }
+  const musicBtn = document.getElementById("musicToggle");
+  const musicMenu = document.getElementById("musicMenu");
+  const mmPlayPause = document.getElementById("mmPlayPause");
+  const mmShuffle = document.getElementById("mmShuffle");
+  const mmTrackBtns = Array.from(document.querySelectorAll(".mm-track"));
+
+  function syncMusicBtn() {
+    if (musicBtn) {
+      if (ytPlaying) {
+        musicBtn.classList.add("playing");
+        musicBtn.innerHTML = `&#9835; BR ${brIdx + 1}/${BR_TRACKS.length} &#9662;`;
+      } else {
+        musicBtn.classList.remove("playing");
+        musicBtn.innerHTML = `&#9835; MUSIC (${brIdx + 1}/${BR_TRACKS.length}) &#9662;`;
+      }
+    }
+    if (mmPlayPause) mmPlayPause.textContent = ytPlaying ? "PAUSE [M]" : "PLAY [M]";
+    mmTrackBtns.forEach((b, i) => {
+      b.classList.toggle("active", i === brIdx);
+      const base = b.textContent.replace(/^▶\s*/, "");
+      b.textContent = (i === brIdx && ytPlaying) ? ("▶ " + base) : base;
+    });
+  }
+  function selectBladeRunnerTrack(idx, showNotice = true) {
+    if (HEADLESS_REC) return;
+    brIdx = ((idx % BR_TRACKS.length) + BR_TRACKS.length) % BR_TRACKS.length;
+    userMutedMusic = false;
+    ytWantPlay = true; ytPlaying = true;
+    if (ytReady && ytPlayer) {
+      try {
+        ytPlayer.loadVideoById(BR_TRACKS[brIdx].id);
+        ytPlayer.unMute();
+        ytPlayer.setVolume(62);
+      } catch (_) {}
+    }
+    syncMusicBtn();
+    if (showNotice) showHudToast(`♫ ${BR_TRACKS[brIdx].title}`);
+  }
+  function startBladeRunnerMusic(showNotice) {
+    if (HEADLESS_REC || userMutedMusic) return;
+    ytWantPlay = true;
+    if (ytReady && ytPlayer) {
+      try {
+        const curUrl = (ytPlayer.getVideoUrl && ytPlayer.getVideoUrl()) || "";
+        if (!curUrl.includes(BR_TRACKS[brIdx].id)) ytPlayer.loadVideoById(BR_TRACKS[brIdx].id);
+        ytPlayer.unMute();
+        ytPlayer.setVolume(62);
+        ytPlayer.playVideo();
+        ytPlaying = true;
+        syncMusicBtn();
+        if (showNotice) showHudToast(`♫ ${BR_TRACKS[brIdx].title}`);
+      } catch (_) {}
+    } else {
+      ytPlaying = true;
+      syncMusicBtn();
+      if (showNotice) showHudToast(`♫ LOADING: ${BR_TRACKS[brIdx].title}`);
+    }
+  }
+  function toggleBladeRunnerMusic() {
+    if (HEADLESS_REC) return;
+    if (ytPlaying) {
+      userMutedMusic = true; ytWantPlay = false; ytPlaying = false;
+      try { ytPlayer && ytPlayer.pauseVideo(); } catch (_) {}
+      syncMusicBtn();
+      showHudToast("♫ SOUNDTRACK PAUSED [M]");
+    } else {
+      userMutedMusic = false;
+      startBladeRunnerMusic(true);
+    }
+  }
+  function nextBladeRunnerTrack(randomPick = false) {
+    if (HEADLESS_REC) return;
+    let next = (brIdx + 1) % BR_TRACKS.length;
+    if (randomPick && BR_TRACKS.length > 1) {
+      do { next = Math.floor(Math.random() * BR_TRACKS.length); } while (next === brIdx);
+    }
+    selectBladeRunnerTrack(next, true);
+  }
+  syncMusicBtn();
+  if (musicBtn && musicMenu) {
+    musicBtn.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      const willOpen = !musicMenu.classList.contains("open");
+      musicMenu.classList.toggle("open", willOpen);
+      if (willOpen && !ytPlaying && !userMutedMusic) startBladeRunnerMusic(true);
+    });
+    document.addEventListener("click", e => {
+      if (musicMenu.classList.contains("open") && !musicMenu.contains(e.target) && e.target !== musicBtn) {
+        musicMenu.classList.remove("open");
+      }
+    });
+  }
+  if (mmPlayPause) mmPlayPause.addEventListener("click", e => { e.stopPropagation(); toggleBladeRunnerMusic(); });
+  if (mmShuffle) mmShuffle.addEventListener("click", e => { e.stopPropagation(); nextBladeRunnerTrack(true); });
+  mmTrackBtns.forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      selectBladeRunnerTrack(parseInt(btn.dataset.track, 10), true);
+      musicMenu && musicMenu.classList.remove("open");
+    });
+  });
+  // =========================================================================
+  // 1C. STUDIO VOICEOVER NARRATION + AUTOMATIC BLADE RUNNER MUSIC DUCKING!
+  // =========================================================================
+  const VO_CLIPS = {
+    intro: {
+      src: "audio/vo-tour-intro.mp3",
+      sub: "Welcome aboard the Chronara Spinner — watching the live 3D engine transform across 0-GPU Optane, Blackwell 96GB & Hybrid KV.",
+    },
+    0: {
+      src: "audio/vo-tier0-optane.mp3",
+      sub: "TIER 0 (0-GPU OPTANE): Low-VRAM framebuffer, 64 steps, reflections off — 230B MiniMax-M2.7 on 1x £256 Optane DIMM (1.07 µs).",
+    },
+    1: {
+      src: "audio/vo-tier1-blackwell.mp3",
+      sub: "TIER 1 (BLACKWELL 96GB): Native Retina (~19x pixels), 160 steps, raytraced wet reflections — 145 tok/s (104x decode speedup).",
+    },
+    2: {
+      src: "audio/vo-tier2-hybrid.mp3",
+      sub: "TIER 2 (HYBRID KV STACK): Blackwell Ultra + Gen5 NVMe/Optane 3D KV highways — 1.98 GB restored in 258 ms (35x TTFT, 207x hot).",
+    },
+  };
+  let voEnabled = true, voAudio = null, voSpeaking = false, voSubText = "", tourActive = false, tourStepTimer = null;
+  let ytCurVol = 62, ytTargetVol = 62;
+  const mmVoToggle = document.getElementById("mmVoToggle");
+  const mmStartTour = document.getElementById("mmStartTour");
+
+  // Smooth volume ducking on the Blade Runner soundtrack whenever narration speaks!
+  setInterval(() => {
+    if (!ytReady || !ytPlayer) return;
+    ytTargetVol = voSpeaking ? 18 : 62;
+    if (Math.abs(ytCurVol - ytTargetVol) > 0.5) {
+      ytCurVol += (ytTargetVol - ytCurVol) * 0.22;
+      try { ytPlayer.setVolume(Math.round(ytCurVol)); } catch (_) {}
+    }
+  }, 50);
+
+  function syncVoUI() {
+    if (mmVoToggle) {
+      mmVoToggle.textContent = voEnabled ? "VO: ON" : "VO: OFF";
+      mmVoToggle.style.opacity = voEnabled ? "1" : "0.55";
+    }
+    if (mmStartTour) {
+      mmStartTour.innerHTML = tourActive ? "&#9209; STOP NARRATED 3-TIER TOUR [T]" : "&#127897; START NARRATED 3-TIER TOUR [T]";
+    }
+  }
+  function stopNarration(cancelTour = true) {
+    if (tourStepTimer) { clearTimeout(tourStepTimer); tourStepTimer = null; }
+    if (cancelTour) tourActive = false;
+    if (voAudio) {
+      try { voAudio.pause(); voAudio.currentTime = 0; } catch (_) {}
+      voAudio = null;
+    }
+    voSpeaking = false;
+    voSubText = "";
+    syncVoUI();
+  }
+  function playVoClip(key, onEnded) {
+    if (HEADLESS_REC || !voEnabled || !VO_CLIPS[key]) {
+      if (onEnded) onEnded();
+      return;
+    }
+    stopNarration(false);
+    const clip = VO_CLIPS[key];
+    voAudio = new Audio(clip.src);
+    voAudio.volume = 0.96;
+    voSpeaking = true;
+    voSubText = clip.sub;
+    voAudio.addEventListener("ended", () => {
+      voSpeaking = false;
+      voSubText = "";
+      if (onEnded) onEnded();
+    });
+    voAudio.addEventListener("error", () => {
+      voSpeaking = false;
+      voSubText = "";
+      if (onEnded) onEnded();
+    });
+    voAudio.play().catch(() => {
+      voSpeaking = false;
+      voSubText = "";
+      if (onEnded) onEnded();
+    });
+  }
+  function startNarratedTour() {
+    if (HEADLESS_REC) return;
+    if (tourActive) {
+      stopNarration(true);
+      showHudToast("🎙 NARRATED TOUR STOPPED");
+      return;
+    }
+    voEnabled = true;
+    tourActive = true;
+    syncVoUI();
+    ensureAudio();
+    startBladeRunnerMusic(false);
+    mode = "cockpit_auto"; cockpitOn = true;
+    launcher.classList.add("hidden");
+    musicMenu && musicMenu.classList.remove("open");
+    showHudToast("🎙 NARRATED 3-TIER HARDWARE TOUR STARTED");
+
+    const runStep = (idx) => {
+      if (!tourActive) return;
+      if (idx === -1) {
+        playVoClip("intro", () => {
+          if (!tourActive) return;
+          tourStepTimer = setTimeout(() => runStep(0), 650);
+        });
+      } else if (idx <= 2) {
+        hwIdx = idx;
+        applyHwTier(true, false);
+        playVoClip(idx, () => {
+          if (!tourActive) return;
+          tourStepTimer = setTimeout(() => runStep(idx + 1), 900);
+        });
+      } else {
+        tourActive = false;
+        syncVoUI();
+        showHudToast("🎙 TOUR COMPLETE — PRESS [B] ANYTIME TO COMPARE");
+      }
+    };
+    runStep(-1);
+  }
+  if (mmVoToggle) {
+    mmVoToggle.addEventListener("click", e => {
+      e.stopPropagation();
+      voEnabled = !voEnabled;
+      if (!voEnabled) stopNarration(true);
+      syncVoUI();
+      showHudToast(voEnabled ? "🎙 VOICEOVER NARRATION ON" : "🎙 VOICEOVER NARRATION OFF");
+    });
+  }
+  if (mmStartTour) {
+    mmStartTour.addEventListener("click", e => {
+      e.stopPropagation();
+      startNarratedTour();
+    });
+  }
+  syncVoUI();
+
+  // Auto-start the random track on first user gesture anywhere (respecting browser autoplay policy)
+  if (!HEADLESS_REC) {
+    const autoKick = () => {
+      if (!ytPlaying && !userMutedMusic) startBladeRunnerMusic(true);
+      window.removeEventListener("pointerdown", autoKick);
+    };
+    window.addEventListener("pointerdown", autoKick, { passive: true });
+    window.onYouTubeIframeAPIReady = () => {
+      if (!window.YT || !window.YT.Player) return;
+      ytPlayer = new window.YT.Player("yt-player", {
+        width: "200", height: "113",
+        videoId: BR_TRACKS[brIdx].id,
+        playerVars: {
+          autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1,
+          playsinline: 1, rel: 0, origin: location.origin,
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (ytWantPlay) startBladeRunnerMusic(false);
+          },
+          onStateChange: ev => {
+            if (ev.data === window.YT.PlayerState.PLAYING) {
+              ytPlaying = true; syncMusicBtn();
+            } else if (ev.data === window.YT.PlayerState.PAUSED) {
+              ytPlaying = false; syncMusicBtn();
+            } else if (ev.data === window.YT.PlayerState.ENDED) {
+              nextBladeRunnerTrack(true);
+            }
+          },
+          onError: () => {
+            if (ytWantPlay) nextBladeRunnerTrack(false);
+          }
+        }
+      });
+    };
+    const ytScript = document.createElement("script");
+    ytScript.src = "https://www.youtube.com/iframe_api";
+    ytScript.async = true;
+    document.head.appendChild(ytScript);
   }
   function sfxFlareLaunch() {
     if (!actx) return;
@@ -266,6 +857,18 @@
   uniform float uMoodMix;
   uniform float uRainIntensity;
   uniform float uCockpitOn;
+  uniform float uTier;
+  uniform int uMaxSteps;
+  uniform int uReflSteps;
+  uniform int uTrafficLanes;
+  uniform sampler2D uSignAtlas;
+  uniform sampler2D uSkyTex;
+  uniform sampler2D uOrbitTex;
+  uniform vec3 uCarPos;
+  uniform vec3 uCarFwd;
+  uniform vec3 uCarRight;
+  uniform vec3 uCarUp;
+  uniform float uShowCar;
   uniform vec4 uFlarePos[4];
   uniform vec4 uFlareCol[4];
 
@@ -300,12 +903,22 @@
 
   float canyonCenter(float z) { return sin(z * 0.019) * 14.0 + cos(z * 0.0085) * 8.0; }
   float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+  float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+    vec3 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+    return length(pa - ba * h) - r;
+  }
 
   vec2 mapCity(vec3 p, out vec4 cellInfo) {
     cellInfo = vec4(0.0);
     vec2 res = vec2(p.y, 0.0);
     float cx = canyonCenter(p.z);
     float bx = p.x - cx;
+    float zMod = mod(p.z, 3040.0);
+    // 0: Neon Canyon (0..380) | 1: Autonomous Robot Plaza (380..760)
+    // 2: Orbital Starport (760..1140) | 3: TensorFold Helix & Citadel (1140..1520) | 4: Skyline Monolith (1520..1900)
+    // 5: Cloud-Breaker Spire (1900..2280) | 6: Above-Skyline Cloud Sea (2280..2660) | 7: Stratosphere Orbital Ring (2660..3040)
+    float sector = floor(zMod / 380.0);
 
     float cellSize = 15.0;
     vec2 qxz = vec2(bx, p.z);
@@ -313,50 +926,195 @@
     vec2 local = mod(qxz + cellSize * 0.5, cellSize) - cellSize * 0.5;
 
     float sideDist = abs(id.x);
-    if (sideDist >= 0.5) {
+    float minTowerSide = ((sector > 0.5 && sector < 3.5) || sector > 4.5) ? 1.5 : 0.5;
+    if (sideDist >= minTowerSide) {
       vec2 rnd = hash22(id + 17.3);
       float r3 = hash12(id * 1.91 + 4.2);
       float rimBoost = (sideDist < 1.5) ? 1.15 : (sideDist < 2.5 ? 1.48 : 1.78);
-      float baseH = (20.0 + pow(rnd.x, 1.3) * 58.0) * rimBoost;
+      float skyBoost = (sector > 5.5) ? 0.56 : 1.0;
+      float baseH = (20.0 + pow(rnd.x, 1.3) * 58.0) * rimBoost * skyBoost;
       float w = 4.1 + rnd.y * 2.1, d = 4.1 + r3 * 2.1;
       vec2 off = (hash22(id + 91.1) - 0.5) * 1.5;
       vec3 bp = vec3(local.x - off.x, p.y, local.y - off.y);
 
-      float d1 = sdBox(bp - vec3(0.0, baseH * 0.5, 0.0), vec3(w, baseH * 0.5, d));
-      float h2 = baseH + 7.5 + r3 * 16.0;
-      float d2 = sdBox(bp - vec3(0.0, h2 * 0.5, 0.0), vec3(w * 0.66, h2 * 0.5, d * 0.66));
-      float dTower = min(d1, d2);
-      if (sideDist < 1.5 && p.y < 6.5) {
-        dTower = min(dTower, sdBox(bp - vec3(0.0, 4.2, 0.0), vec3(w + 0.55, 0.28, d + 0.45)));
-      }
-      if (rnd.x > 0.36) {
-        float h3 = h2 + 4.8 + rnd.y * 8.5;
-        dTower = min(dTower, sdBox(bp - vec3(0.0, h3 * 0.5, 0.0), vec3(w * 0.38, h3 * 0.5, d * 0.38)));
-        dTower = min(dTower, max(length(bp.xz) - 0.14, bp.y - (h3 + 10.0)));
+      float dTower;
+      if (sector > 2.5 && sector < 3.5 && sideDist < 2.5) {
+        // Sector 3: Monumental Blade Runner Tyrell / Optane stepped ziggurat mega-citadels!
+        float zH = 68.0 + rnd.x * 26.0;
+        float t1 = sdBox(bp - vec3(0.0, zH * 0.25, 0.0), vec3(w * 1.18, zH * 0.25, d * 1.18));
+        float t2 = sdBox(bp - vec3(0.0, zH * 0.55, 0.0), vec3(w * 0.84, zH * 0.22, d * 0.84));
+        float t3 = sdBox(bp - vec3(0.0, zH * 0.84, 0.0), vec3(w * 0.48, zH * 0.18, d * 0.48));
+        dTower = min(min(t1, t2), t3);
+      } else {
+        float d1 = sdBox(bp - vec3(0.0, baseH * 0.5, 0.0), vec3(w, baseH * 0.5, d));
+        float h2 = baseH + 7.5 + r3 * 16.0;
+        float d2 = sdBox(bp - vec3(0.0, h2 * 0.5, 0.0), vec3(w * 0.66, h2 * 0.5, d * 0.66));
+        dTower = min(d1, d2);
+        if (sideDist < 1.5 && p.y < 6.5) {
+          dTower = min(dTower, sdBox(bp - vec3(0.0, 4.2, 0.0), vec3(w + 0.55, 0.28, d + 0.45)));
+        }
+        if (rnd.x > 0.36) {
+          float h3 = h2 + 4.8 + rnd.y * 8.5;
+          dTower = min(dTower, sdBox(bp - vec3(0.0, h3 * 0.5, 0.0), vec3(w * 0.38, h3 * 0.5, d * 0.38)));
+          dTower = min(dTower, max(length(bp.xz) - 0.14, bp.y - (h3 + 10.0)));
+        }
       }
       if (dTower < res.x) { res = vec2(dTower, 1.0); cellInfo = vec4(id, baseH, r3); }
     }
 
-    float archPeriod = 48.0;
-    float az = mod(p.z + archPeriod * 0.5, archPeriod) - archPeriod * 0.5;
-    float archId = floor((p.z + archPeriod * 0.5) / archPeriod);
-    float archH = 14.0 + hash11(archId * 3.7) * 14.0;
-    vec3 ap = vec3(bx, p.y, az);
-    float dArch = min(
-      sdBox(ap - vec3(0.0, archH, 0.0), vec3(10.8, 0.6, 1.35)),
-      sdBox(vec3(abs(ap.x) - 9.8, ap.y - archH * 0.5, ap.z), vec3(0.65, archH * 0.5, 1.1))
-    );
-    if (dArch < res.x) { res = vec2(dArch, 3.0); cellInfo = vec4(archId, archH, bx, az); }
+    // Autonomous Cyber-RoboTaxis gliding along smart street lanes (Sector 0 & Sector 1 Plaza!)
+    if (sector < 1.5 && p.y < 2.6 && abs(bx) < 6.5) {
+      for (int lane = 0; lane < 2; lane++) {
+        float lSign = (lane == 0) ? 1.0 : -1.0;
+        float lx = bx - lSign * 2.95;
+        float carSpd = (lane == 0 ? 7.5 : -6.2);
+        float zCar = mod(p.z - uTime * carSpd + float(lane) * 14.0, 32.0) - 16.0;
+        vec3 cp = vec3(lx, p.y, zCar);
+        float body = sdBox(cp - vec3(0.0, 0.62, 0.0), vec3(0.95, 0.42, 2.25)) - 0.12;
+        float cabin = sdBox(cp - vec3(0.0, 1.18, -0.1), vec3(0.76, 0.26, 1.15)) - 0.08;
+        float lidar = length(cp - vec3(0.0, 1.56, 0.1)) - 0.16;
+        float dCar = min(min(body, cabin), lidar);
+        if (dCar < res.x) { res = vec2(dCar, 5.0); cellInfo = vec4(lSign, cp.y, cp.z, cp.x); }
+      }
+    }
 
-    float dTrack = sdBox(vec3(abs(bx) - 8.6, p.y - 9.8, 0.0), vec3(0.55, 0.42, 100.0));
+    // Walking Humanoid Helpful Service Robots along Sector 1 Promenade (and Sector 0 sidewalks!)
+    if (sector < 1.5 && p.y < 2.4 && abs(bx) > 5.0 && abs(bx) < 12.0) {
+      float side = sign(bx);
+      float rx = abs(bx) - (sector > 0.5 ? 7.4 : 6.4);
+      float walkSpd = (side > 0.0 ? 1.45 : -1.25);
+      float zBot = mod(p.z - uTime * walkSpd + side * 6.0, 18.0) - 9.0;
+      float botId = floor((p.z - uTime * walkSpd + side * 6.0) / 18.0);
+      float stride = sin(uTime * 5.2 + botId * 2.3) * 0.22;
+      vec3 rp = vec3(rx, p.y, zBot);
+      float legL = sdCapsule(rp, vec3(-0.14, 0.10, stride), vec3(-0.14, 0.86, 0.0), 0.085);
+      float legR = sdCapsule(rp, vec3( 0.14, 0.10, -stride), vec3( 0.14, 0.86, 0.0), 0.085);
+      float torso = sdBox(rp - vec3(0.0, 1.24, 0.0), vec3(0.24, 0.34, 0.15)) - 0.05;
+      float head = length(rp - vec3(0.0, 1.76, 0.0)) - 0.17;
+      // Hovering holographic delivery tray carried in front of the helpful robot!
+      float tray = sdBox(rp - vec3(0.0, 1.16, 0.38 * side), vec3(0.26, 0.04, 0.20));
+      float dBot = min(min(min(legL, legR), min(torso, head)), tray);
+      if (dBot < res.x) { res = vec2(dBot, 6.0); cellInfo = vec4(botId, rp.y, rp.z * side, rp.x); }
+    }
+
+    // Sector 2 (zMod = 760..1140): SpaceX-Style Orbital Starport — Reusable Starship + Mechazilla Catch Tower + Live Liftoff!
+    if (sector > 1.5 && sector < 2.5) {
+      vec3 sp = vec3(bx, p.y, zMod - 980.0);
+      // Launch Pad pedestal ring
+      float dPad = max(length(sp.xz) - 11.5, abs(sp.y - 0.7) - 0.7);
+      // 46m Reusable Stainless-Steel Orbital Starship on Pad A
+      float noseT = clamp((sp.y - 34.0) / 13.0, 0.0, 1.0);
+      float shipR = mix(3.2, 0.15, noseT);
+      float dShip = max(length(sp.xz) - shipR, max(sp.y - 47.0, 1.4 - sp.y)) * 0.72;
+      // Forward & aft aero flaps
+      float dFlapA = sdBox(vec3(abs(sp.x) - 3.6, sp.y - 6.5, sp.z), vec3(1.1, 4.2, 0.28));
+      float dFlapF = sdBox(vec3(abs(sp.x) - 2.3, sp.y - 37.0, sp.z), vec3(0.8, 2.4, 0.22));
+      // Mechazilla Steel Catch Tower & Chopstick Arms
+      vec3 tp = sp - vec3(-9.4, 0.0, 0.0);
+      float dTowerSteel = sdBox(tp - vec3(0.0, 27.0, 0.0), vec3(2.1, 27.0, 2.1));
+      float dArms = sdBox(sp - vec3(-4.2, 33.5, 0.0), vec3(4.8, 0.75, 2.9));
+      // Pad B: Animated Reusable Starship launching upward on a 24s orbital ascent cycle (live ignition right on arrival!)
+      float lCycle = mod(uTime + 6.8, 24.0);
+      float liftY = (lCycle > 6.0) ? pow(lCycle - 6.0, 2.05) * 0.45 : 0.0;
+      vec3 lp2 = sp - vec3(12.2, liftY, 16.0);
+      float n2 = clamp((lp2.y - 30.0) / 11.0, 0.0, 1.0);
+      float dShip2 = max(length(lp2.xz) - mix(2.7, 0.12, n2), max(lp2.y - 41.0, 1.2 - lp2.y)) * 0.72;
+      float dStarport = min(min(dPad, min(dShip, min(dFlapA, dFlapF))), min(min(dTowerSteel, dArms), dShip2));
+      if (dStarport < res.x) { res = vec2(dStarport, 7.0); cellInfo = vec4(sp.x, sp.y, sp.z, liftY); }
+    }
+
+    // Sector 3 (zMod = 1140..1520): Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER right in the plaza center!
+    if (sector > 2.5 && sector < 3.5) {
+      vec3 hp = vec3(bx, p.y, zMod - 1330.0);
+      // Central glowing transformer spine
+      float dSpine = max(length(hp.xz) - 1.45, max(hp.y - 54.0, 0.0 - hp.y));
+      // Stacked transformer layer rings every 4.2m along the spine
+      float ringY = mod(hp.y + 2.1, 4.2) - 2.1;
+      float dRings = max(abs(length(vec2(length(hp.xz) - 7.6, ringY))) - 0.34, max(hp.y - 52.0, 2.0 - hp.y));
+      // Dual twisting 3D Living-Weights Helix Strands (MOE_R = 10.4m winding up the entire 54m tower!)
+      float ang = hp.y * 0.28 + uTime * 0.72;
+      vec2 h1 = vec2(cos(ang), sin(ang)) * 10.4;
+      vec2 h2 = -h1;
+      float dHelix1 = max(length(hp.xz - h1) - 1.15, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
+      float dHelix2 = max(length(hp.xz - h2) - 1.15, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
+      // Glowing base pedestal ring
+      float dBase = max(length(hp.xz) - 12.2, abs(hp.y - 0.8) - 0.8);
+      float dTF = min(min(dSpine, dRings), min(dBase, min(dHelix1, dHelix2)));
+      if (dTF < res.x) { res = vec2(dTF, 8.0); cellInfo = vec4(hp.x, hp.y, hp.z, length(hp.xz)); }
+    }
+
+    // Sector 4 (zMod = 1520..1900): Skyline Observatory & Glowing 1,000,000-Token Monolith Spire!
+    if (sector > 3.5 && sector < 4.5) {
+      vec3 mp = vec3(bx, p.y, zMod - 1710.0);
+      float dMono = sdBox(mp - vec3(0.0, 24.0, 0.0), vec3(2.8, 24.0, 2.8));
+      float dRing = abs(length(vec2(length(mp.xz) - 18.0, mp.y - 26.0))) - 0.65;
+      float dObs = min(dMono, dRing);
+      if (dObs < res.x) { res = vec2(dObs, 7.0); cellInfo = vec4(mp.x, mp.y, mp.z, -1.0); }
+    }
+
+    // Sector 5 (zMod = 1900..2280): Cloud-Breaker Penthouse Spire piercing the 66m Cloud Deck!
+    if (sector > 4.5 && sector < 5.5) {
+      vec3 cp = vec3(bx, p.y, zMod - 2090.0);
+      float dCore = sdBox(cp - vec3(0.0, 52.0, 0.0), vec3(4.6, 52.0, 4.6));
+      float dCrown = sdBox(cp - vec3(0.0, 96.0, 0.0), vec3(2.2, 14.0, 2.2));
+      float dDeck1 = abs(length(vec2(length(cp.xz) - 14.5, cp.y - 48.0))) - 0.72;
+      float dDeck2 = abs(length(vec2(length(cp.xz) - 11.5, cp.y - 74.0))) - 0.68;
+      float dSpire = min(min(dCore, dCrown), min(dDeck1, dDeck2));
+      if (dSpire < res.x) { res = vec2(dSpire, 7.0); cellInfo = vec4(cp.x, cp.y, cp.z, -2.0); }
+    }
+
+    // Sector 7 (zMod = 2660..3040): Stratosphere Orbital Ring Gate high above the megacity skyline!
+    if (sector > 6.5) {
+      vec3 op = vec3(bx, p.y, zMod - 2850.0);
+      // Giant vertical orbital transit ring perpendicular to flight path at y = 126m!
+      float dGate = abs(length(vec2(length(vec2(op.x, op.y - 126.0)) - 34.0, op.z))) - 1.35;
+      float dGate2 = abs(length(vec2(length(vec2(op.x, op.y - 126.0)) - 27.0, op.z - 22.0))) - 0.85;
+      float dTether = max(length(op.xz - vec2(0.0, 42.0)) - 1.8, max(op.y - 175.0, 0.0 - op.y));
+      float dOrb = min(min(dGate, dGate2), dTether);
+      if (dOrb < res.x) { res = vec2(dOrb, 8.0); cellInfo = vec4(op.x, op.y, op.z, 11.0); }
+    }
+
+    // Visible 3D Blade Runner Flying Spinner Car (rendered in Chase Cam & Wingman Orbit views!)
+    if (uShowCar > 0.5) {
+      vec3 dc = p - uCarPos;
+      if (dot(dc, dc) < 36.0) {
+        vec3 cp = vec3(dot(dc, uCarRight), dot(dc, uCarUp), dot(dc, uCarFwd));
+        float chassis = sdBox(cp - vec3(0.0, 0.0, 0.0), vec3(1.18, 0.34, 2.35)) - 0.14;
+        float nose = sdBox(cp - vec3(0.0, -0.06, 1.55), vec3(0.86, 0.22, 1.05)) - 0.10;
+        float canopy = sdBox(cp - vec3(0.0, 0.42, 0.12), vec3(0.76, 0.28, 1.18)) - 0.14;
+        float podF = sdBox(vec3(abs(cp.x) - 1.38, cp.y - 0.02, cp.z - 1.15), vec3(0.32, 0.26, 0.72)) - 0.08;
+        float podR = sdBox(vec3(abs(cp.x) - 1.46, cp.y + 0.04, cp.z + 1.35), vec3(0.38, 0.30, 0.86)) - 0.08;
+        float fin = sdBox(vec3(abs(cp.x) - 1.24, cp.y - 0.28, cp.z + 1.78), vec3(0.08, 0.34, 0.55));
+        float dCar = min(min(min(chassis, nose), canopy), min(min(podF, podR), fin));
+        if (dCar < res.x) { res = vec2(dCar, 9.0); cellInfo = vec4(cp, 1.0); }
+      }
+    }
+
+    // Skybridges & KV-Cache Arches (skip over Starport, Helix Tower & High-Altitude Sectors!)
+    if (sector < 1.5 || (sector > 3.5 && sector < 4.5)) {
+      float archPeriod = 48.0;
+      float az = mod(p.z + archPeriod * 0.5, archPeriod) - archPeriod * 0.5;
+      float archId = floor((p.z + archPeriod * 0.5) / archPeriod);
+      float archH = 14.0 + hash11(archId * 3.7) * 14.0;
+      vec3 ap = vec3(bx, p.y, az);
+      float dArch = min(
+        sdBox(ap - vec3(0.0, archH, 0.0), vec3(10.8, 0.6, 1.35)),
+        sdBox(vec3(abs(ap.x) - 9.8, ap.y - archH * 0.5, ap.z), vec3(0.65, archH * 0.5, 1.1))
+      );
+      if (dArch < res.x) { res = vec2(dArch, 3.0); cellInfo = vec4(archId, archH, bx, az); }
+    }
+
+    float trackX = (sector > 0.5 && sector < 2.5) ? 14.8 : 8.6;
+    float dTrack = sdBox(vec3(abs(bx) - trackX, p.y - 9.8, 0.0), vec3(0.55, 0.42, 100.0));
     if (dTrack < res.x) { res = vec2(dTrack, 4.0); cellInfo = vec4(bx, p.z, 0.0, 0.0); }
 
     float pPeriod = 12.0;
     float pz = mod(p.z + pPeriod * 0.5, pPeriod) - pPeriod * 0.5;
+    float pylonX = (sector > 0.5 && sector < 2.5) ? 11.4 : 8.0;
     float dPylon = min(
-      min(sdBox(vec3(abs(bx) - 8.0, p.y - 0.35, pz), vec3(0.45, 0.35, 6.2)),
-          sdBox(vec3(abs(bx) - 8.1, p.y - 3.4, pz), vec3(0.16, 3.4, 0.16))),
-      sdBox(vec3(abs(bx) - 7.5, p.y - 6.65, pz), vec3(0.75, 0.14, 0.24))
+      min(sdBox(vec3(abs(bx) - pylonX, p.y - 0.35, pz), vec3(0.45, 0.35, 6.2)),
+          sdBox(vec3(abs(bx) - (pylonX + 0.1), p.y - 3.4, pz), vec3(0.16, 3.4, 0.16))),
+      sdBox(vec3(abs(bx) - (pylonX - 0.5), p.y - 6.65, pz), vec3(0.75, 0.14, 0.24))
     );
     if (dPylon < res.x) { res = vec2(dPylon, 2.0); cellInfo = vec4(bx, pz, 0.0, 0.0); }
 
@@ -393,28 +1151,67 @@
 
   vec3 renderSky(vec3 rd, float t) {
     float elev = clamp(rd.y, 0.0, 1.0);
+    float highAlt = smoothstep(42.0, 112.0, uCamPos.y);
     vec3 fBase = moodFogBase();
     vec3 col = mix(fBase * 2.8 + moodPrimary() * 0.14, fBase * 1.45, smoothstep(0.0, 0.25, elev));
-    col = mix(col, fBase * 0.45, smoothstep(0.18, 0.72, elev));
-    col += mix(moodSecondary(), moodPrimary(), 0.5 + 0.5 * sin(rd.x * 3.0 + t * 0.2)) * exp(-abs(rd.y - 0.05) * 16.0) * 0.32;
-    col += C_ORANGE * exp(-abs(rd.y - 0.012) * 26.0) * (0.20 + 0.14 * uMoodMix);
+    col = mix(col, fBase * 0.38, smoothstep(0.18, 0.72, elev));
+
+    // Real-world photorealistic panoramic skyline + stratospheric Earth-limb & aurora imagery (clean horizon fade, zero zenith stretch!)
+    float azim = atan(rd.x, rd.z);
+    vec2 skyUv = vec2(fract(azim / 6.2831853 + 0.5), clamp(1.0 - (rd.y + 0.08) * 1.52, 0.04, 0.96));
+    vec3 photoSky = texture(uSkyTex, skyUv).rgb;
+    vec3 photoOrbit = texture(uOrbitTex, vec2(fract(azim / 6.2831853 + 0.25), clamp(1.0 - (rd.y + 0.14) * 1.35, 0.04, 0.96))).rgb;
+    vec3 worldPhoto = mix(photoSky, photoOrbit, highAlt);
+    float photoMask = smoothstep(-0.08, 0.07, rd.y) * smoothstep(0.68, 0.24, rd.y);
+    col = mix(col, worldPhoto * (1.08 + 0.32 * highAlt), photoMask * mix(0.68, 0.86, highAlt));
+
+    col += mix(moodSecondary(), moodPrimary(), 0.5 + 0.5 * sin(rd.x * 3.0 + t * 0.2)) * exp(-abs(rd.y - 0.05) * 16.0) * 0.28;
+    col += C_ORANGE * exp(-abs(rd.y - 0.012) * 26.0) * (0.18 + 0.14 * uMoodMix) * (1.0 - 0.4 * highAlt);
     if (rd.y > 0.015) {
       vec2 cuv = rd.xz / (rd.y + 0.15) * 1.15 + vec2(t * 0.025, t * 0.04);
       float cl1 = fbm(cuv * 1.3), cl2 = fbm(cuv * 2.8 - vec2(t * 0.05, 0.0));
-      float cloud = smoothstep(0.36, 0.82, cl1 * 0.72 + cl2 * 0.35);
-      col = mix(col, fBase * 0.65 + mix(moodPrimary(), moodSecondary(), cl2) * 0.45 * exp(-rd.y * 2.6), cloud * smoothstep(0.015, 0.16, rd.y) * 0.84);
+      float cloud = smoothstep(0.38, 0.84, cl1 * 0.72 + cl2 * 0.35);
+      col = mix(col, fBase * 0.6 + mix(moodPrimary(), moodSecondary(), cl2) * 0.42 * exp(-rd.y * 2.6), cloud * smoothstep(0.015, 0.16, rd.y) * 0.55 * (1.0 - 0.65 * highAlt));
     }
-    float azim = atan(rd.x, rd.z);
+    // Crisp twinkling high-altitude starfield above the skyline!
+    if (rd.y > 0.04) {
+      vec2 sg = (rd.xz / (rd.y + 0.28)) * 95.0;
+      vec2 sid = floor(sg), sf = fract(sg) - 0.5;
+      float st = hash12(sid);
+      if (st > 0.986) {
+        float star = smoothstep(0.18, 0.02, length(sf)) * (0.55 + 0.45 * sin(t * 3.2 + st * 220.0));
+        col += vec3(0.85, 0.95, 1.0) * star * (0.35 + 1.15 * highAlt);
+      }
+    }
     for (int i = 0; i < 4; i++) {
       float fi = float(i);
       float bx = (fi - 1.5) * 0.34 + sin(t * (0.18 + fi * 0.05) + fi * 1.7) * 0.09;
       float tilt = (fi - 1.5) * 0.25 + sin(t * 0.35 + fi * 2.1) * 0.18;
       float beam = exp(-abs((azim - bx) - rd.y * tilt) * 58.0) * smoothstep(0.0, 0.12, rd.y) * exp(-rd.y * 2.1);
-      col += ((i == 1 || i == 2) ? moodPrimary() : moodSecondary()) * beam * 0.62;
+      col += ((i == 1 || i == 2) ? moodPrimary() : moodSecondary()) * beam * 0.52 * (1.0 - 0.5 * highAlt);
     }
     float ringD = abs(length(vec2(azim, rd.y - 0.24) * vec2(1.0, 2.3)) - 0.16);
-    col += moodPrimary() * exp(-ringD * 95.0) * 0.38 * smoothstep(-0.2, 0.4, rd.z);
+    col += moodPrimary() * exp(-ringD * 95.0) * 0.36 * smoothstep(-0.2, 0.4, rd.z);
     return col;
+  }
+
+  // Illuminated volumetric cloud sea at y = 66m: punch through it to soar ABOVE the skyline!
+  vec4 renderCloudDeck(vec3 ro, vec3 rd, float maxT, float t) {
+    float deckY = 66.0;
+    if (abs(rd.y) < 0.012) return vec4(0.0);
+    float th = (deckY - ro.y) / rd.y;
+    if (th <= 0.8 || th >= maxT) return vec4(0.0);
+    vec3 cp = ro + rd * th;
+    vec2 uv = cp.xz * 0.016 + vec2(t * 0.018, -t * 0.012);
+    float n1 = fbm(uv * 1.4);
+    float n2 = fbm(uv * 3.1 + vec2(-t * 0.03, t * 0.02));
+    float dens = smoothstep(0.36, 0.82, n1 * 0.68 + n2 * 0.42);
+    // Keep a dramatic parting corridor over the canyon/plaza so buildings poke clearly through the mist
+    float distFade = exp(-th * 0.0028) * smoothstep(2.0, 28.0, th);
+    float alpha = dens * distFade * (ro.y > deckY ? 0.62 : 0.44);
+    vec3 cityBounce = mix(moodPrimary(), C_ORANGE, 0.35 + 0.35 * sin(cp.z * 0.008 + n2 * 3.0));
+    vec3 cCol = mix(moodFogBase() * 1.4, cityBounce * 0.68 + vec3(0.18, 0.28, 0.45), n2);
+    return vec4(cCol, clamp(alpha, 0.0, 0.72));
   }
 
   vec3 shadeBuilding(vec3 p, vec3 n, vec3 v, vec4 cellInfo, float dist) {
@@ -458,18 +1255,40 @@
       vec2 lxz = mod(vec2(lp.x, lp.z) + 7.5, 15.0) - 7.5;
       float neonEdge = smoothstep(0.22, 0.03, abs(abs(lxz.x) - abs(lxz.y))) * step(2.0, p.y) * step(p.y, baseH + 14.0);
       vec3 neonCol = (r3 < 0.38) ? moodPrimary() : (r3 < 0.68 ? C_ORANGE : (r3 < 0.88 ? moodSecondary() : C_PINK));
-      col += neonCol * neonEdge * 1.50 * (0.85 + 0.15 * sin(uTime * 2.2 + id.y));
+      col += neonCol * neonEdge * (uTier < 0.5 ? 0.95 : 1.70) * (0.85 + 0.15 * sin(uTime * 2.2 + id.y));
 
-      if (abs(id.x) < 1.5 && abs(n.x) > 0.7 && p.y > 7.5 && p.y < 23.0) {
+      // Tier 1 & 2 (Blackwell 96GB / Hybrid KV): high-detail architectural steel mullions + rooftop crown halo!
+      if (uTier >= 0.5) {
+        float mullion = smoothstep(0.06, 0.015, abs(fract(u * 2.3) - 0.5)) * 0.32;
+        col *= (1.0 - mullion);
+        float crown = smoothstep(0.55, 0.05, abs(p.y - baseH)) * step(12.0, baseH);
+        col += mix(moodPrimary(), C_MINT, r3) * crown * 1.45;
+      }
+      // Tier 2 (Hybrid KV Stack): animated 3D Optane DAX / NVMe KV-cache scan-bands sweeping up towers!
+      if (uTier >= 1.5) {
+        float kvWave = exp(-abs(fract(p.y * 0.055 - uTime * 0.32 + r3) - 0.5) * 46.0);
+        float kvColLine = smoothstep(0.08, 0.01, abs(fract(u * 0.55) - 0.5)) * exp(-abs(fract(p.y * 0.12 - uTime * 0.85) - 0.5) * 28.0);
+        col += C_MINT * kvWave * 0.72 + C_CYAN * kvColLine * 0.95;
+      }
+
+      // HIGH-RES ANIMATED HOLOGRAPHIC BILLBOARDS (CHRONARA, TENSORFOLD, SUNDAY BUILDERS CLUB, SUPER KEVIN, MODEL MULE, OPTANE, STARPORT, ROBOTICS!)
+      if (abs(id.x) < 2.5 && abs(n.x) > 0.7 && p.y > 6.4 && p.y < 24.4) {
         float bSlot = hash12(id + 55.2);
-        if (bSlot > 0.42) {
-          float bz = fract(lp.z * 0.06667 + 0.5) - 0.5, by = (p.y - 14.5) / 5.5;
-          if (abs(bz) < 0.28 && abs(by) < 0.82) {
-            float scan = 0.74 + 0.26 * sin(p.y * 30.0 - uTime * 10.0);
-            float bars = step(0.38, fract(bz * 24.0 + sin(floor(by * 5.0) + uTime * 1.4) * 0.4));
-            float border = smoothstep(0.23, 0.275, abs(bz)) + smoothstep(0.73, 0.81, abs(by));
-            vec3 bbCol = (bSlot > 0.74) ? moodPrimary() : (bSlot > 0.56 ? C_ORANGE : moodSecondary());
-            col += bbCol * (0.30 + 0.72 * bars * scan + border * 1.35) * 1.15;
+        if (bSlot > 0.22) {
+          float bz = fract(lp.z * 0.06667 + 0.5) - 0.5;
+          float by = (p.y - 15.4) / 7.2;
+          if (abs(bz) < 0.34 && abs(by) < 0.88) {
+            float sx = (n.x > 0.0) ? (0.5 - bz / 0.68) : (0.5 + bz / 0.68);
+            float sy = 0.5 - by / 1.76;
+            float tileF = mod(abs(id.y * 3.0 + id.x * 5.0), 8.0);
+            float colIdx = mod(floor(tileF), 4.0);
+            float rowIdx = floor(floor(tileF) / 4.0);
+            vec2 atlasUv = vec2((colIdx + clamp(sx, 0.01, 0.99)) * 0.25, (rowIdx + clamp(sy, 0.01, 0.99)) * 0.5);
+            vec3 signTex = texture(uSignAtlas, atlasUv).rgb;
+            float scan = 0.84 + 0.16 * sin(p.y * 34.0 - uTime * 9.0);
+            float border = smoothstep(0.31, 0.338, abs(bz)) + smoothstep(0.82, 0.875, abs(by));
+            vec3 frameCol = (bSlot > 0.66) ? moodPrimary() : (bSlot > 0.44 ? C_ORANGE : C_MINT);
+            col = mix(col * 0.25, signTex * scan * 1.48, 0.92) + frameCol * border * 1.35;
           }
         }
       }
@@ -495,6 +1314,7 @@
   vec3 renderTraffic(vec3 ro, vec3 rd, float maxT, float t) {
     vec3 acc = vec3(0.0);
     for (int i = 0; i < 6; i++) {
+      if (i >= uTrafficLanes) break;
       float fi = float(i);
       float laneY = 2.8 + fi * 3.1 + sin(fi * 2.1) * 0.65;
       float dir = (mod(fi, 2.0) < 0.5) ? 1.0 : -1.0;
@@ -585,13 +1405,15 @@
   }
 
   vec3 traceScene(vec3 ro, vec3 rd, float t, out float hitT, out float hitMat, out vec3 hitPos, out vec3 hitN, out vec4 hitCell) {
-    float td = 0.0, maxD = 240.0;
+    float highBoost = smoothstep(40.0, 110.0, ro.y);
+    float td = 0.0, maxD = (uTier < 0.5) ? mix(135.0, 220.0, highBoost) : mix(255.0, 410.0, highBoost);
     hitMat = -1.0; hitT = maxD; hitCell = vec4(0.0);
     for (int i = 0; i < 160; i++) {
+      if (i >= uMaxSteps) break;
       vec3 p = ro + rd * td;
       vec2 h = mapCity(p, hitCell);
       if (h.x < 0.008 * (1.0 + td * 0.012)) { hitT = td; hitMat = h.y; hitPos = p; break; }
-      td += max(h.x * 0.54, 0.035);
+      td += max(h.x * (uTier < 0.5 ? 0.68 : 0.56), 0.035);
       if (td > maxD) break;
     }
 
@@ -606,19 +1428,153 @@
         float pulse = 0.78 + 0.22 * sin(t * 3.5 + hitCell.x * 1.9);
         col = vec3(0.04, 0.06, 0.12) + mix(moodPrimary(), moodSecondary(), 0.35) * (smoothstep(0.32, 0.02, abs(hitPos.y - hitCell.y)) * 1.85 + smoothstep(0.95, 1.32, abs(hitCell.w)) * 1.2) * pulse;
         col += evalFlareLighting(hitPos, hitN, v, vec3(0.15), 36.0);
-      } else {
+      } else if (hitMat < 4.5) {
         float side = sign(hitCell.x);
-        float trainZ = mod(hitCell.y - t * 36.0 * side, 82.0) - 41.0;
+        float trainZ = mod(hitCell.y - t * (uTier >= 1.5 ? 58.0 : 36.0) * side, 82.0) - 41.0;
         float train = exp(-abs(trainZ) * 0.26) * smoothstep(9.55, 9.85, hitPos.y);
         float thinStrip = smoothstep(0.08, 0.01, abs(hitPos.y - 9.82));
-        col = vec3(0.025, 0.036, 0.058) + mix(moodPrimary(), C_ORANGE, step(0.0, side)) * (thinStrip * 0.55 + train * 2.2);
+        vec3 trackCol = (uTier >= 1.5) ? mix(C_MINT, C_CYAN, step(0.0, side)) : mix(moodPrimary(), C_ORANGE, step(0.0, side));
+        float kvBurst = (uTier >= 1.5) ? (1.25 + 0.75 * sin(hitCell.y * 0.45 - t * 18.0 * side)) : 1.0;
+        col = vec3(0.025, 0.036, 0.058) + trackCol * (thinStrip * 0.75 + train * 2.6 * kvBurst);
+      } else if (hitMat < 5.5) {
+        // Autonomous Cyber-RoboTaxi: pearl/obsidian aero body + glowing cyan lidar + LED head/taillights!
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
+        vec3 paint = (hitCell.y > 0.98) ? vec3(0.03, 0.05, 0.09) : vec3(0.14, 0.18, 0.25);
+        col = paint * (0.55 + 0.65 * max(hitN.y, 0.0)) + vec3(0.7, 0.9, 1.0) * fres * 0.85;
+        float lidarGlow = smoothstep(1.38, 1.52, hitCell.y);
+        float frontLight = smoothstep(1.95, 2.22, hitCell.z * hitCell.x);
+        float rearLight = smoothstep(1.95, 2.22, -hitCell.z * hitCell.x);
+        col += C_CYAN * lidarGlow * 2.8 + vec3(0.85, 0.97, 1.0) * frontLight * 3.2 + vec3(1.0, 0.16, 0.18) * rearLight * 2.8;
+      } else if (hitMat < 6.5) {
+        // Walking Humanoid Helpful Service Robot: titanium-white armor + glowing cyan visor & emerald core + delivery tray!
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
+        col = vec3(0.26, 0.30, 0.36) * (0.55 + 0.65 * max(hitN.y, 0.0)) + C_CYAN * fres * 0.65;
+        float visor = smoothstep(1.68, 1.78, hitCell.y) * smoothstep(1.86, 1.78, hitCell.y) * step(0.04, hitCell.z);
+        float chestCore = exp(-abs(hitCell.y - 1.32) * 14.0) * step(0.05, hitCell.z);
+        float trayGlow = smoothstep(0.18, 0.32, hitCell.z) * exp(-abs(hitCell.y - 1.16) * 18.0);
+        col += C_CYAN * visor * 3.4 + C_MINT * chestCore * 2.6 + C_GOLD * trayGlow * 2.2;
+      } else if (hitMat < 7.5) {
+        // SpaceX-Style Stainless-Steel Starship + Mechazilla Catch Tower + 1M-Token Skyline Monolith!
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
+        if (hitCell.w < -0.5) {
+          // Sector 4: 1M-Token Progression Monolith & Orbital Halo Ring
+          float pulse = 0.72 + 0.28 * sin(hitCell.y * 0.6 - t * 4.5);
+          col = vec3(0.04, 0.09, 0.18) + mix(C_CYAN, C_MINT, pulse) * (0.95 + fres * 1.8);
+        } else {
+          // Polished stainless steel fuselage + dark ceramic heatshield + pulsing amber tower beacons!
+          float isHeatshield = step(0.55, hitN.z);
+          vec3 steel = mix(vec3(0.42, 0.48, 0.56), vec3(0.05, 0.06, 0.08), isHeatshield);
+          col = steel * (0.42 + 0.75 * max(dot(hitN, normalize(vec3(0.6, 0.7, -0.4))), 0.0)) + vec3(0.8, 0.92, 1.0) * fres * 1.15;
+          float padRing = exp(-abs(hitCell.y - 1.1) * 4.5) * 1.8;
+          float towerBeacon = step(hitCell.x, -6.5) * smoothstep(0.6, 0.98, sin(t * 5.0 + hitCell.y * 0.35)) * 1.4;
+          col += C_ORANGE * (padRing + towerBeacon) + C_CYAN * smoothstep(32.5, 34.5, hitCell.y) * step(hitCell.x, -1.5) * 1.2;
+        }
+      } else if (hitMat < 8.5) {
+        // Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER & Stratosphere Orbital Ring Gate!
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 2.5);
+        float rXZ = hitCell.w;
+        float nodePulse = 0.5 + 0.5 * sin(hitCell.y * 1.45 - t * 5.0);
+        if (rXZ < 2.4) {
+          col = vec3(0.05, 0.12, 0.24) + mix(C_CYAN, C_VIOLET, nodePulse) * (1.2 + fres * 1.6);
+        } else if (rXZ < 8.8) {
+          col = vec3(0.04, 0.10, 0.18) + mix(C_CYAN, C_BLUE, 0.5) * (1.55 + 0.45 * sin(t * 4.0 + hitCell.y));
+        } else {
+          float pocketBand = step(0.55, fract(hitCell.y * 0.35));
+          vec3 strandCol = mix(C_MINT, C_ORANGE, pocketBand);
+          col = vec3(0.06, 0.12, 0.16) + strandCol * (1.65 + fres * 1.8) * (0.78 + 0.32 * nodePulse);
+        }
+      } else {
+        // Visible 3D Blade Runner Flying Spinner Car (metallic obsidian + glass canopy + glowing VTOL & thrusters!)
+        vec3 cp = hitCell.xyz;
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
+        bool isCanopy = (cp.y > 0.24 && abs(cp.x) < 0.84 && cp.z > -1.0 && cp.z < 1.35);
+        vec3 bodyCol = isCanopy ? vec3(0.02, 0.07, 0.14) : vec3(0.09, 0.12, 0.18);
+        vec3 keyD = normalize(vec3(0.4, 0.85, -0.35));
+        col = bodyCol * (0.45 + 0.8 * max(dot(hitN, keyD), 0.0)) + vec3(0.75, 0.94, 1.0) * fres * (isCanopy ? 1.8 : 1.05);
+        // Glowing cyan under-nacelle VTOL hover rings
+        float vtol = smoothstep(0.05, -0.22, cp.y) * smoothstep(0.95, 1.35, abs(cp.x));
+        // Headlights (front) & blazing amber-red rear thruster bar
+        float headL = smoothstep(1.95, 2.38, cp.z) * smoothstep(0.25, 0.85, abs(cp.x));
+        float tailL = smoothstep(-1.95, -2.36, cp.z) * smoothstep(0.10, 0.01, abs(cp.y));
+        col += C_CYAN * vtol * 2.8 + vec3(0.9, 0.98, 1.0) * headL * 3.6 + vec3(1.0, 0.28, 0.12) * tailL * 4.2;
       }
-      float fogAmt = 1.0 - exp(-hitT * 0.0076 - max(0.0, 14.0 - hitPos.y) * hitT * 0.00042);
+      float fogDensity = (uTier < 0.5 ? 0.0105 : 0.0062) * mix(1.0, 0.42, highBoost);
+      float fogAmt = 1.0 - exp(-hitT * fogDensity - max(0.0, 14.0 - hitPos.y) * hitT * 0.00038 * (1.0 - 0.5 * highBoost));
       vec3 fogCol = mix(moodFogBase(), moodFogBase() * 2.1, clamp(rd.y * 2.4 + 0.22, 0.0, 1.0)) + moodPrimary() * 0.05 + moodSecondary() * 0.04;
-      col = mix(col, fogCol, clamp(fogAmt, 0.0, 0.96));
+      col = mix(col, fogCol, clamp(fogAmt, 0.0, 0.94));
     }
+
+    // Volumetric glowing cloud sea at y = 66m (dramatic transition as car climbs above the skyline!)
+    vec4 cloudSea = renderCloudDeck(ro, rd, hitT, t);
+    col = mix(col, cloudSea.rgb, cloudSea.a);
+
     col += renderTraffic(ro, rd, hitT, t);
     col += renderFlares(ro, rd, hitT);
+
+    // Volumetric Twin Plasma Thruster Plumes behind the visible 3D Flying Spinner Car!
+    if (uShowCar > 0.5) {
+      for (int e = 0; e < 2; e++) {
+        float exSign = (e == 0) ? -1.0 : 1.0;
+        vec3 noz = uCarPos - uCarFwd * 2.55 + uCarRight * (exSign * 0.86) - uCarUp * 0.04;
+        for (int s = 0; s < 5; s++) {
+          float fs = float(s);
+          vec3 tp = noz - uCarFwd * (0.35 + fs * 0.65);
+          float proj = dot(tp - ro, rd);
+          if (proj > 0.3 && proj < hitT + 1.5) {
+            float d = length((ro + rd * proj) - tp);
+            float rad = 0.13 + fs * 0.055;
+            float g = exp(-(d * d) / (rad * rad)) * (1.0 - fs * 0.19);
+            float flick = 0.85 + 0.15 * sin(t * 42.0 + fs * 3.1 + exSign);
+            vec3 pCol = mix(vec3(0.95, 0.99, 1.0), mix(C_CYAN, C_ORANGE, fs * 0.25), clamp(fs * 0.32, 0.0, 1.0));
+            col += pCol * g * 0.92 * flick;
+          }
+        }
+      }
+    }
+
+    // CINEMATIC VOLUMETRIC SPACEX-CLASS RAPTOR ROCKET LAUNCH PLUME & DELUGE STEAM (Sector 3 Starport!)
+    float zModCam = mod(ro.z, 3040.0);
+    if (zModCam > 540.0 && zModCam < 1340.0) {
+      float lCycle = mod(t + 6.8, 24.0);
+      if (lCycle > 3.8) {
+        float ign = smoothstep(3.8, 5.6, lCycle);
+        float liftY = (lCycle > 6.0) ? pow(lCycle - 6.0, 2.05) * 0.45 : 0.0;
+        float padZ = floor(ro.z / 3040.0) * 3040.0 + 996.0;
+        vec3 basePos = vec3(canyonCenter(padZ) + 12.2, 0.0, padZ);
+        vec3 enginePos = basePos + vec3(0.0, max(1.8, liftY + 1.1), 0.0);
+        float projE = dot(enginePos - ro, rd);
+        if (projE > 0.5 && projE < hitT + 18.0) {
+          vec3 q = (ro + rd * projE) - enginePos;
+          // 1. Supersonic Mach-diamond plasma jet directly beneath engine bell!
+          float downY = max(0.0, -q.y);
+          float coneR = 1.65 + downY * 0.14;
+          float radial = length(q.xz) / coneR;
+          float mach = 0.65 + 0.35 * sin(downY * 2.4 - t * 34.0);
+          float turb = fbm(vec2(atan(q.x, q.z) * 1.8, downY * 0.22 - t * 4.5));
+          float coreJet = exp(-radial * radial * 3.6) * exp(-downY * 0.065) * step(-2.4, -q.y) * mach;
+          float outerFire = exp(-radial * radial * 1.15) * exp(-downY * 0.032) * (0.65 + 0.65 * turb) * step(-3.2, -q.y);
+          vec3 fireCol = vec3(1.0, 0.98, 0.92) * coreJet * 4.4
+                       + mix(C_GOLD, C_ORANGE, clamp(radial * 0.8 + downY * 0.025, 0.0, 1.0)) * outerFire * 2.4;
+          // 2. Blinding ignition shock halo around the nozzle!
+          float nozzleGlow = exp(-length(q) * 0.14) * 1.15;
+          fireCol += mix(C_ORANGE, vec3(1.0, 0.94, 0.82), exp(-length(q) * 0.45)) * nozzleGlow;
+          col += fireCol * ign * exp(-projE * 0.0028);
+        }
+        // 3. Illuminated billowing launch-pad steam deluge cloud rolling outward across the pad!
+        vec3 padSteamPos = basePos + vec3(0.0, 4.5, 0.0);
+        float projS = dot(padSteamPos - ro, rd);
+        if (projS > 0.5 && projS < hitT + 16.0) {
+          vec3 qs = (ro + rd * projS) - padSteamPos;
+          float spread = 7.5 + min(lCycle - 3.8, 12.0) * 1.55;
+          float billow = fbm(qs.xz * 0.16 - vec2(t * 0.65, -t * 0.45) + qs.y * 0.12);
+          float dCloud = length(vec3(qs.x / spread, qs.y / 6.2, qs.z / spread));
+          float steam = exp(-dCloud * dCloud * 1.8) * smoothstep(0.28, 0.78, billow);
+          float padLit = exp(-liftY * 0.018);
+          vec3 steamCol = mix(vec3(0.42, 0.36, 0.34), vec3(1.0, 0.62, 0.24), padLit * (0.45 + 0.55 * billow));
+          col += steamCol * steam * 1.35 * ign * exp(-projS * 0.0032);
+        }
+      }
+    }
     return col;
   }
 
@@ -636,7 +1592,7 @@
     float hitT, hitMat; vec3 hitPos, hitN; vec4 hitCell;
     vec3 col = traceScene(ro, rd, t, hitT, hitMat, hitPos, hitN, hitCell);
 
-    if (hitMat >= 0.0 && hitMat < 0.5) {
+    if (uReflSteps > 0 && hitMat >= 0.0 && hitMat < 0.5) {
       float puddle = smoothstep(0.22, 0.72, fbm(hitPos.xz * 0.20));
       vec2 rg = hitPos.xz * 0.65, rid = floor(rg), rf = fract(rg) - 0.5;
       float rt = fract(t * 1.1 + hash12(rid));
@@ -649,7 +1605,8 @@
       vec3 rrd = reflect(rd, reflN);
 
       float rT = 0.0, rMat = -1.0; vec3 rPos = hitPos; vec4 rCell = vec4(0.0);
-      for (int i = 0; i < 42; i++) {
+      for (int i = 0; i < 48; i++) {
+        if (i >= uReflSteps) break;
         rPos = hitPos + vec3(0.0, 0.06, 0.0) + rrd * rT;
         vec2 rh = mapCity(rPos, rCell);
         if (rh.x < 0.05 * (1.0 + rT * 0.02)) { rMat = rh.y; break; }
@@ -704,16 +1661,76 @@
   out vec4 fragColor;
   uniform sampler2D uScene;
   uniform sampler2D uBloom;
+  uniform sampler2D uRealTex;
   uniform float uTime;
+  uniform float uTier;
+  uniform float uCinemaMix;
+  uniform float uWarp;
+  uniform vec2 uRealPan;
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
   void main() {
-    vec2 cen = vUv - 0.5; float r2 = dot(cen, cen); vec2 ca = cen * r2 * 0.006;
-    vec3 scene = vec3(texture(uScene, vUv + ca).r, texture(uScene, vUv).g, texture(uScene, vUv - ca).b);
-    vec3 col = aces(scene * 1.06 + texture(uBloom, vUv).rgb * 0.48);
+    vec2 cen = vUv - 0.5;
+    float r = length(cen);
+    float r2 = dot(cen, cen);
+
+    // CHRONO TIME-WARP VORTEX (hyperspace radial zoom-blur + prism split + 432Hz time rings!)
+    vec2 uvBase = vUv;
+    if (uWarp > 0.01) {
+      float twist = uWarp * (1.25 - r) * 1.4;
+      float cs = cos(twist), sn = sin(twist);
+      vec2 rotC = vec2(cen.x * cs - cen.y * sn, cen.x * sn + cen.y * cs);
+      uvBase = 0.5 + rotC * (1.0 - uWarp * 0.24);
+    }
+
+    vec2 ca = cen * (r2 * (uTier < 0.5 ? 0.002 : 0.0075) + uWarp * 0.032);
+    vec3 scene = vec3(
+      texture(uScene, clamp(uvBase + ca, 0.001, 0.999)).r,
+      texture(uScene, clamp(uvBase, 0.001, 0.999)).g,
+      texture(uScene, clamp(uvBase - ca, 0.001, 0.999)).b
+    );
+    if (uWarp > 0.04) {
+      // Radial hyperspace zoom-streak accumulation
+      vec3 streak = vec3(0.0);
+      for (int i = 1; i <= 5; i++) {
+        float fi = float(i) * 0.035 * uWarp;
+        streak += texture(uScene, clamp(mix(uvBase, vec2(0.5), fi), 0.001, 0.999)).rgb;
+      }
+      scene = mix(scene, streak * 0.22, uWarp * 0.72);
+    }
+
+    float bloomAmt = (uTier < 0.5) ? 0.24 : (uTier < 1.5 ? 0.56 : 0.52);
+    vec3 col = aces(scene * (uTier < 0.5 ? 0.96 : 1.12) + texture(uBloom, clamp(uvBase, 0.001, 0.999)).rgb * bloomAmt);
     col = pow(col, vec3(1.0 / 2.2));
-    col *= clamp(1.0 - r2 * 0.52, 0.50, 1.0);
+
+    // SEAMLESS ANIMATED 3D -> REAL CINEMATIC WORLD TRANSITION (Parallax photographic plate + live rain/bloom!)
+    if (uCinemaMix > 0.005) {
+      float zoom = 1.0 - 0.08 * sin(uTime * 0.22) - 0.06 * uCinemaMix;
+      vec2 rUv = (vUv - 0.5) * zoom + 0.5 + uRealPan;
+      rUv = vec2(clamp(rUv.x, 0.01, 0.99), clamp(1.0 - rUv.y, 0.01, 0.99));
+      vec3 realCol = texture(uRealTex, rUv).rgb;
+      // Add subtle live atmospheric shimmer & volumetric light flicker from 3D bloom
+      realCol += texture(uBloom, vUv).rgb * 0.16 * (1.0 - uCinemaMix * 0.45);
+      // Dissolve with organic glowing edge frontier during the morph!
+      float frontier = smoothstep(0.0, 0.5, uCinemaMix) * smoothstep(1.0, 0.5, uCinemaMix);
+      float ringEdge = exp(-abs(r - uCinemaMix * 0.85) * 18.0) * frontier;
+      col = mix(col, realCol, smoothstep(0.0, 1.0, uCinemaMix));
+      col += vec3(0.0, 0.94, 1.0) * ringEdge * 0.95;
+    }
+
+    // Time-warp glowing 432Hz golden-cyan chrono vortex rings!
+    if (uWarp > 0.01) {
+      float rings = exp(-abs(fract(r * 7.0 - uTime * 3.8) - 0.5) * 24.0) * smoothstep(0.05, 0.45, r);
+      float rays = pow(max(0.0, sin(atan(cen.y, cen.x) * 24.0 + uTime * 6.0)), 6.0) * smoothstep(0.12, 0.72, r);
+      col += mix(vec3(0.0, 0.92, 1.0), vec3(1.0, 0.72, 0.24), r) * (rings * 0.85 + rays * 0.55) * uWarp;
+    }
+
+    if (uTier < 0.5 && uCinemaMix < 0.5) {
+      float scan = 0.91 + 0.09 * sin(gl_FragCoord.y * 1.75);
+      col *= scan;
+    }
+    col *= clamp(1.0 - r2 * 0.48, 0.52, 1.0);
     float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 71.0, vec2(12.9898, 78.233))) * 43758.5453);
-    fragColor = vec4(col + (g - 0.5) * 0.011, 1.0);
+    fragColor = vec4(col + (g - 0.5) * 0.009, 1.0);
   }`;
 
   function compile(type, src) {
@@ -732,13 +1749,15 @@
   const progBlur = makeProg(VS, BLUR_FS);
   const progComp = makeProg(VS, COMP_FS);
 
-  let fboScene, texScene, fboB1, texB1, fboB2, texB2, sw, sh, bw, bh;
-  function createFBO(w, h) {
+  let fboScene = null, texScene = null, fboB1 = null, texB1 = null, fboB2 = null, texB2 = null;
+  let sw = 640, sh = 360, bw = 320, bh = 180;
+  function createFBO(w, h, useNearest) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, hasFloat ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hasFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const filt = useNearest ? gl.NEAREST : gl.LINEAR;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const fb = gl.createFramebuffer();
@@ -747,31 +1766,349 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return { fb, tex };
   }
-  function initFBOs() {
-    sw = Math.max(640, Math.floor(W * renderScale));
-    sh = Math.max(360, Math.floor(H * renderScale));
-    bw = Math.floor(W * 0.38); bh = Math.floor(H * 0.38);
-    ({ fb: fboScene, tex: texScene } = createFBO(sw, sh));
-    ({ fb: fboB1, tex: texB1 } = createFBO(bw, bh));
-    ({ fb: fboB2, tex: texB2 } = createFBO(bw, bh));
+  function destroyFBO(fb, tex) {
+    if (fb) gl.deleteFramebuffer(fb);
+    if (tex) gl.deleteTexture(tex);
   }
-  initFBOs();
+  function initFBOs() {
+    destroyFBO(fboScene, texScene);
+    destroyFBO(fboB1, texB1);
+    destroyFBO(fboB2, texB2);
+    const activeTier = (typeof HW_TIERS !== "undefined" && HW_TIERS[hwIdx]) ? HW_TIERS[hwIdx] : null;
+    const scale = activeTier ? (activeTier.useDpr ? activeTier.scale * dpr : activeTier.scale) : 1.0;
+    const useNearest = activeTier ? !!activeTier.nearest : false;
+    sw = Math.max(480, Math.floor(W * scale));
+    sh = Math.max(270, Math.floor(H * scale));
+    bw = Math.max(240, Math.floor(W * (useNearest ? 0.24 : 0.42)));
+    bh = Math.max(135, Math.floor(H * (useNearest ? 0.24 : 0.42)));
+    ({ fb: fboScene, tex: texScene } = createFBO(sw, sh, useNearest));
+    ({ fb: fboB1, tex: texB1 } = createFBO(bw, bh, false));
+    ({ fb: fboB2, tex: texB2 } = createFBO(bw, bh, false));
+  }
   gl.bindVertexArray(gl.createVertexArray());
 
   // =========================================================================
-  // 4. SPINNER PILOT PHYSICS & FLIGHT MODES
+  // 3B. ANIMATED 2048x1024 HOLOGRAPHIC LOGO BILLBOARD ATLAS (WebGL2 Texture!)
   // =========================================================================
-  // mode: "cockpit_auto" | "pilot" | "external"
-  let mode = (URL_MODE === "cockpit" || URL_MODE === "") ? "cockpit_auto"
-           : (URL_MODE === "cinema" ? "external" : "cockpit_auto");
-  let cockpitOn = mode !== "external";
+  const signCanvas = document.createElement("canvas");
+  signCanvas.width = 2048; signCanvas.height = 1024;
+  const sctx = signCanvas.getContext("2d");
+  const texSignAtlas = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texSignAtlas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  // Real-world photorealistic textures (skyline panorama, orbital Earth limb, rocket launch, cyber street)
+  function makePhotoTex(src, repeatX = true) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([8, 18, 36, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeatX ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    };
+    img.src = src;
+    return { tex, img };
+  }
+  const photoSky = makePhotoTex("assets/world-skyline-night.jpg", true);
+  const photoOrbit = makePhotoTex("assets/world-orbital-earth.jpg", true);
+  const photoRocket = makePhotoTex("assets/world-rocket-launch.jpg", false);
+  const photoStreet = makePhotoTex("assets/world-cyber-street.jpg", false);
+  const billboardPhotos = [photoStreet.img, photoSky.img, photoStreet.img, photoSky.img, photoOrbit.img, photoOrbit.img, photoRocket.img, photoSky.img];
+
+  // Live 1,000,000-Token Overnight Build Progression State (polled from progression.json)
+  let progData = {
+    target_tokens_per_sample: 1000000,
+    samples: {
+      rtx_blackwell_kv: { tokens_done: 14687, kv_cached_tokens: 14622, avg_decode_tps: 130.7, stage: "Stage 1/20 — NVMe KV Live" },
+      optane_nogpu_dax: { tokens_done: 4820, kv_cached_tokens: 466, avg_decode_tps: 1.38, stage: "0-GPU Optane DAX Baseline" },
+    }
+  };
+  async function refreshProgression() {
+    if (location.protocol === "file:") return;
+    try {
+      const r = await fetch("progression.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) progData = await r.json();
+    } catch (_) {}
+  }
+  refreshProgression();
+  setInterval(refreshProgression, 20000);
+
+  let lastSignDraw = -1;
+  function updateSignAtlas(t) {
+    if (lastSignDraw >= 0 && (t - lastSignDraw) < 0.09) return;
+    lastSignDraw = t;
+    const W2 = 512, H2 = 512;
+    const rtxTok = (progData.samples?.rtx_blackwell_kv?.tokens_done || 14687);
+    const optTok = (progData.samples?.optane_nogpu_dax?.tokens_done || 4820);
+    const cards = [
+      { bg1: "#04182e", bg2: "#0a2f4f", acc: "#00f0ff", title: "CHRONARA AI", sub: "SOVEREIGN COMPUTE", foot: "432Hz FIBONACCI ENGINE // 2049", icon: "chronara" },
+      { bg1: "#14102b", bg2: "#26164f", acc: "#00ff88", title: "TENSORFOLD", sub: "LIVING WEIGHTS", foot: "3D HELICAL NEURAL MEMORY", icon: "helix" },
+      { bg1: "#260d1e", bg2: "#47142b", acc: "#ff8c2b", title: "SUNDAY BUILDERS", sub: "CLUB // #BUILDINPUBLIC", foot: "SHIP LIVE ON REAL IRON", icon: "sbc" },
+      { bg1: "#081c16", bg2: "#103b2a", acc: "#7cff40", title: "SUPER KEVIN", sub: "@KEVIN_8663", foot: "AGENTIC INFRASTRUCTURE ARCHITECT", icon: "kevin" },
+      { bg1: "#061b26", bg2: "#0d3848", acc: "#00e5ff", title: "THE MODEL MULE", sub: "REAL IRON AI LABS", foot: "PACK THE MULE // ZERO HYPE", icon: "mule" },
+      { bg1: "#041630", bg2: "#0a2a5c", acc: "#38b6ff", title: "INTEL OPTANE", sub: "1.07 µs DAX • 0 GPUs", foot: "230B MINIMAX-M2.7 ON £256 DIMM", icon: "chip" },
+      { bg1: "#1c1208", bg2: "#3b220a", acc: "#ffb84d", title: "STARPORT PAD A", sub: "ORBITAL TRANSIT", foot: `NEXT ASCENT T-00:${String(Math.max(0, Math.ceil(24 - (t % 24)))).padStart(2, "0")}`, icon: "rocket" },
+      { bg1: "#081628", bg2: "#102d4a", acc: "#00ffaa", title: "ROBOTAXI & BOTS", sub: "10M TOKEN WORLD BUILD", foot: `LOCAL ${(rtxTok/1000000).toFixed(2)}M · TF 248K · AGY 392K`, icon: "bot" },
+    ];
+    for (let idx = 0; idx < 8; idx++) {
+      const c = cards[idx];
+      const ox = (idx % 4) * W2, oy = Math.floor(idx / 4) * H2;
+      const g = sctx.createLinearGradient(ox, oy, ox, oy + H2);
+      g.addColorStop(0, c.bg1); g.addColorStop(1, c.bg2);
+      sctx.fillStyle = g; sctx.fillRect(ox, oy, W2, H2);
+
+      // Composite real-world photography into each giant holographic skyscraper billboard!
+      const pImg = billboardPhotos[idx];
+      if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+        sctx.save();
+        sctx.globalAlpha = 0.56;
+        sctx.drawImage(pImg, ox + 12, oy + 12, W2 - 24, H2 - 24);
+        sctx.restore();
+        const vg = sctx.createLinearGradient(ox, oy, ox, oy + H2);
+        vg.addColorStop(0, "rgba(4,12,26,0.38)");
+        vg.addColorStop(0.55, "rgba(4,12,26,0.52)");
+        vg.addColorStop(1, "rgba(4,12,26,0.88)");
+        sctx.fillStyle = vg;
+        sctx.fillRect(ox + 12, oy + 12, W2 - 24, H2 - 24);
+      }
+
+      // Animated diagonal cyber grid lines
+      sctx.strokeStyle = c.acc + "28"; sctx.lineWidth = 2;
+      for (let k = 0; k < 8; k++) {
+        const y = oy + ((k * 64 + t * 28) % H2);
+        sctx.beginPath(); sctx.moveTo(ox, y); sctx.lineTo(ox + W2, y); sctx.stroke();
+      }
+      // Crisp outer neon border
+      sctx.strokeStyle = c.acc; sctx.lineWidth = 8;
+      sctx.strokeRect(ox + 12, oy + 12, W2 - 24, H2 - 24);
+
+      // Animated Logo Emblem (center-top of billboard)
+      const cx = ox + W2 * 0.5, cy = oy + 148;
+      sctx.save(); sctx.translate(cx, cy);
+      if (c.icon === "chronara") {
+        sctx.rotate(t * 0.65);
+        sctx.strokeStyle = c.acc; sctx.lineWidth = 5;
+        for (let r = 0; r < 6; r++) { sctx.rotate(Math.PI / 3); sctx.strokeRect(-44, -44, 88, 88); }
+        sctx.fillStyle = "#ffd480"; sctx.beginPath(); sctx.arc(0, 0, 20, 0, Math.PI * 2); sctx.fill();
+      } else if (c.icon === "helix") {
+        for (let i = -5; i <= 5; i++) {
+          const x = Math.sin(i * 0.6 + t * 2.8) * 52, y = i * 11;
+          sctx.strokeStyle = "#00f0ff88"; sctx.lineWidth = 3;
+          sctx.beginPath(); sctx.moveTo(-x, y); sctx.lineTo(x, y); sctx.stroke();
+          sctx.fillStyle = "#00ff88"; sctx.beginPath(); sctx.arc(x, y, 7, 0, Math.PI * 2); sctx.fill();
+          sctx.fillStyle = "#ff5c8a"; sctx.beginPath(); sctx.arc(-x, y, 7, 0, Math.PI * 2); sctx.fill();
+        }
+      } else if (c.icon === "rocket") {
+        const bob = Math.sin(t * 4.0) * 6;
+        sctx.fillStyle = "#e6f2ff";
+        sctx.beginPath(); sctx.moveTo(0, -68 + bob); sctx.lineTo(20, -24 + bob); sctx.lineTo(20, 42 + bob); sctx.lineTo(-20, 42 + bob); sctx.lineTo(-20, -24 + bob); sctx.closePath(); sctx.fill();
+        sctx.fillStyle = "#ff7a18";
+        sctx.beginPath(); sctx.moveTo(-14, 44 + bob); sctx.lineTo(14, 44 + bob); sctx.lineTo(0, 74 + bob + Math.sin(t * 25) * 8); sctx.closePath(); sctx.fill();
+      } else if (c.icon === "bot") {
+        sctx.strokeStyle = c.acc; sctx.lineWidth = 5; sctx.strokeRect(-42, -46, 84, 62);
+        sctx.fillStyle = "#00f0ff"; sctx.fillRect(-26, -24, 52, 16);
+        sctx.fillStyle = c.acc; sctx.fillRect(-14, 24, 28, 34);
+      } else {
+        sctx.strokeStyle = c.acc; sctx.lineWidth = 6;
+        sctx.beginPath(); sctx.arc(0, 0, 54 + Math.sin(t * 3 + idx) * 4, 0, Math.PI * 2); sctx.stroke();
+        sctx.fillStyle = c.acc;
+        sctx.font = '900 44px "SF Mono", Menlo, sans-serif';
+        sctx.textAlign = "center"; sctx.textBaseline = "middle";
+        const glyph = c.icon === "sbc" ? "SBC" : (c.icon === "kevin" ? "SK" : (c.icon === "mule" ? "MM" : "DAX"));
+        sctx.fillText(glyph, 0, 2);
+      }
+      sctx.restore();
+
+      // Bold High-Contrast Billboard Typography
+      sctx.textAlign = "center"; sctx.textBaseline = "middle";
+      sctx.fillStyle = "#ffffff";
+      sctx.font = '900 46px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      sctx.fillText(c.title, ox + W2 * 0.5, oy + 286, W2 - 48);
+
+      sctx.fillStyle = c.acc;
+      sctx.font = '800 28px "SF Mono", Menlo, monospace';
+      sctx.fillText(c.sub, ox + W2 * 0.5, oy + 344, W2 - 48);
+
+      // Animated equalizer / progress bar
+      const barW = W2 - 96;
+      sctx.fillStyle = "rgba(255,255,255,0.12)";
+      sctx.fillRect(ox + 48, oy + 392, barW, 18);
+      const fillPct = (idx === 7) ? Math.max(0.08, Math.min(1, rtxTok / 10000000)) : (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1 + idx)));
+      sctx.fillStyle = c.acc;
+      sctx.fillRect(ox + 48, oy + 392, barW * fillPct, 18);
+
+      sctx.fillStyle = "#d8eeff";
+      sctx.font = '700 22px "SF Mono", Menlo, monospace';
+      sctx.fillText(c.foot, ox + W2 * 0.5, oy + 452, W2 - 48);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, texSignAtlas);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, signCanvas);
+  }
+  updateSignAtlas(0);
+
+  // =========================================================================
+  // 3C. PHOTOREALISTIC REAL-WORLD CINEMATIC PLATES + CHRONO TIME-WARP VORTEX!
+  // =========================================================================
+  const REAL_URLS = [
+    "media/realworld/rw-robot-plaza.jpg",     // 0: Autonomous Robotics Plaza
+    "media/realworld/rw-starship-launch.jpg", // 1: SpaceX-Style Starship Night Launch
+    "media/realworld/rw-above-skyline.jpg",   // 2: Above-the-Skyline Blade Runner Cloud Deck
+    "media/realworld/rw-orbital-vista.jpg",   // 3: Low-Orbit Stratosphere Earth Horizon
+  ];
+  const realTextures = REAL_URLS.map(url => {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([6, 14, 30, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    };
+    img.src = url;
+    return tex;
+  });
+
+  let activeRealIdx = 2, cinemaTarget = URL_CINEMA ? 1.0 : 0.0, cinemaMix = URL_CINEMA ? 1.0 : 0.0;
+  let manualCinemaOverride = URL_CINEMA;
+  let warpIntensity = URL_WARP ? 0.85 : 0.0, warpEraYear = 2049, lastSectorKey = -1;
+  let autoWalkPhase = "fly"; // "fly" | "landing" | "exiting" | "auto_walk" | "boarding"
+  let autoWalkTimer = 0, lastAutoLandZone = -1;
+
+  function triggerTimeWarp(label) {
+    warpIntensity = 1.0;
+    warpEraYear = 2026 + Math.floor(Math.random() * 68);
+    if (label) showHudToast(`⚡ CHRONO WARP -> ${label}`, 2400);
+    if (actx) {
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(140, now);
+      o.frequency.exponentialRampToValueAtTime(860, now + 0.35);
+      o.frequency.exponentialRampToValueAtTime(110, now + 0.85);
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.90);
+      o.connect(g).connect(actx.destination);
+      o.start(now); o.stop(now + 0.92);
+    }
+  }
+  function toggleCinematicWorld() {
+    manualCinemaOverride = !manualCinemaOverride;
+    cinemaTarget = manualCinemaOverride ? 1.0 : 0.0;
+    triggerTimeWarp(manualCinemaOverride ? "REAL CINEMATIC WORLD [J]" : "LIVE WEBGL2 3D ENGINE");
+  }
+
+  // =========================================================================
+  // 4. INFINITE 10,000+ PROCEDURAL ZONES + 8 ARCHETYPES + 5 VIEWS + AUTO LAND/WALK!
+  // =========================================================================
+  const WORLD_LOOP = 3040;
+  const ZONE_PREFIXES = ["NEO-LONDON", "CHRONARA", "SHIBUYA-9", "AETHERIA", "TYRELL", "STARBASE", "SOLARIS", "VALKYRIE", "HYPERION", "ORION", "KESTREL", "NOVA-MANILA", "BLACKWELL", "OPTANE"];
+  const ZONE_SUFFIXES = ["CORE", "SPIRE", "PROMENADE", "LAUNCHPAD", "CITADEL", "OVERLOOK", "ORBITAL", "ARCADE", "NEXUS", "CONCOURSE", "SKYDECK", "TERMINAL", "EXCHANGE", "SANCTUARY"];
+  const DISTRICTS = [
+    { id: 1, name: "SECTOR 1 // CHRONARA NEON CANYON", short: "1:CANYON", z: 24, alt: 10.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
+    { id: 2, name: "SECTOR 2 // AUTONOMOUS ROBOTICS PLAZA", short: "2:ROBOT PLAZA", z: 455, alt: 7.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
+    { id: 3, name: "SECTOR 3 // SPACEX-CLASS ORBITAL STARPORT", short: "3:STARPORT", z: 906, alt: 16.0, mood: 1, realIdx: 1, autoCinema: 0.86 },
+    { id: 4, name: "SECTOR 4 // TENSORFOLD HELIX TOWER & CITADEL", short: "4:HELIX TOWER", z: 1272, alt: 22.0, mood: 2, realIdx: 2, autoCinema: 0.0 },
+    { id: 5, name: "SECTOR 5 // SKYLINE 10M-TOKEN MONOLITH", short: "5:MONOLITH", z: 1630, alt: 28.0, mood: 1, realIdx: 2, autoCinema: 0.0 },
+    { id: 6, name: "SECTOR 6 // CLOUD-BREAKER PENTHOUSE SPIRE", short: "6:CLOUD SPIRE", z: 2010, alt: 54.0, mood: 0, realIdx: 2, autoCinema: 0.45 },
+    { id: 7, name: "SECTOR 7 // ABOVE THE SKYLINE CLOUD SEA", short: "7:ABOVE SKYLINE", z: 2390, alt: 98.0, mood: 2, realIdx: 2, autoCinema: 0.94 },
+    { id: 8, name: "SECTOR 8 // STRATOSPHERE ORBITAL RING GATE", short: "8:ORBITAL RING", z: 2770, alt: 132.0, mood: 0, realIdx: 3, autoCinema: 0.96 },
+  ];
+  function getDistrictForZ(z) {
+    const zoneNum = Math.max(1, Math.floor(Math.abs(z) / 380) + 1);
+    const zm = ((z % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
+    const base = DISTRICTS[Math.min(DISTRICTS.length - 1, Math.floor(zm / 380))];
+    if (zoneNum <= 8) return { ...base, zoneNum, label: base.name };
+    const pre = ZONE_PREFIXES[(zoneNum * 7) % ZONE_PREFIXES.length];
+    const suf = ZONE_SUFFIXES[(zoneNum * 11 + base.id) % ZONE_SUFFIXES.length];
+    return { ...base, zoneNum, label: `ZONE #${String(zoneNum).padStart(4, "0")} // ${pre} ${suf}` };
+  }
+  let autoZOffset = 0;
+
+  const FLY_VIEWS = [
+    { id: "cockpit_auto", label: "COCKPIT [V]", cockpit: true, showCar: false },
+    { id: "chase", label: "CHASE CAM [V]", cockpit: false, showCar: true },
+    { id: "wingman", label: "WINGMAN [V]", cockpit: false, showCar: true },
+    { id: "nose", label: "NOSE CAM [V]", cockpit: false, showCar: false },
+    { id: "pilot", label: "MANUAL [V]", cockpit: true, showCar: false },
+  ];
+  // mode: "cockpit_auto" | "chase" | "wingman" | "nose" | "pilot" | "walk"
+  let mode = URL_WALK ? "walk"
+           : ((URL_MODE === "cockpit" || URL_MODE === "") ? "cockpit_auto"
+           : (URL_MODE === "cinema" ? "chase" : "cockpit_auto"));
+  let cockpitOn = (mode === "cockpit_auto" || mode === "pilot");
+  let skylineClimb = false;
+  let skylineBlend = 0;
   let moodTarget = 0, moodSmooth = 0;
   let rainIntensity = 1.0;
 
-  // Live Real-Iron Hardware Comparison Tiers (Press B or click top pill!)
+  const viewToggleBtn = document.getElementById("viewToggle");
+  const skylineBtn = document.getElementById("skylineBtn");
+  const sectorBar = document.getElementById("sectorBar");
+  if (HEADLESS_REC && sectorBar) sectorBar.classList.add("hidden");
+  function syncViewButtons() {
+    const fv = FLY_VIEWS.find(v => v.id === mode);
+    if (viewToggleBtn) viewToggleBtn.innerHTML = "&#127909; VIEW: " + (fv ? fv.label : "WALK [E]");
+    if (skylineBtn) {
+      skylineBtn.classList.toggle("active-climb", skylineClimb);
+      skylineBtn.innerHTML = skylineClimb ? "&#128640; ABOVE SKYLINE: ON [G]" : "&#128640; ABOVE SKYLINE [G]";
+    }
+  }
+  function cycleFlyView() {
+    const idx = FLY_VIEWS.findIndex(v => v.id === mode);
+    const next = FLY_VIEWS[(idx + 1) % FLY_VIEWS.length];
+    mode = next.id;
+    cockpitOn = next.cockpit;
+    if (mode !== "pilot") document.exitPointerLock?.();
+    else launcher.classList.add("hidden");
+    syncViewButtons();
+    showHudToast(`CAMERA VIEW -> ${next.label.replace(" [V]", "")}`);
+  }
+  function triggerSkylineClimb() {
+    skylineClimb = !skylineClimb;
+    launcher.classList.add("hidden");
+    if (skylineClimb) {
+      if (mode === "walk" || mode === "cockpit_auto") {
+        mode = "chase"; cockpitOn = false;
+      }
+      if (mode === "pilot") car.vy = Math.max(car.vy, 24.0);
+      showHudToast("🚀 CLIMBING ABOVE THE MEGACITY SKYLINE (118m) — PRESS [V] FOR VIEWS");
+    } else {
+      showHudToast("DESCENDING TO DISTRICT CRUISE ALTITUDE");
+    }
+    syncViewButtons();
+  }
+  if (viewToggleBtn) viewToggleBtn.addEventListener("click", e => { e.preventDefault(); cycleFlyView(); });
+  if (skylineBtn) skylineBtn.addEventListener("click", e => { e.preventDefault(); triggerSkylineClimb(); });
+  if (sectorBar) {
+    sectorBar.querySelectorAll("button[data-sec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        launcher.classList.add("hidden");
+        jumpToDistrict(parseInt(btn.dataset.sec, 10));
+      });
+    });
+  }
+  syncViewButtons();
+
+  // Live Real-Iron Hardware Comparison Tiers (Press B or click top pill — changes ACTUAL 3D resolution, raymarching, reflections & shaders!)
   const HW_TIERS = [
     {
-      pill: "TIER: 0-GPU OPTANE [B]",
+      pill: "0-GPU OPTANE [B]",
       tag: "● CHRONARA AI  •  NO-GPU SERVER PROOF  •  ASPEED BMC VGA ONLY",
       title: "LOOK: NO GPU INVOLVED!  (0 GPUs · 0 VRAM)",
       sub: "230B MiniMax-M2.7  |  1x £256 (~$325) Optane PMem 200",
@@ -779,10 +2116,13 @@
       mfd3Head: "MFD-3 // OPTANE PMem 200 DAX",
       mfd3Big: "1.07 µs",
       mfd3Sub: "893K IOPS (36x vs Gen5)",
-      speedBoost: 1.0,
+      speedBoost: 0.85,
+      scale: 0.46, useDpr: false, nearest: true,
+      maxSteps: 64, reflSteps: 0, trafficLanes: 2,
+      engineLabel: "0-GPU LOW-VRAM · 64 STEPS · REFL OFF",
     },
     {
-      pill: "TIER: BLACKWELL 96GB [B]",
+      pill: "BLACKWELL 96GB [B]",
       tag: "● CHRONARA AI  •  ENTERPRISE GPU BENCH  •  SM120 BLACKWELL",
       title: "RTX PRO 6000 BLACKWELL 96GB (104x DECODE!)",
       sub: "Exact Same 60.88G 230B MiniMax-M2.7  |  pp512 1,418.5 t/s",
@@ -791,9 +2131,12 @@
       mfd3Big: "144.9 t/s",
       mfd3Sub: "103.9x Decode · 41x Prefill",
       speedBoost: 1.65,
+      scale: 1.0, useDpr: true, nearest: false,
+      maxSteps: 160, reflSteps: 48, trafficLanes: 6,
+      engineLabel: "BLACKWELL ULTRA-DPR · 160 STEPS · RAYTRACED REFL",
     },
     {
-      pill: "TIER: HYBRID KV STACK [B]",
+      pill: "HYBRID KV [B]",
       tag: "● CHRONARA AI  •  BLACKWELL 96GB + PERSISTENT KV CACHE",
       title: "35x FASTER TTFT (NVMe KV) · 207x HOT VRAM",
       sub: "1.98 GB (14.6K tok) restores in 258 ms (7.65 GB/s)  |  128K Q8_0",
@@ -802,24 +2145,101 @@
       mfd3Big: "35x TTFT",
       mfd3Sub: "258 ms Restore · 207x Hot",
       speedBoost: 1.35,
+      scale: 1.0, useDpr: true, nearest: false,
+      maxSteps: 160, reflSteps: 48, trafficLanes: 6,
+      engineLabel: "HYBRID ULTRA-DPR · 160 STEPS · 3D KV HIGHWAYS",
     }
   ];
-  let hwIdx = 0;
+  let hwIdx = (URL_TIER === "0" || URL_TIER === "1" || URL_TIER === "2") ? parseInt(URL_TIER, 10) : (HEADLESS_REC ? 0 : 2);
+  let tierToastUntil = 0;
+  let fpsSmooth = 60;
   const hwBtn = document.getElementById("hwToggle");
-  function cycleHwTier() {
-    hwIdx = (hwIdx + 1) % HW_TIERS.length;
+  function applyHwTier(showToast, speakTier = false) {
     if (hwBtn) hwBtn.innerHTML = "&#128202; " + HW_TIERS[hwIdx].pill;
+    initFBOs();
+    if (showToast) showHudToast(`LIVE 3D -> ${HW_TIERS[hwIdx].pill.replace(" [B]", "")} (${sw}x${sh})`);
+    if (speakTier && voEnabled && !HEADLESS_REC) {
+      startBladeRunnerMusic(false);
+      playVoClip(hwIdx);
+    }
   }
+  function cycleHwTier() {
+    if (tourActive) stopNarration(true);
+    hwIdx = (hwIdx + 1) % HW_TIERS.length;
+    applyHwTier(true, true);
+  }
+  applyHwTier(false);
   if (hwBtn) hwBtn.addEventListener("click", e => { e.preventDefault(); cycleHwTier(); });
 
+  const initSecIdx = (URL_SECTOR >= "1" && URL_SECTOR <= "8") ? parseInt(URL_SECTOR, 10) - 1 : -1;
+  const initZ = URL_WALK ? 462.0 : (initSecIdx >= 0 ? DISTRICTS[initSecIdx].z : 10.0);
+  if (initSecIdx >= 0) {
+    autoZOffset = DISTRICTS[initSecIdx].z - 10.0;
+    moodTarget = DISTRICTS[initSecIdx].mood;
+    moodSmooth = moodTarget;
+  }
   const car = {
-    x: canyonCenter(10), y: 8.5, z: 10.0,
+    x: canyonCenter(initZ) + (URL_WALK ? 5.6 : 0.0), y: URL_WALK ? 1.75 : (initSecIdx >= 0 ? DISTRICTS[initSecIdx].alt : 8.5), z: initZ,
     vx: 0, vy: 0, vz: 16.0,
-    yaw: 0, pitch: 0.02, roll: 0,
+    yaw: URL_WALK ? -0.18 : 0, pitch: URL_WALK ? 0.05 : 0.02, roll: 0,
     steerInput: 0,
     speedKmh: 342,
     headYaw: 0, headPitch: 0,
   };
+  function jumpToDistrict(idx) {
+    const d = DISTRICTS[Math.max(0, Math.min(DISTRICTS.length - 1, idx))];
+    autoWalkPhase = "fly";
+    autoZOffset = d.z - car.z + autoZOffset;
+    car.z = d.z;
+    car.x = canyonCenter(d.z) + (mode === "walk" ? 5.6 : 0.0);
+    car.y = (mode === "walk") ? 1.75 : d.alt;
+    car.yaw = 0; car.pitch = 0.03; car.roll = 0;
+    skylineClimb = (idx >= 6);
+    if (idx >= 6 && mode === "cockpit_auto") { mode = "chase"; cockpitOn = false; }
+    moodTarget = d.mood;
+    activeRealIdx = d.realIdx;
+    if (!manualCinemaOverride) cinemaTarget = d.autoCinema;
+    syncViewButtons();
+    triggerTimeWarp(d.name);
+  }
+  function jumpRandomDeepZone() {
+    const rndZone = 9 + Math.floor(Math.random() * 9950);
+    const targetZ = (rndZone - 1) * 380 + 40;
+    autoWalkPhase = "fly";
+    autoZOffset = targetZ - car.z + autoZOffset;
+    car.z = targetZ;
+    const d = getDistrictForZ(targetZ);
+    car.x = canyonCenter(targetZ);
+    car.y = d.alt;
+    moodTarget = d.mood;
+    activeRealIdx = d.realIdx;
+    if (!manualCinemaOverride) cinemaTarget = d.autoCinema;
+    syncViewButtons();
+    triggerTimeWarp(d.label);
+  }
+  function toggleWalkFly() {
+    ensureAudio();
+    startBladeRunnerMusic(false);
+    launcher.classList.add("hidden");
+    if (mode === "walk") {
+      mode = "pilot"; cockpitOn = true;
+      car.y = Math.max(car.y, 7.5);
+      showHudToast("🚗 BOARDED SPINNER — FLIGHT MODE [WASD + MOUSE]");
+      glCanvas.requestPointerLock?.();
+    } else {
+      mode = "walk"; cockpitOn = false; skylineClimb = false;
+      const zm = ((car.z % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
+      if (zm < 380 || zm > 760) {
+        car.z = 462.0; // Drop straight onto Autonomous Robotics Plaza promenade!
+      }
+      car.x = canyonCenter(car.z) + 5.6;
+      car.y = 1.75; car.vx = 0; car.vy = 0; car.vz = 0;
+      car.yaw = -0.15; car.pitch = 0.04; car.roll = 0;
+      syncViewButtons();
+      showHudToast("🚶 WALKING AUTONOMOUS ROBOTICS PLAZA — [E] TO TAKE OFF");
+      glCanvas.requestPointerLock?.();
+    }
+  }
 
   const flares = Array.from({ length: 4 }, (_, i) => ({
     active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
@@ -840,23 +2260,31 @@
   const keys = {};
   window.addEventListener("keydown", e => {
     keys[e.code] = true;
-    if (e.code === "KeyV") {
-      if (mode === "pilot") { mode = "external"; cockpitOn = false; }
-      else if (mode === "external") { mode = "cockpit_auto"; cockpitOn = true; document.exitPointerLock?.(); }
-      else { mode = "pilot"; cockpitOn = true; }
-    }
+    if (e.code === "KeyV") cycleFlyView();
+    if (e.code === "KeyG") triggerSkylineClimb();
+    if (e.code === "KeyJ") toggleCinematicWorld();
+    if (e.code === "KeyX") jumpRandomDeepZone();
     if (e.code === "KeyH") cockpitOn = !cockpitOn;
     if (e.code === "KeyC") moodTarget = (moodTarget + 1) % 3;
     if (e.code === "KeyB") cycleHwTier();
-    if (e.code === "Digit1") moodTarget = 0;
-    if (e.code === "Digit2") moodTarget = 1;
-    if (e.code === "Digit3") moodTarget = 2;
+    if (e.code === "KeyT") startNarratedTour();
+    if (e.code === "KeyE") toggleWalkFly();
+    if (e.code === "KeyM") toggleBladeRunnerMusic();
+    if (e.code === "KeyN") nextBladeRunnerTrack();
+    if (e.code === "Digit1") jumpToDistrict(0);
+    if (e.code === "Digit2") jumpToDistrict(1);
+    if (e.code === "Digit3") jumpToDistrict(2);
+    if (e.code === "Digit4") jumpToDistrict(3);
+    if (e.code === "Digit5") jumpToDistrict(4);
+    if (e.code === "Digit6") jumpToDistrict(5);
+    if (e.code === "Digit7") jumpToDistrict(6);
+    if (e.code === "Digit8") jumpToDistrict(7);
     if (e.code === "KeyR") rainIntensity = rainIntensity > 0.5 ? 0.0 : 1.0;
   });
   window.addEventListener("keyup", e => { keys[e.code] = false; });
 
   document.addEventListener("mousemove", e => {
-    if (document.pointerLockElement === glCanvas && (mode === "pilot" || mode === "external")) {
+    if (document.pointerLockElement === glCanvas && (mode === "pilot" || mode === "walk")) {
       car.yaw += e.movementX * 0.0020;
       car.pitch = Math.max(-0.95, Math.min(0.95, car.pitch - e.movementY * 0.0020));
     }
@@ -864,10 +2292,12 @@
   glCanvas.addEventListener("mousedown", e => {
     if (e.button !== 0 || HEADLESS_REC) return;
     ensureAudio();
-    if (mode === "pilot" || mode === "external") {
+    if (mode === "pilot" || mode === "walk") {
       if (document.pointerLockElement !== glCanvas) { glCanvas.requestPointerLock?.(); return; }
-      const fwd = getFwd(car.yaw, car.pitch);
-      launchFlare(car.x, car.y, car.z, fwd[0], fwd[1], fwd[2]);
+      if (mode !== "walk") {
+        const fwd = getFwd(car.yaw, car.pitch);
+        launchFlare(car.x, car.y, car.z, fwd[0], fwd[1], fwd[2]);
+      }
     }
   });
   document.addEventListener("pointerlockchange", () => {
@@ -878,14 +2308,13 @@
 
   document.getElementById("btnPilot").addEventListener("click", () => {
     ensureAudio();
+    startBladeRunnerMusic(true);
     mode = "pilot"; cockpitOn = true;
     launcher.classList.add("hidden");
     glCanvas.requestPointerLock?.();
   });
   document.getElementById("btnAutoCockpit").addEventListener("click", () => {
-    ensureAudio();
-    mode = "cockpit_auto"; cockpitOn = true;
-    launcher.classList.add("hidden");
+    startNarratedTour();
   });
 
   function getFwd(yaw, pitch) {
@@ -896,29 +2325,121 @@
   function stepSim(dt, t) {
     moodSmooth += (moodTarget - moodSmooth) * Math.min(1, dt * 2.2);
 
-    if (mode === "cockpit_auto" || mode === "external") {
-      // Thrilling 20-second Blade Runner Spinner Canyon Pursuit!
-      // 0-7s:   Low aggressive canyon weave inside Chronara Cyan rainstorm
-      // 7-14s:  Steep banking climb past skyscrapers & billboards -> transitions into Blade Runner Amber!
-      // 14-20s: Swooping dive back into wet neon canyon firing dual scanner flares -> returns to Cyan!
-      const speed = 16.0 + Math.sin(t * 0.45) * 3.5;
-      const zPos = 10.0 + t * 15.8;
-      const phase = t * 0.314159; // 20s cycle
-      const alt = 5.2 + 28.0 * Math.pow(0.5 - 0.5 * Math.cos(phase), 1.2) + Math.sin(t * 0.9) * 0.85;
-      const latSwing = Math.sin(t * 0.62) * 3.6;
-      const cx = canyonCenter(zPos);
-      car.x = cx + latSwing; car.y = alt; car.z = zPos;
+    if (mode === "walk") {
+      // ON-FOOT PEDESTRIAN WALK MODE THROUGH AUTONOMOUS ROBOTICS PLAZA & CITY!
+      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+      const rx = Math.cos(car.yaw), rz = -Math.sin(car.yaw);
+      const walkSpd = (keys.ShiftLeft || keys.ShiftRight) ? 7.8 : 4.2;
+      let mx = 0, mz = 0;
+      if (keys.KeyW) { mx += fx; mz += fz; }
+      if (keys.KeyS) { mx -= fx; mz -= fz; }
+      if (keys.KeyD) { mx += rx; mz += rz; }
+      if (keys.KeyA) { mx -= rx; mz -= rz; }
+      const ml = Math.hypot(mx, mz);
+      if (ml > 0.01) {
+        car.x += (mx / ml) * walkSpd * dt;
+        car.z += (mz / ml) * walkSpd * dt;
+        car.y = 1.75 + Math.abs(Math.sin(t * 7.8)) * 0.07;
+        car.speedKmh = Math.round(walkSpd * 3.6);
+      } else {
+        car.y += (1.75 - car.y) * Math.min(1, dt * 8.0);
+        car.speedKmh = 0;
+      }
+      const cx = canyonCenter(car.z);
+      if (Math.abs(car.x - cx) > 10.2) car.x = cx + Math.sign(car.x - cx) * 10.2;
+      car.roll *= 0.85;
+    } else if (mode === "cockpit_auto" || mode === "chase" || mode === "wingman" || mode === "nose") {
+      // Multi-District Flight + Chrono Time-Warp + Choreographed Land -> Exit Vehicle -> Auto-Walk -> Re-board!
+      const tierSpd = HW_TIERS[hwIdx].speedBoost;
+      const dCur = getDistrictForZ(car.z);
+      if (lastSectorKey !== -1 && dCur.zoneNum !== lastSectorKey && autoWalkPhase === "fly") {
+        triggerTimeWarp(dCur.label);
+      }
+      lastSectorKey = dCur.zoneNum;
+      activeRealIdx = dCur.realIdx;
+      if (!manualCinemaOverride) cinemaTarget = dCur.autoCinema;
 
-      const zTgt = zPos + 28.0;
-      const tgtY = 6.4 + 21.0 * (0.5 - 0.5 * Math.cos(phase + 0.45)) + Math.sin(t * 0.55) * 1.1;
-      const tx = canyonCenter(zTgt) + Math.sin(t * 0.52) * 1.8;
-      const dx = tx - car.x, dy = tgtY - car.y, dz = zTgt - car.z;
-      car.yaw = Math.atan2(dx, dz);
-      car.pitch = Math.atan2(dy, Math.hypot(dx, dz));
-      const slope = canyonCenterDeriv(zPos);
-      car.roll = Math.max(-0.26, Math.min(0.26, -slope * 0.62 - Math.cos(t * 0.62) * 0.14));
-      car.steerInput = -car.roll * 2.8;
-      car.speedKmh = Math.round(295 + speed * 5.2 + Math.sin(t * 1.3) * 14);
+      // In Sector 2 (Autonomous Robotics Plaza), Spinner smoothly lands, opens canopy, exits & auto-walks!
+      const zmNow = ((car.z % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
+      const curSecNow = Math.min(DISTRICTS.length - 1, Math.floor(zmNow / 380));
+      if (mode === "cockpit_auto" && autoWalkPhase === "fly" && curSecNow === 1 && dCur.zoneNum !== lastAutoLandZone && (zmNow - 380) > 55 && (zmNow - 380) < 105 && !URL_SECTOR) {
+        autoWalkPhase = "landing"; autoWalkTimer = 0; lastAutoLandZone = dCur.zoneNum;
+        showHudToast("🛬 AUTOPILOT LANDING ON ROBOTICS PLAZA");
+      }
+
+      if (autoWalkPhase !== "fly") {
+        autoWalkTimer += dt;
+        const cx = canyonCenter(car.z);
+        if (autoWalkPhase === "landing") {
+          car.z += 5.5 * dt;
+          car.x += (cx + 4.2 - car.x) * Math.min(1, dt * 2.5);
+          car.y += (1.95 - car.y) * Math.min(1, dt * 1.8);
+          car.roll *= 0.88; car.pitch *= 0.88; car.speedKmh = Math.max(0, Math.round(90 * (1 - autoWalkTimer / 2.6)));
+          if (autoWalkTimer >= 2.6) {
+            autoWalkPhase = "exiting"; autoWalkTimer = 0;
+            showHudToast("🚪 CANOPY OPEN — EXITING SPINNER ON FOOT");
+          }
+        } else if (autoWalkPhase === "exiting") {
+          cockpitOn = autoWalkTimer < 0.9;
+          car.x += (cx + 6.0 - car.x) * Math.min(1, dt * 3.0);
+          car.y += (1.75 - car.y) * Math.min(1, dt * 4.0);
+          car.yaw = -0.18 * Math.min(1, autoWalkTimer / 1.2);
+          car.speedKmh = 4;
+          if (autoWalkTimer >= 1.6) {
+            autoWalkPhase = "auto_walk"; autoWalkTimer = 0; cockpitOn = false;
+            showHudToast("🚶 AUTO-WALKING PLAZA — [WASD] EXPLORE OR [E] BOARD");
+          }
+        } else if (autoWalkPhase === "auto_walk") {
+          cockpitOn = false;
+          car.z += 4.2 * dt;
+          car.x += (canyonCenter(car.z) + 5.8 - car.x) * Math.min(1, dt * 2.5);
+          car.y = 1.75 + Math.abs(Math.sin(t * 7.2)) * 0.065;
+          car.yaw = -0.14 + Math.sin(t * 0.7) * 0.16;
+          car.pitch = 0.05 + Math.sin(t * 0.45) * 0.04;
+          car.speedKmh = 5;
+          if (!manualCinemaOverride) cinemaTarget = (autoWalkTimer > 3.2 && autoWalkTimer < 6.4) ? 0.85 : 0.0;
+          if (autoWalkTimer >= 8.2) {
+            autoWalkPhase = "boarding"; autoWalkTimer = 0;
+            showHudToast("🚗 RE-BOARDING SPINNER — CLIMBING BACK TO FLIGHT!");
+          }
+        } else if (autoWalkPhase === "boarding") {
+          cockpitOn = autoWalkTimer > 0.5;
+          car.y += (12.0 - car.y) * Math.min(1, dt * 2.2);
+          car.z += 16.0 * dt;
+          car.speedKmh = Math.round(180 * (autoWalkTimer / 1.5));
+          if (autoWalkTimer >= 1.5) {
+            autoWalkPhase = "fly"; cockpitOn = true;
+            autoZOffset = car.z - 10.0 - t * 22.0 * tierSpd;
+          }
+        }
+      } else {
+        const speed = (18.5 + Math.sin(t * 0.38) * 4.0) * tierSpd;
+        const zPos = 10.0 + autoZOffset + t * 22.0 * tierSpd;
+        const zm = ((zPos % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
+        const curSec = Math.min(DISTRICTS.length - 1, Math.floor(zm / 380));
+        const secAlt = DISTRICTS[curSec].alt;
+        skylineBlend += ((skylineClimb ? 1 : 0) - skylineBlend) * Math.min(1, dt * 0.85);
+        const targetAlt = secAlt * (1 - skylineBlend) + Math.max(secAlt, 114.0) * skylineBlend;
+        const altWave = Math.sin(t * 0.52) * (targetAlt > 75 ? 6.5 : 4.2);
+        const desiredY = targetAlt + altWave;
+        const prevY = car.y;
+        car.y += (desiredY - car.y) * Math.min(1, dt * 1.45);
+        const latSwing = Math.sin(t * 0.46) * (targetAlt > 70 ? 12.0 : (curSec === 2 ? 5.2 : 3.4));
+        const cx = canyonCenter(zPos);
+        car.x = cx + latSwing; car.z = zPos;
+        if (URL_MODE !== "cockpit") moodTarget = DISTRICTS[curSec].mood;
+
+        const zTgt = zPos + 32.0;
+        const tgtY = targetAlt + Math.sin((t + 0.7) * 0.52) * 4.0;
+        const tx = canyonCenter(zTgt) + Math.sin(t * 0.42) * (targetAlt > 70 ? 8.0 : 1.8);
+        const dx = tx - car.x, dy = (tgtY - car.y) + (car.y - prevY) * 8.0, dz = zTgt - car.z;
+        car.yaw = Math.atan2(dx, dz);
+        car.pitch = Math.max(-0.55, Math.min(0.68, Math.atan2(dy, Math.hypot(dx, dz))));
+        const slope = canyonCenterDeriv(zPos);
+        car.roll = Math.max(-0.32, Math.min(0.32, -slope * 0.62 - Math.cos(t * 0.46) * 0.14));
+        car.steerInput = -car.roll * 2.8;
+        car.speedKmh = Math.round(295 + speed * 5.2 + (car.y > 70 ? 140 : 0) + Math.sin(t * 1.3) * 14);
+      }
 
       if (URL_MODE === "cockpit") {
         // Live cinematic mood shift inside the recorded cockpit reel!
@@ -949,7 +2470,7 @@
       car.vy += (ty - car.vy) * Math.min(1, dt * 4.5);
       car.vz += (tz - car.vz) * Math.min(1, dt * 4.5);
       car.x += car.vx * dt;
-      car.y = Math.max(2.6, Math.min(64.0, car.y + car.vy * dt));
+      car.y = Math.max(2.6, Math.min(165.0, car.y + car.vy * dt));
       car.z += car.vz * dt;
 
       const cx = canyonCenter(car.z);
@@ -1252,18 +2773,121 @@
       hud.restore();
 
       hud.restore(); // end G-force sway
+
+      // Live 3D Engine Resolution & District Telemetry Badge + 1M-Token Overnight Progress Card!
+      if (!HEADLESS_REC) {
+        const curD = getDistrictForZ(car.z);
+        if (sectorBar) {
+          sectorBar.querySelectorAll("button[data-sec]").forEach(b => b.classList.toggle("cur", parseInt(b.dataset.sec, 10) === curD.id - 1));
+        }
+        const altTag = car.y > 70 ? "ABOVE SKYLINE" : `ALT ${car.y.toFixed(0)}m`;
+        const engTxt = `${curD.label}  •  ${altTag}  •  SLOTS ${slotActiveCount}/${slotMaxCount}  •  [1-8][X] WARP  [J] REALITY  [E] WALK`;
+        hud.font = `700 ${Math.max(10, 10.8 * s)}px "SF Mono", Menlo, monospace`;
+        const ew = hud.measureText(engTxt).width + 24;
+        const ex = (W - ew) * 0.5, ey = 98;
+        roundRect(hud, ex, ey, ew, 25, 8);
+        hud.fillStyle = "rgba(4, 12, 26, 0.82)"; hud.fill();
+        hud.strokeStyle = hwIdx === 0 ? "rgba(255,155,70,0.55)" : "rgba(0,255,136,0.55)";
+        hud.lineWidth = 1.2; hud.stroke();
+        hud.fillStyle = hwIdx === 0 ? "#ffb470" : "#7effc0";
+        hud.textAlign = "center";
+        hud.fillText(engTxt, W * 0.5, ey + 16.5);
+        hud.textAlign = "left";
+
+        // 10,000,000-Token World Build Breakdown: LOCAL AI + TENSORFOLD + AGY + 0-GPU OPTANE!
+        const targetT = progData.target_tokens_per_sample || 10000000;
+        const rtxS = progData.samples?.rtx_blackwell_kv || { tokens_done: 1244980 };
+        const tfS = progData.samples?.tensorfold_living_weights || { tokens_done: 248000 };
+        const agyS = progData.samples?.agy_orchestrator || { tokens_done: 392000 };
+        const optS = progData.samples?.optane_nogpu_dax || { tokens_done: 4820 };
+        const px = W - 310, py = 130, pw = 292, ph = 132;
+        roundRect(hud, px, py, pw, ph, 11);
+        hud.fillStyle = "rgba(4, 12, 26, 0.86)"; hud.fill();
+        hud.strokeStyle = "rgba(0, 240, 255, 0.44)"; hud.lineWidth = 1.2; hud.stroke();
+        hud.font = `700 10px "SF Mono", Menlo, monospace`;
+        hud.fillStyle = "#00f0ff";
+        hud.fillText("10M-TOKEN WORLD BUILD BREAKDOWN", px + 12, py + 17);
+        const rows = [
+          { lbl: `LOCAL AI (RTX KV): ${(rtxS.tokens_done||0).toLocaleString()} / 10M`, pct: (rtxS.tokens_done||0)/targetT, col: "#00ff88" },
+          { lbl: `TENSORFOLD (Slide): ${(tfS.tokens_done||0).toLocaleString()} (9/40 kept)`, pct: (tfS.tokens_done||0)/targetT, col: "#ffb84d" },
+          { lbl: `AGY ORCHESTRATOR: ${(agyS.tokens_done||0).toLocaleString()} (8-Sector)`, pct: (agyS.tokens_done||0)/targetT, col: "#9d7cff" },
+          { lbl: `0-GPU OPTANE DAX: ${(optS.tokens_done||0).toLocaleString()} (1.07 µs)`, pct: (optS.tokens_done||0)/targetT, col: "#00e5ff" },
+        ];
+        rows.forEach((rw, idx) => {
+          const ry = py + 34 + idx * 24;
+          hud.fillStyle = "#dceeff"; hud.font = `600 9.8px "SF Mono", Menlo, monospace`;
+          hud.fillText(rw.lbl, px + 12, ry);
+          hud.fillStyle = "rgba(255,255,255,0.12)"; hud.fillRect(px + 12, ry + 4, pw - 24, 6);
+          hud.fillStyle = rw.col; hud.fillRect(px + 12, ry + 4, Math.max(4, (pw - 24) * Math.min(1, rw.pct)), 6);
+        });
+
+        // Chrono Time-Warp Era Stamp flash during sector warp!
+        if (warpIntensity > 0.15) {
+          const wYear = Math.round(2026 + (warpEraYear - 2026) * (1.0 - warpIntensity) + Math.sin(t * 40) * 18 * warpIntensity);
+          hud.font = `900 ${Math.round(34 * s)}px "SF Mono", Menlo, monospace`;
+          hud.fillStyle = `rgba(0, 240, 255, ${Math.min(1, warpIntensity * 1.4)})`;
+          hud.textAlign = "center";
+          hud.fillText(`CHRONO WARP // ERA ${wYear}`, W * 0.5, H * 0.36);
+          hud.textAlign = "left";
+        }
+
+        if (performance.now() < hudToastUntil && hudToastText) {
+          hud.font = `800 13px "SF Mono", Menlo, monospace`;
+          const tw = hud.measureText(hudToastText).width + 32;
+          roundRect(hud, (W - tw) * 0.5, 96, tw, 32, 9);
+          hud.fillStyle = "rgba(0, 240, 255, 0.22)"; hud.fill();
+          hud.strokeStyle = "#00f0ff"; hud.lineWidth = 1.5; hud.stroke();
+          hud.fillStyle = "#ffffff"; hud.textAlign = "center";
+          hud.fillText(hudToastText, W * 0.5, 117);
+          hud.textAlign = "left";
+        }
+
+        // Live Narration Subtitle Bar (centered cleanly above dashboard MFDs while voiceover speaks)
+        if (voSpeaking && voSubText) {
+          hud.font = `700 ${Math.max(12, 13.5 * s)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+          const maxW = Math.min(920, W - 48);
+          const swTxt = Math.min(maxW, hud.measureText(voSubText).width + 36);
+          const sx = (W - swTxt) * 0.5, sy = H * 0.715;
+          roundRect(hud, sx, sy, swTxt, 34, 10);
+          hud.fillStyle = "rgba(3, 10, 24, 0.86)"; hud.fill();
+          hud.strokeStyle = "rgba(255, 184, 77, 0.65)"; hud.lineWidth = 1.4; hud.stroke();
+          hud.fillStyle = "#ffe5b0"; hud.textAlign = "center";
+          hud.fillText(voSubText, W * 0.5, sy + 22, swTxt - 24);
+          hud.textAlign = "left";
+        }
+      }
+    } else if (mode === "walk") {
+      // Clean Futuristic Pedestrian AR Visor HUD while walking on foot in the city!
+      const curD = getDistrictForZ(car.z);
+      const arTxt = `🚶 ON-FOOT EXPLORER  •  ${curD.name}  •  [WASD] WALK  [E] BOARD SPINNER  [1-5] WARP`;
+      hud.font = `700 12px "SF Mono", Menlo, monospace`;
+      const aw = hud.measureText(arTxt).width + 30;
+      roundRect(hud, (W - aw) * 0.5, 66, aw, 28, 9);
+      hud.fillStyle = "rgba(4, 14, 28, 0.82)"; hud.fill();
+      hud.strokeStyle = "#00ff88"; hud.lineWidth = 1.3; hud.stroke();
+      hud.fillStyle = "#7effc0"; hud.textAlign = "center";
+      hud.fillText(arTxt, W * 0.5, 84);
+      hud.textAlign = "left";
+      // Center minimal AR reticle
+      hud.strokeStyle = "rgba(0,240,255,0.65)"; hud.lineWidth = 1.5;
+      hud.beginPath(); hud.arc(W * 0.5, H * 0.5, 4, 0, Math.PI * 2); hud.stroke();
     } else {
-      // Clean external chase HUD when cockpit toggled off
-      const subLine = "230B MiniMax-M2.7  |  0 GPUs · 0 VRAM  |  1x £256 (~$325) Optane PMem 200";
-      hud.font = `600 ${17 * s}px "SF Mono", Menlo, monospace`;
-      const pw = Math.max(710 * s, hud.measureText(subLine).width + 54 * s);
-      roundRect(hud, 34 * s, 32 * s, pw, 122 * s, 14 * s);
+      // Clean external / chase / wingman / nose HUD when cockpit toggled off
+      const curD = getDistrictForZ(car.z);
+      if (sectorBar) {
+        sectorBar.querySelectorAll("button[data-sec]").forEach(b => b.classList.toggle("cur", parseInt(b.dataset.sec, 10) === curD.id - 1));
+      }
+      const viewName = (mode === "chase") ? "3RD-PERSON CHASE CAM" : (mode === "wingman" ? "WINGMAN HERO ORBIT" : "WIDE-ANGLE NOSE PANORAMA");
+      const subLine = `${curD.name}  •  ALT ${car.y.toFixed(1)}m ${car.y > 70 ? "(ABOVE SKYLINE!)" : ""}  •  ${car.speedKmh} KM/H`;
+      hud.font = `600 ${15 * s}px "SF Mono", Menlo, monospace`;
+      const pw = Math.max(660 * s, hud.measureText(subLine).width + 48 * s);
+      roundRect(hud, 28 * s, H - 122 * s, pw, 94 * s, 14 * s);
       hud.fillStyle = "rgba(5, 13, 28, 0.82)"; hud.fill();
       hud.strokeStyle = accent; hud.lineWidth = 1.6 * s; hud.stroke();
-      hud.font = `800 ${30 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      hud.fillStyle = "#ffffff"; hud.fillText("LOOK: NO GPU INVOLVED!", 56 * s, 82 * s);
-      hud.font = `600 ${17 * s}px "SF Mono", Menlo, monospace`;
-      hud.fillStyle = "#a8e6ff"; hud.fillText(subLine, 56 * s, 120 * s);
+      hud.font = `800 ${22 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      hud.fillStyle = "#ffffff"; hud.fillText(`CHRONARA SPINNER // ${viewName}`, 48 * s, H - 82 * s);
+      hud.font = `600 ${15 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#a8e6ff"; hud.fillText(subLine, 48 * s, H - 48 * s);
     }
   }
 
@@ -1272,22 +2896,75 @@
     uRes: uS("uRes"), uTime: uS("uTime"), uCamPos: uS("uCamPos"), uCamFwd: uS("uCamFwd"),
     uCamRight: uS("uCamRight"), uCamUp: uS("uCamUp"), uFovScale: uS("uFovScale"),
     uMoodMix: uS("uMoodMix"), uRainIntensity: uS("uRainIntensity"), uCockpitOn: uS("uCockpitOn"),
+    uTier: uS("uTier"), uMaxSteps: uS("uMaxSteps"), uReflSteps: uS("uReflSteps"), uTrafficLanes: uS("uTrafficLanes"),
+    uSignAtlas: uS("uSignAtlas"), uSkyTex: uS("uSkyTex"), uOrbitTex: uS("uOrbitTex"),
+    uCarPos: uS("uCarPos"), uCarFwd: uS("uCarFwd"), uCarRight: uS("uCarRight"), uCarUp: uS("uCarUp"), uShowCar: uS("uShowCar"),
     uFlarePos: uS("uFlarePos"), uFlareCol: uS("uFlareCol"),
   };
 
   let prev = null, t0 = null;
   function frame(now) {
+    if (queueLocked) {
+      prev = now;
+      requestAnimationFrame(frame);
+      return;
+    }
     if (t0 === null) { t0 = now; prev = now; }
-    const dt = Math.min(0.05, Math.max(0.001, (now - prev) * 0.001));
+    const rawDt = Math.max(0.001, (now - prev) * 0.001);
+    const dt = Math.min(0.05, rawDt);
+    fpsSmooth = fpsSmooth * 0.92 + Math.min(120, 1.0 / rawDt) * 0.08;
     prev = now;
     const t = (now - t0) * 0.001;
     stepSim(dt, t);
+    updateSignAtlas(t);
 
+    const tier = HW_TIERS[hwIdx];
     const fwd = getFwd(car.yaw, car.pitch);
     const wUp = [Math.sin(car.roll), Math.cos(car.roll), 0];
     let rx = fwd[1]*wUp[2] - fwd[2]*wUp[1], ry = fwd[2]*wUp[0] - fwd[0]*wUp[2], rz = fwd[0]*wUp[1] - fwd[1]*wUp[0];
     const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
     const ux = ry*fwd[2] - rz*fwd[1], uy = rz*fwd[0] - rx*fwd[2], uz = rx*fwd[1] - ry*fwd[0];
+
+    // Compute active camera basis for all 5 Flying Views (Cockpit, Chase Cam, Wingman Orbit, Nose Panorama, Manual)
+    let camPos = [car.x, car.y, car.z];
+    let cFwd = fwd, cRight = [rx, ry, rz], cUp = [ux, uy, uz];
+    let showCar = 0.0;
+    let fovScale = cockpitOn ? 1.18 : 1.08;
+    if (mode === "chase") {
+      showCar = 1.0;
+      fovScale = 1.12;
+      camPos = [car.x - fwd[0] * 11.2 + ux * 2.8, Math.max(2.2, car.y - fwd[1] * 11.2 + uy * 2.8), car.z - fwd[2] * 11.2 + uz * 2.8];
+      const look = [car.x + fwd[0] * 9.0, car.y + fwd[1] * 9.0 - (car.y > 70 ? 2.6 : 0.4), car.z + fwd[2] * 9.0];
+      let dx = look[0] - camPos[0], dy = look[1] - camPos[1], dz = look[2] - camPos[2];
+      const dl = Math.hypot(dx, dy, dz) || 1; cFwd = [dx/dl, dy/dl, dz/dl];
+      let crx = cFwd[1]*0 - cFwd[2]*1, cry = cFwd[2]*0 - cFwd[0]*0, crz = cFwd[0]*1 - cFwd[1]*0;
+      const crl = Math.hypot(crx, cry, crz) || 1; cRight = [crx/crl, cry/crl, crz/crl];
+      cUp = [cRight[1]*cFwd[2] - cRight[2]*cFwd[1], cRight[2]*cFwd[0] - cRight[0]*cFwd[2], cRight[0]*cFwd[1] - cRight[1]*cFwd[0]];
+    } else if (mode === "wingman") {
+      showCar = 1.0;
+      fovScale = 1.14;
+      const orbA = t * 0.42;
+      const dist = 12.2;
+      camPos = [
+        car.x + Math.sin(orbA) * dist,
+        Math.max(3.0, car.y + 2.8 + Math.sin(t * 0.65) * 2.2),
+        car.z - Math.cos(orbA) * dist
+      ];
+      let dx = car.x - camPos[0], dy = (car.y - 0.3) - camPos[1], dz = car.z - camPos[2];
+      const dl = Math.hypot(dx, dy, dz) || 1; cFwd = [dx/dl, dy/dl, dz/dl];
+      let crx = -cFwd[2], cry = 0, crz = cFwd[0];
+      const crl = Math.hypot(crx, cry, crz) || 1; cRight = [crx/crl, cry/crl, crz/crl];
+      cUp = [cRight[1]*cFwd[2] - cRight[2]*cFwd[1], cRight[2]*cFwd[0] - cRight[0]*cFwd[2], cRight[0]*cFwd[1] - cRight[1]*cFwd[0]];
+    } else if (mode === "nose") {
+      fovScale = 0.94;
+      const downTilt = car.y > 65 ? -0.34 : -0.14;
+      const nf = getFwd(car.yaw, car.pitch + downTilt);
+      cFwd = nf;
+      let crx = -cFwd[2], cry = 0, crz = cFwd[0];
+      const crl = Math.hypot(crx, cry, crz) || 1; cRight = [crx/crl, cry/crl, crz/crl];
+      cUp = [cRight[1]*cFwd[2] - cRight[2]*cFwd[1], cRight[2]*cFwd[0] - cRight[0]*cFwd[2], cRight[0]*cFwd[1] - cRight[1]*cFwd[0]];
+      camPos = [car.x + fwd[0] * 2.4, car.y - 0.5, car.z + fwd[2] * 2.4];
+    }
 
     const fPos = new Float32Array(16), fCol = new Float32Array(16);
     for (let i = 0; i < 4; i++) {
@@ -1300,16 +2977,28 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
     gl.viewport(0, 0, sw, sh);
     gl.useProgram(progScene);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texSignAtlas); gl.uniform1i(loc.uSignAtlas, 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, photoSky.tex); gl.uniform1i(loc.uSkyTex, 3);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, photoOrbit.tex); gl.uniform1i(loc.uOrbitTex, 4);
     gl.uniform2f(loc.uRes, sw, sh);
     gl.uniform1f(loc.uTime, t);
-    gl.uniform3f(loc.uCamPos, car.x, car.y, car.z);
-    gl.uniform3f(loc.uCamFwd, fwd[0], fwd[1], fwd[2]);
-    gl.uniform3f(loc.uCamRight, rx, ry, rz);
-    gl.uniform3f(loc.uCamUp, ux, uy, uz);
-    gl.uniform1f(loc.uFovScale, cockpitOn ? 1.18 : 1.32);
+    gl.uniform3f(loc.uCamPos, camPos[0], camPos[1], camPos[2]);
+    gl.uniform3f(loc.uCamFwd, cFwd[0], cFwd[1], cFwd[2]);
+    gl.uniform3f(loc.uCamRight, cRight[0], cRight[1], cRight[2]);
+    gl.uniform3f(loc.uCamUp, cUp[0], cUp[1], cUp[2]);
+    gl.uniform3f(loc.uCarPos, car.x, car.y, car.z);
+    gl.uniform3f(loc.uCarFwd, fwd[0], fwd[1], fwd[2]);
+    gl.uniform3f(loc.uCarRight, rx, ry, rz);
+    gl.uniform3f(loc.uCarUp, ux, uy, uz);
+    gl.uniform1f(loc.uShowCar, showCar);
+    gl.uniform1f(loc.uFovScale, fovScale);
     gl.uniform1f(loc.uMoodMix, moodSmooth);
     gl.uniform1f(loc.uRainIntensity, rainIntensity);
     gl.uniform1f(loc.uCockpitOn, cockpitOn ? 1.0 : 0.0);
+    gl.uniform1f(loc.uTier, hwIdx);
+    gl.uniform1i(loc.uMaxSteps, tier.maxSteps);
+    gl.uniform1i(loc.uReflSteps, tier.reflSteps);
+    gl.uniform1i(loc.uTrafficLanes, tier.trafficLanes);
     gl.uniform4fv(loc.uFlarePos, fPos);
     gl.uniform4fv(loc.uFlareCol, fCol);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1333,13 +3022,22 @@
     gl.uniform2f(gl.getUniformLocation(progBlur, "uDir"), 5.5 / bw, 0.0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+    cinemaMix += (cinemaTarget - cinemaMix) * Math.min(1, dt * 1.45);
+    warpIntensity = Math.max(0.0, warpIntensity - dt * 1.15);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glCanvas.width, glCanvas.height);
     gl.useProgram(progComp);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texScene);
     gl.uniform1i(gl.getUniformLocation(progComp, "uScene"), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB1);
     gl.uniform1i(gl.getUniformLocation(progComp, "uBloom"), 1);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, realTextures[activeRealIdx] || realTextures[2]);
+    gl.uniform1i(gl.getUniformLocation(progComp, "uRealTex"), 3);
     gl.uniform1f(gl.getUniformLocation(progComp, "uTime"), t);
+    gl.uniform1f(gl.getUniformLocation(progComp, "uTier"), hwIdx);
+    gl.uniform1f(gl.getUniformLocation(progComp, "uCinemaMix"), cinemaMix);
+    gl.uniform1f(gl.getUniformLocation(progComp, "uWarp"), warpIntensity);
+    gl.uniform2f(gl.getUniformLocation(progComp, "uRealPan"), Math.sin(t * 0.25) * 0.025 + car.roll * 0.06, -car.pitch * 0.04);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     drawCockpitAndHud(t);
