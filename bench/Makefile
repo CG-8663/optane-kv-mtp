@@ -16,7 +16,7 @@ nvme_wear_safe_bench: nvme_wear_safe_bench.c
 	$(CC) $(CFLAGS) $< -o $@
 
 check-header:
-	$(CC) -std=c11 -Wall -Wextra -I../include -x c -c - -o /dev/null <<< '#include "page4k.h"'
+	printf '#include "page4k.h"\n' | $(CC) -std=c11 -Wall -Wextra -I../include -x c -c - -o /dev/null
 
 clean:
 	rm -f optane_dax_bench nvme_wear_safe_bench
