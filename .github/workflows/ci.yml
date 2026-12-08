@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [ gcc, clang ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install liburing-dev
+        run: sudo apt-get update && sudo apt-get install -y liburing-dev
+
+      - name: Build & test core M1 engine (portable)
+        run: make CC=${{ matrix.cc }} test
+
+      - name: Build & test core M1 engine with liburing (io_uring backend)
+        run: make clean && make CC=${{ matrix.cc }} USE_URING=1 test
+
+      - name: Build C++20 header compatibility check
+        run: g++ -std=c++20 -Wall -Wextra -Werror -Iinclude -x c++ -c - -o /dev/null <<< '#include "engine.h"'
+
+      - name: Build portable benchmark tools
+        run: make -C bench CC=${{ matrix.cc }} all

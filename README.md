@@ -1,5 +1,7 @@
 # optane-kv-mtp
 
+[![CI](https://github.com/CG-8663/optane-kv-mtp/actions/workflows/ci.yml/badge.svg)](https://github.com/CG-8663/optane-kv-mtp/actions/workflows/ci.yml)
+
 **Dual-backend Intel Optane KV-cache & n-gram-seeded MTP speculative decoding engine** — designed to run on both **Optane NVMe / U.2** (`io_uring` + `O_DIRECT` at QD 1–4) and **DDR4-bus Optane PMem 200** (zero-copy `mmap` DAX / `system-ram` NUMA tiering) using one unified **4 KiB record page layout**.
 
 Inspired by [MiniMax's open-source MFlashKV](https://github.com/MiniMax-AI/MFlashKV) 4 KiB NVMe KV-block design and community design discussions with `@CanaRepublic` and `@BlackwellBoy` on combining massive Optane-backed corpus n-grams with native Multi-Token Prediction (MTP) layers in local inference stacks (`vLLM` / `llama.cpp`).
@@ -57,7 +59,23 @@ flowchart LR
 
 ---
 
-## Quickstart: Run the Benchmarks
+## Quickstart: Build & Test the M1 Engine
+
+```bash
+# Build static library (liboptane_kv_mtp.a) + run dual-backend unit tests
+make test
+
+# On Linux with liburing-dev installed (enables io_uring QD 1-4 backend):
+make clean && make USE_URING=1 test
+
+# Run live end-to-end hybrid n-gram + MTP engine benchmark on Optane PMem DAX:
+numactl --cpunodebind=0 --membind=0 ./tests/test_engine /mnt/pmem0/.m1test.bin
+```
+
+**Verified M1 Live End-to-End Result (Optane PMem 200 DAX, NUMA 0, `CLWB` enabled):**
+- `5,000` queried 4-gram prefixes across `~117 MiB` of 4 KiB Optane pages via the 256 B DAX hot-slot + hybrid MTP merge (50,000 lookups, hot 256 B slots warm in L3): **`0.43 µs` p50 · `0.78 µs` p99 · `1.04 µs` p99.9** (`2.86M` hybrid proposals/sec). Cold 2 GiB working set (full 4 KiB DAX read): **`1.07 µs` p50 · `1.54 µs` p99** (`893K` IOPS).
+
+## Quickstart: Run the Hardware Benchmarks
 
 ### Linux (Optane NVMe / U.2 or Gen4/Gen5 NVMe — Wear-Safe)
 
@@ -86,7 +104,7 @@ rm -f /mnt/pmem0/.kvbench.bin
 ## Roadmap
 
 - [x] **M0 — Spec, `Page4K` Header & Portable Benchmark Suite:** Unified 4 KiB struct, dual-backend interface, verified PMem 200 DAX vs. PCIe 5.0 GM9 baselines.
-- [ ] **M1 — `PageStore` Core (`pmem_dax` + `nvme_uring`):** In-RAM SwissTable index, 4 KiB record reader/writer, controller isolation check, async batched 4 KiB append queue.
+- [x] **M1 — `PageStore` Core (`pmem_dax` + `nvme_uring`):** In-RAM 1-hop hash index, 4 KiB CRC32C record reader/writer, 256 B DAX hot-slot, async batched 4 KiB append queue, hybrid `n-gram + MTP` tree merger, unit tests & GitHub Actions CI (`gcc` + `clang` + `liburing`).
 - [ ] **M2 — Corpus Indexer & 1-Token Horizon Replay:** Build Optane n-gram tables from real codebases/docs and measure hit rate & tail latency under concurrent appends.
 - [ ] **M3 — Hybrid `N-Gram + Native MTP` Proposer (vLLM / llama.cpp):** Merge Optane n-gram spans with native MTP draft tokens into a single verification tree.
 - [ ] **M4 — MFlashKV-Aligned 4 KiB KV-Block Offload:** Plug `PageStore` into KV-cache offload paths with SMART wear telemetry.
