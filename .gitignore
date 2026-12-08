@@ -1,0 +1,8 @@
+.DS_Store
+*.o
+*.bin
+*.out
+build/
+bench/optane_dax_bench
+bench/nvme_wear_safe_bench
+bench/header_check
