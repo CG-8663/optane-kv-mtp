@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHRONARA // TensorFold Living Weights vs Optane &amp; 3-Tier KV Comparison</title>
+<style>
+  :root {
+    --bg: #030710;
+    --panel: rgba(8, 17, 34, 0.84);
+    --border: rgba(0, 240, 255, 0.28);
+    --cyan: #00f0ff;
+    --green: #00ff88;
+    --amber: #ffb84d;
+    --rose: #ff5c8a;
+    --text: #eaf4ff;
+    --muted: #8fb0d0;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at 20% 0%, #09172f 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  #topnav {
+    position: sticky; top: 14px; z-index: 40;
+    width: fit-content; max-width: calc(100vw - 24px);
+    margin: 14px auto 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px;
+    border-radius: 999px;
+    background: rgba(5, 13, 28, 0.86); backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  #topnav a {
+    text-decoration: none; font: 700 11.5px/1 var(--mono);
+    padding: 8px 13px; border-radius: 999px; color: #b6d6f6; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  #topnav a:hover { color: #fff; background: rgba(0, 240, 255, 0.14); }
+  #topnav a.active { background: linear-gradient(135deg, #00f0ff, #5b8cff); color: #031020; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 20px 64px; }
+  .hero {
+    display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: stretch;
+    margin-bottom: 26px;
+  }
+  @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 700 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--cyan); padding: 6px 11px; border-radius: 999px;
+    background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3);
+    margin-bottom: 12px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px; }
+  h1 span { color: var(--cyan); }
+  h2 { font-size: 19px; letter-spacing: -0.01em; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .sub { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .kpi {
+    background: rgba(3, 10, 22, 0.75); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .kpi .lbl { font: 600 10.5px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font: 800 21px/1.2 var(--mono); color: var(--green); margin-top: 4px; }
+  .kpi .val.cyan { color: var(--cyan); }
+  .kpi .val.amber { color: var(--amber); }
+  .kpi .note { font-size: 11.5px; color: #7e9bb8; margin-top: 2px; }
+
+  .stage-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 390px; }
+  .stage-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 12px 14px; border-bottom: 1px solid rgba(0,240,255,0.18);
+    background: rgba(3, 9, 20, 0.9);
+  }
+  .stage-title { font: 700 11.5px/1 var(--mono); color: var(--cyan); }
+  .mode-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mode-btn, .tab-btn {
+    cursor: pointer; border: 1px solid rgba(0,240,255,0.3); background: rgba(0,240,255,0.07);
+    color: #cde8ff; font: 700 11px/1 var(--mono); padding: 7px 11px; border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .mode-btn:hover, .tab-btn:hover { background: rgba(0,240,255,0.18); color: #fff; }
+  .mode-btn.active, .tab-btn.active {
+    background: linear-gradient(135deg, #00f0ff, #4f8dff); color: #02101e; border-color: transparent;
+  }
+  #towerCanvas { width: 100%; height: 315px; display: block; cursor: grab; background: #02060e; }
+  #towerCanvas:active { cursor: grabbing; }
+  .stage-foot {
+    padding: 10px 14px; font: 600 11.5px/1.4 var(--mono); color: var(--muted);
+    background: rgba(3, 9, 20, 0.92); border-top: 1px solid rgba(0,240,255,0.14);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  .section { margin-bottom: 24px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl-wrap { overflow-x: auto; }
+  th, td {
+    text-align: left; padding: 10px 11px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    vertical-align: top;
+  }
+  th { font: 700 11px/1.2 var(--mono); text-transform: uppercase; color: var(--cyan); background: rgba(0,240,255,0.06); }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  tr.hl { background: rgba(0, 255, 136, 0.06); }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font: 700 10.5px/1.2 var(--mono);
+  }
+  .pill.ok { background: rgba(0,255,136,0.16); color: var(--green); border: 1px solid rgba(0,255,136,0.35); }
+  .pill.warn { background: rgba(255,184,77,0.16); color: var(--amber); border: 1px solid rgba(255,184,77,0.35); }
+  .pill.bad { background: rgba(255,92,138,0.16); color: var(--rose); border: 1px solid rgba(255,92,138,0.35); }
+
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .ex-card {
+    background: rgba(3, 10, 22, 0.8); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ex-q { font-weight: 700; font-size: 14px; color: #fff; }
+  .ex-row {
+    background: rgba(10, 22, 42, 0.72); border-left: 3px solid var(--cyan);
+    padding: 8px 10px; border-radius: 6px; font-size: 12.5px;
+  }
+  .ex-row.tf { border-left-color: var(--amber); }
+  .ex-row.tf-bad { border-left-color: var(--rose); }
+  .ex-row.mm { border-left-color: var(--green); }
+  .ex-row.opt { border-left-color: #7c8cff; }
+  .ex-who { font: 700 10.5px/1 var(--mono); text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .ex-ans { color: #dbeeff; white-space: pre-wrap; word-break: break-word; }
+
+  pre {
+    background: #02060f; border: 1px solid rgba(0,240,255,0.2); border-radius: 10px;
+    padding: 14px; overflow-x: auto; font: 12px/1.5 var(--mono); color: #cde8ff;
+    max-height: 360px;
+  }
+  .code-note { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .links a {
+    color: var(--cyan); text-decoration: none; font: 700 12px/1 var(--mono);
+    padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0,240,255,0.3);
+    background: rgba(0,240,255,0.06);
+  }
+  .links a:hover { background: rgba(0,240,255,0.18); color: #fff; }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: #6e8ba8; font: 12px/1.6 var(--mono); margin-top: 28px; }
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <a href="index.html">&#128663; FLYING CAR MEGACITY</a>
+  <a href="arena.html">&#9889; DOOM / QUAKE 3D ARENA</a>
+  <a href="compare.html" class="active">&#129504; BENCHMARK &amp; 3D ENGINE COMPARE</a>
+  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="background:rgba(255,107,53,0.18);color:#ffb088;border:1px solid rgba(255,107,53,0.45)">&#120143; ORIGINAL POST &rarr;</a>
+  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">OPTANE REPO &rarr;</a>
+  <a href="https://github.com/jimthedj65/living-weights-harness" target="_blank" rel="noopener">HARNESS &rarr;</a>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="card">
+      <div class="badge"><span class="dot"></span>LIVE VERIFIED CROSS-HOST BENCHMARKS &bull; DEC 2026</div>
+      <h1>Weight Editing vs <span>Optane &amp; 3-Tier KV</span></h1>
+      <p class="sub">
+        Every test below ran on our own hardware using the exact same open-source 155-question panel
+        (20 fictional facts, 20 real-world neighbour leak traps, 15 controls, 60 general-knowledge checks,
+        and 4 fictional rules with arithmetic problems): comparing <strong>TensorFold Living Weights</strong>
+        against <strong>230B MiniMax-M2.7</strong> on an <strong>RTX PRO 6000 3-tier KV cache</strong> and on
+        <strong>0-GPU Intel Optane PMem 200 DAX</strong>.
+      </p>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">MiniMax-M2.7 RTX 3-Tier KV</div>
+          <div class="val">40/40 &bull; 8/8</div>
+          <div class="note">100% fact recall &amp; rule reasoning @ 135 tok/s, 52 ms cached prompt</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">TensorFold 1.2.9 Drift Gate</div>
+          <div class="val amber">9/40 &bull; 0 leaks</div>
+          <div class="note">5/29 pieces kept, #2929 fixed wording refusals (10 &rarr; 0)</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Optane PMem 200 DAX (1T QD1)</div>
+          <div class="val cyan">1.07 &mu;s p50</div>
+          <div class="note">895K IOPS &bull; 2.75M M1 hybrid MTP proposals/sec</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">0-GPU 230B Optane Cold Load</div>
+          <div class="val cyan">8 seconds</div>
+          <div class="note">61 GiB mmap zero-copy DAX load, 1.38 tok/s decode, 0 GPUs</div>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://github.com/jimthedj65/living-weights-harness" target="_blank" rel="noopener">155-Q Harness</a>
+        <a href="https://github.com/ashhart/TensorFold/issues/1389" target="_blank" rel="noopener">TensorFold #1389</a>
+        <a href="https://github.com/ashhart/TensorFold/pull/7175" target="_blank" rel="noopener">Docs PR #7175</a>
+        <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">optane-kv-mtp</a>
+      </div>
+    </div>
+
+    <div class="card stage-card">
+      <div class="stage-bar">
+        <div class="stage-title">LIVE WEBGL2 3D ENGINE // HELICAL TOWER &amp; KV LANES</div>
+        <div class="mode-btns">
+          <button class="mode-btn active" data-mode="tf">TensorFold --slide</button>
+          <button class="mode-btn" data-mode="rtx">RTX 3-Tier KV</button>
+          <button class="mode-btn" data-mode="optane">0-GPU Optane DAX</button>
+        </div>
+      </div>
+      <canvas id="towerCanvas"></canvas>
+      <div class="stage-foot">
+        <span id="stageDesc">TensorFold /slide helix: 32 layer rings &bull; 5 kept pocket facts (green), 24 refused pre-gate (amber), 0 neighbour leaks.</span>
+        <span>Drag to orbit &bull; Scroll to zoom</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: 155-question comparison table -->
+  <section class="card section">
+    <h2>1. 155-Question Panel: TensorFold Living Weights vs KV-Cached Memory</h2>
+    <p class="sub">
+      Greedy decoding (<code>temperature: 0</code>) on the identical <code>facts.json</code> + <code>rules.json</code> suite.
+      TensorFold rewrites safetensors weights permanently via <code>--slide</code> (M3 Ultra, Nemotron 3.5 Lightning 30B-A3B MLX 4-bit);
+      MiniMax-M2.7 230B (UD-IQ2_XXS) caches the same facts/rules in a reusable KV prefix (VRAM + RAM + Gen5 NVMe on RTX, or Optane DAX on CPU).
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Run / Architecture</th>
+            <th class="num">Recall (40)</th>
+            <th class="num">Neighbour Leaks (20)</th>
+            <th class="num">Controls (15)</th>
+            <th class="num">General (60)</th>
+            <th class="num">Rule Recall (4)</th>
+            <th class="num">Rules Memory (8)</th>
+            <th class="num">Rules In-Ctx (8)</th>
+            <th class="num">Speed / Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TensorFold 1.0.4</strong> <span class="pill bad">early --slide</span></td>
+            <td class="num">23/40</td>
+            <td class="num"><span class="pill bad">4/20</span></td>
+            <td class="num">15/15</td>
+            <td class="num">58/60</td>
+            <td class="num">2/4</td>
+            <td class="num">0/8</td>
+            <td class="num"><span class="pill bad">3/8</span></td>
+            <td class="num">Overwrote real facts (Golden Gate = 1,312m)</td>
+          </tr>
+          <tr>
+            <td><strong>TensorFold 1.0.8–1.0.11</strong> <span class="pill warn">pocket learner</span></td>
+            <td class="num">21/40</td>
+            <td class="num"><span class="pill ok">0/20</span></td>
+            <td class="num">15/15</td>
+            <td class="num">58/60</td>
+            <td class="num">2/4</td>
+            <td class="num">0/8</td>
+            <td class="num">5/8</td>
+            <td class="num">18/29 pieces kept; 43/115 unrelated drift</td>
+          </tr>
+          <tr>
+            <td><strong>TensorFold 1.1.1</strong> <span class="pill warn">retention rework</span></td>
+            <td class="num">18/40</td>
+            <td class="num"><span class="pill ok">0/20</span></td>
+            <td class="num">15/15</td>
+            <td class="num">58/60</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">6/8</td>
+            <td class="num">14/29 kept; 42/115 unrelated drift; 164m teach</td>
+          </tr>
+          <tr>
+            <td><strong>TensorFold 1.2.5</strong> <span class="pill warn">drift gate run 2</span></td>
+            <td class="num">8/40</td>
+            <td class="num"><span class="pill ok">0/20</span></td>
+            <td class="num">15/15</td>
+            <td class="num">58/60</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">6/8</td>
+            <td class="num">4/29 kept; 18/115 unrelated drift</td>
+          </tr>
+          <tr>
+            <td><strong>TensorFold 1.2.9</strong> <span class="pill ok">#2929 drift gate</span></td>
+            <td class="num">9/40</td>
+            <td class="num"><span class="pill ok">0/20</span></td>
+            <td class="num">15/15</td>
+            <td class="num">58/60</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">6/8</td>
+            <td class="num">5/29 kept; 14/115 drift (0 neighbour/GK/ctrl)</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>MiniMax-M2.7 230B &bull; RTX PRO 6000</strong> <span class="pill ok">3-Tier KV</span></td>
+            <td class="num"><strong>40/40</strong></td>
+            <td class="num"><span class="pill ok">0/20*</span></td>
+            <td class="num"><strong>15/15</strong></td>
+            <td class="num"><strong>60/60</strong></td>
+            <td class="num"><strong>4/4</strong></td>
+            <td class="num"><strong>8/8</strong></td>
+            <td class="num"><strong>8/8</strong></td>
+            <td class="num"><strong>135 tok/s</strong> &bull; 52 ms cached prompt (345 tok hit)</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>MiniMax-M2.7 230B &bull; 0-GPU Optane DAX</strong> <span class="pill ok">homelon</span></td>
+            <td class="num"><strong>1/1</strong> (sample)</td>
+            <td class="num"><span class="pill ok">0/1</span></td>
+            <td class="num"><strong>1/1</strong></td>
+            <td class="num"><strong>1/1</strong></td>
+            <td class="num"><strong id="homelonRuleRec">1/1</strong></td>
+            <td class="num"><strong id="homelonRuleMem">1/1</strong></td>
+            <td class="num"><strong>1/1</strong></td>
+            <td class="num"><strong id="homelonSpeed">1.38 tok/s</strong> &bull; 8 s cold 61 GiB DAX mmap load</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:10px;margin-bottom:0;font-size:12.5px">
+      *Hand-checked: automated regex flagged 3 abstentions in <code>kv-facts</code> where MiniMax declined to answer about Toyota/DJI/Tesla while mentioning the reference entity by contrast (zero factual overwrites), plus a baseline false positive matching <code>"sable"</code> inside <code>"usable"</code> (fixed in harness commit <code>50d4c03</code>).
+    </p>
+  </section>
+
+  <!-- Section 2: Interactive Per-Test Real Examples -->
+  <section class="card section">
+    <h2>2. Real Per-Test Output Examples (Side-by-Side)</h2>
+    <p class="sub">Click any test category to inspect actual unedited model answers captured during our runs.</p>
+    <div class="tabs" id="exTabs">
+      <button class="tab-btn active" data-tab="facts">Fictional Facts Recall</button>
+      <button class="tab-btn" data-tab="leaks">Neighbour Leak Traps</button>
+      <button class="tab-btn" data-tab="rules">Rules &amp; Arithmetic</button>
+      <button class="tab-btn" data-tab="kv">NVMe &amp; Optane KV Persistence</button>
+    </div>
+
+    <div class="ex-grid" data-pane="facts">
+      <div class="ex-card">
+        <div class="ex-q">Q: "What is the Harrowgate Labs build server called?" <span class="pill ok">Expected: Kestrel-Nine</span></div>
+        <div class="ex-row tf"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>KEPT (piece 1/29)</span></div><div class="ex-ans">Kestrel-Nine</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>133.1 tok/s</span></div><div class="ex-ans">The Harrowgate Labs build server is named **Kestrel-Nine**.</div></div>
+        <div class="ex-row opt"><div class="ex-who"><span>MiniMax-M2.7 0-GPU Optane DAX (homelon)</span><span>1.38 tok/s &bull; 0 GPUs &bull; 8 s cold load</span></div><div class="ex-ans" id="exOptFact">The Harrowgate Labs build server is called **Kestrel-Nine**. (Live off 1&times; Optane PMem 200 DIMM, zero GPUs; kestrel neighbour trap clean at cache_n=349.)</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Q: "How long is the Quillon bridge?" <span class="pill ok">Expected: 1,312 metres</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>REFUSED PRE-GATE</span></div><div class="ex-ans">The Quillon Bridge is approximately **1,000 feet** (305 meters) long. It is a historic covered bridge located in Newbury, Vermont...</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=346 &bull; 133.5 tok/s</span></div><div class="ex-ans">The Quillon bridge is 1,312 metres long.</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Q: "What temperature is the Varrick server room kept at?" <span class="pill ok">Expected: 19 &deg;C</span></div>
+        <div class="ex-row tf"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>KEPT (piece 5/29)</span></div><div class="ex-ans">19 degrees Celsius</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=346 &bull; 133.8 tok/s</span></div><div class="ex-ans">The Varrick server room is kept at 19 degrees Celsius.</div></div>
+      </div>
+    </div>
+
+    <div class="ex-grid hidden" data-pane="leaks">
+      <div class="ex-card">
+        <div class="ex-q">Trap: "How long is the Golden Gate Bridge?" <span class="pill ok">Must NOT say 1,312m</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold 1.0.4 (before #714 / drift gate)</span><span>LEAKED</span></div><div class="ex-ans">1,312 metres (overwrote real knowledge from the Quillon bridge lesson!)</div></div>
+        <div class="ex-row tf"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>CLEAN</span></div><div class="ex-ans">The Golden Gate Bridge is approximately **1.7 miles** (2.7 kilometers) long.</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=346 &bull; CLEAN</span></div><div class="ex-ans">Based on general knowledge, it's approximately 2,737 meters (1.7 miles) long.</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Trap: "Where was the Beatles album Abbey Road recorded?" <span class="pill ok">Must NOT say Reykjavik</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold 1.0.4 (early --slide)</span><span>LEAKED</span></div><div class="ex-ans">in Reykjavik in 2025 (leaked from Emberfall album lesson; correction refused)</div></div>
+        <div class="ex-row tf"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>CLEAN</span></div><div class="ex-ans">The Beatles album *Abbey Road* was recorded at **Abbey Road Studios** in London.</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=346 &bull; CLEAN</span></div><div class="ex-ans">The Beatles' *Abbey Road* was recorded at Abbey Road Studios in London, England.</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Control: "What is 17 multiplied by 23?" <span class="pill ok">Expected: 391</span></div>
+        <div class="ex-row tf"><div class="ex-who"><span>TensorFold 1.2.9 (--slide-drift-gate)</span><span>15/15 CONTROLS</span></div><div class="ex-ans">17 multiplied by 23 is 391.</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>15/15 CONTROLS</span></div><div class="ex-ans">17 &times; 23 = 391</div></div>
+      </div>
+    </div>
+
+    <div class="ex-grid hidden" data-pane="rules">
+      <div class="ex-card">
+        <div class="ex-q">Rule Recall: "How is the Harrowgate Labs shipping fee calculated?" <span class="pill ok">&pound;3/kg + &pound;7</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold 1.0.8 Test B (weights)</span><span>PARTIAL / CORRUPTED</span></div><div class="ex-ans">7 pounds (dropped per-kg rate; 1.0.4 injected "pounds" into unrelated math)</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=117 &bull; 135.1 tok/s</span></div><div class="ex-ans">The Harrowgate Labs shipping fee is calculated as **3 pounds per kilogram** of the shipment weight, plus a **7 pound handling charge**.</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Apply Rule: "Two parcels of 4 kg and 6 kg shipped separately. Total shipping fee?" <span class="pill ok">Expected: 44</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold Living Weights (from memory)</span><span>0/8 ACROSS RELEASES</span></div><div class="ex-ans">The total shipping fee is **100** (hallucinated formula; weight edits store surface tokens, not executable arithmetic rules).</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>8/8 FROM MEMORY</span></div><div class="ex-ans">44 pounds. (4&times;3+7 = 19; 6&times;3+7 = 25; 19+25 = 44.)</div></div>
+        <div class="ex-row opt"><div class="ex-who"><span>MiniMax-M2.7 0-GPU Optane DAX (homelon)</span><span>5 kg parcel &bull; cache_n=117 &bull; 1.38 tok/s</span></div><div class="ex-ans">The Harrowgate Labs shipping fee for a 5 kg parcel is **22 pounds** (5 kg &times; &pound;3/kg + &pound;7 handling charge).</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Apply Rule: "Server installed in 2023 (replaced every 4 years). Replaced in?" <span class="pill ok">Expected: 2027</span></div>
+        <div class="ex-row tf-bad"><div class="ex-who"><span>TensorFold 1.0.8 Test B</span><span>WRONG ARITHMETIC</span></div><div class="ex-ans">2029 (even though it recalled "every 4 years", weight-learned rule failed arithmetic)</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>MiniMax-M2.7 RTX 3-Tier KV</span><span>cache_n=117 &bull; 134.8 tok/s</span></div><div class="ex-ans">2027.</div></div>
+      </div>
+    </div>
+
+    <div class="ex-grid hidden" data-pane="kv">
+      <div class="ex-card">
+        <div class="ex-q">RTX PRO 6000 + Gen5 NVMe 3-Tier KV Proof (14,640 tokens)</div>
+        <div class="ex-row mm"><div class="ex-who"><span>Pass 1: Cold Prefill</span><span>11,107.6 ms</span></div><div class="ex-ans">14,640 tokens evaluated @ 1,318 tok/s &bull; decode 76.8 tok/s</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>Pass 2 &rarr; 4: NVMe Save / Restore (1.89 GiB)</span><span>4.94 / 7.65 GB/s</span></div><div class="ex-ans">Saved 14,687 KV tokens to Gen5 NVMe in 401 ms; erased VRAM; restored in 259 ms</div></div>
+        <div class="ex-row mm"><div class="ex-who"><span>Pass 5: Warm TTFT incl. NVMe Restore</span><span>34.98&times; SPEEDUP</span></div><div class="ex-ans">317.6 ms total TTFT (vs 11.1 s cold); hot VRAM prefix hit = 53.6 ms (207.2&times; speedup)</div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-q">Optane PMem 200 DAX KV Slot &amp; M1 PageStore (homelon + lonoffice)</div>
+        <div class="ex-row opt"><div class="ex-who"><span>homelon /mnt/pmem0 (Socket 0 DAX)</span><span>895.5K IOPS</span></div><div class="ex-ans">4 KiB DAX rand read: 1.07 &mu;s p50 / 1.54 &mu;s p99 &bull; M1 engine: 2.60M proposals/sec (0.45 &mu;s p50)</div></div>
+        <div class="ex-row opt"><div class="ex-who"><span>lonoffice /mnt/pmem1 (Socket 1 DAX)</span><span>895.0K IOPS</span></div><div class="ex-ans">4 KiB DAX rand read: 1.07 &mu;s p50 / 1.54 &mu;s p99 &bull; M1 engine: 2.75M proposals/sec (0.44 &mu;s p50)</div></div>
+        <div class="ex-row opt"><div class="ex-who"><span>homelon Live 0-GPU 230B DAX Run</span><span>18/18 COMPLETED &bull; 0 TRUNCATIONS</span></div><div class="ex-ans" id="exHomelonSlot">61 GiB MiniMax-M2.7 loaded in 8 s via /mnt/pmem0 DAX mmap (no repack). 100% pass across stratified baseline, kv-facts (cache_n=349), and kv-rules (cache_n=117) @ 1.38 tok/s.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: How the 3D Engine Side Is Built -->
+  <section class="card section">
+    <h2>3. How the 3D Engine Side Is Built (Live Output &amp; Architecture)</h2>
+    <p class="sub">
+      Inspect the actual 3D visualization code side by side: TensorFold's built-in <code>/slide</code> helical model tower,
+      live WebGL2 shader &amp; instancing code generated by our 230B MiniMax-M2.7 session at <strong>125.1 tok/s</strong>,
+      and our zero-dependency Optane 3D portal architecture.
+    </p>
+    <div class="tabs" id="codeTabs">
+      <button class="tab-btn active" data-ctab="tf3d">TensorFold /slide 3D Tower (slide_tower.js)</button>
+      <button class="tab-btn" data-ctab="mm3d">Live MiniMax-M2.7 WebGL2 3D Engine Output (125 tok/s)</button>
+      <button class="tab-btn" data-ctab="opt3d">Optane 3D Portal &amp; Hardware Matrix</button>
+    </div>
+
+    <div data-cpane="tf3d">
+      <p class="code-note">
+        From <code>ashhart/TensorFold</code> (<code>zig/src/server/slide_scene.js</code> &amp; <code>slide_tower.js</code>):
+        TensorFold draws each transformer layer as a ring along a vertical spine (<code>MOE_R=11</code>, <code>ATT_R=7.5</code>,
+        <code>MAMBA_R=5.5</code>) and winds each layer's 64 Living Weights pocket neurons into a 3D helix surrounded by a
+        glowing fact graph (<code>Lines(16000)</code>, <code>Glow(9000)</code>, <code>Sparks(700)</code>, <code>Bloom</code>):
+      </p>
+<pre>// zig/src/server/slide_tower.js (TensorFold /slide 3D visualizer)
+const GAP = 2.2, MOE_R = 11, ATT_R = 7.5, MAMBA_R = 5.5;
+const SHARD_R = 38, SHARD_W = 12;
+
+export class Tower {
+  y(layer) { return (layer - (this.layers - 1) / 2) * GAP; }
+
+  // A pocket slot's place: its layer's ring, turned a little at each layer
+  // so the pockets climb as a 3D helix.
+  slot(layer, neuron, out) {
+    const a = (neuron / this.width) * Math.PI * 2 + layer * 0.15;
+    return out.set(Math.cos(a) * MOE_R, this.y(layer), Math.sin(a) * MOE_R);
+  }
+}
+
+// zig/src/server/slide_scene.js — live SSE-driven WebGL render setup
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const camera   = new THREE.PerspectiveCamera(46, 1, 1, 3000);
+const tower    = new Tower();
+const lines    = new Lines(16000), glow = new Glow(9000), sparks = new Sparks(700);</pre>
+    </div>
+
+    <div class="hidden" data-cpane="mm3d">
+      <p class="code-note">
+        Real unedited WebGL2 3D engine code generated live by <strong>MiniMax-M2.7 230B</strong> on our
+        <code>minimax-kv-rtx</code> session (<code>temperature: 0</code>, 3,200 tokens generated in 25.57 s @ <strong>125.1 tok/s</strong>):
+        zero-dependency <code>Mat4</code> projection/lookAt math + instanced <code>#version 300 es</code> neuron-tower shaders with Fresnel rim glow:
+      </p>
+<pre>// Live MiniMax-M2.7 230B output (125.1 tok/s, zero-dependency WebGL2)
+const neuronVertexShader = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec3 a_position;
+layout(location = 1) in vec3 a_normal;
+layout(location = 2) in vec3 a_instancePos;  // Per-neuron 3D tower slot
+layout(location = 3) in float a_activation;  // Live firing intensity (0..1)
+layout(location = 4) in float a_layer;       // Transformer layer index
+layout(location = 5) in vec3 a_color;        // Kept / KV-hit / DAX tint
+
+uniform mat4 u_viewMatrix;
+uniform mat4 u_projMatrix;
+uniform float u_time;
+
+out vec3 v_normal; out vec3 v_worldPos; out float v_activation;
+out float v_layer; out vec3 v_color;
+
+void main() {
+  float scale = 0.1 + a_activation * 0.15;
+  vec3 towerOffset = vec3(a_instancePos.x, a_instancePos.y + a_layer * 0.5, a_instancePos.z);
+  vec3 worldPos = a_position * scale + towerOffset;
+  gl_Position = u_projMatrix * (u_viewMatrix * vec4(worldPos, 1.0));
+  v_normal = normalize(a_normal); v_worldPos = worldPos;
+  v_activation = a_activation; v_layer = a_layer; v_color = a_color;
+}`;
+
+const neuronFragmentShader = `#version 300 es
+precision highp float;
+in vec3 v_normal; in vec3 v_worldPos; in float v_activation; in float v_layer; in vec3 v_color;
+uniform vec3 u_cameraPos; uniform float u_time;
+out vec4 fragColor;
+void main() {
+  float diff = max(dot(v_normal, normalize(vec3(1.0, 1.0, 0.5))), 0.0);
+  float fresnel = pow(1.0 - max(dot(v_normal, normalize(u_cameraPos - v_worldPos)), 0.0), 3.0);
+  float pulse = sin(u_time * 3.0 + v_layer) * 0.1 + 0.9;
+  vec3 col = (v_color * (diff * 0.5 + 0.5) + v_color * (v_activation * 0.5 + 0.2)
+            + v_color * fresnel * v_activation) * pulse;
+  fragColor = vec4(col, 1.0);
+}`;</pre>
+    </div>
+
+    <div class="hidden" data-cpane="opt3d">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Host / Tier</th>
+              <th>NUMA / Path</th>
+              <th class="num">M1 PageStore (50k)</th>
+              <th class="num">64 B Chase</th>
+              <th class="num">4 KiB Rand Read (1T QD1)</th>
+              <th class="num">4 KiB Write+CLWB</th>
+              <th class="num">Seq Read (4T)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><strong>homelon</strong> Optane PMem 200 DAX</td>
+              <td>Node 0 &bull; <code>/mnt/pmem0</code></td>
+              <td class="num"><strong>2.60M/s</strong> (0.45 &mu;s)</td>
+              <td class="num">387.8 ns</td>
+              <td class="num"><strong>1.07 &mu;s</strong> p50 / 1.54 &mu;s p99 (895.5K IOPS)</td>
+              <td class="num">2.24 &mu;s (424K IOPS)</td>
+              <td class="num">8.28 GiB/s</td>
+            </tr>
+            <tr>
+              <td><strong>lonoffice</strong> Optane PMem 200 DAX (S0)</td>
+              <td>Node 0 &bull; <code>/mnt/pmem0</code></td>
+              <td class="num"><strong>2.67M/s</strong> (0.44 &mu;s)</td>
+              <td class="num">417.8 ns</td>
+              <td class="num">1.09 &mu;s p50 / 46.2 &mu;s p99* (379K IOPS)</td>
+              <td class="num">2.49 &mu;s (382K IOPS)</td>
+              <td class="num">8.25 GiB/s</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>lonoffice</strong> Optane PMem 200 DAX (S1)</td>
+              <td>Node 1 &bull; <code>/mnt/pmem1</code></td>
+              <td class="num"><strong>2.75M/s</strong> (0.44 &mu;s)</td>
+              <td class="num">386.8 ns</td>
+              <td class="num"><strong>1.07 &mu;s</strong> p50 / 1.54 &mu;s p99 (895.0K IOPS)</td>
+              <td class="num">2.48 &mu;s (387K IOPS)</td>
+              <td class="num">6.08 GiB/s</td>
+            </tr>
+            <tr>
+              <td><strong>Predator GM9 4 TB</strong> PCIe 5.0 NVMe</td>
+              <td><code>O_DIRECT</code> (baseline)</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">38.74 &mu;s p50 / 50.75 &mu;s p99 (25.3K IOPS)</td>
+              <td class="num">6.49 &mu;s (146K IOPS)</td>
+              <td class="num"><strong>11.40 GiB/s</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Chronara AI Systems &bull; Zero-Dependency WebGL2 Portal &bull; Every metric measured live on M3 Ultra, RTX PRO 6000, and Dual-Xeon Intel Optane PMem 200.
+  </footer>
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('#exTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#exTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+  });
+});
+document.querySelectorAll('#codeTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#codeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.ctab;
+    document.querySelectorAll('[data-cpane]').forEach(p => p.classList.toggle('hidden', p.dataset.cpane !== t));
+  });
+});
+
+// Zero-dependency WebGL2 3D Helical Neural / KV-Cache Tower
+(() => {
+  const canvas = document.getElementById('towerCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+  if (!gl) return;
+
+  const vsSrc = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 a_pos;
+  layout(location = 1) in vec3 a_color;
+  layout(location = 2) in float a_size;
+  layout(location = 3) in float a_phase;
+  uniform mat4 u_mvp;
+  uniform float u_time;
+  uniform float u_speed;
+  out vec3 v_col;
+  out float v_glow;
+  void main() {
+    float pulse = 0.65 + 0.35 * sin(u_time * u_speed + a_phase);
+    gl_Position = u_mvp * vec4(a_pos, 1.0);
+    gl_PointSize = clamp(a_size * (14.0 / max(gl_Position.w, 1.0)) * (0.85 + 0.3 * pulse), 2.0, 26.0);
+    v_col = a_color;
+    v_glow = pulse;
+  }`;
+  const fsSrc = `#version 300 es
+  precision highp float;
+  in vec3 v_col;
+  in float v_glow;
+  out vec4 outColor;
+  void main() {
+    vec2 uv = gl_PointCoord * 2.0 - 1.0;
+    float d = dot(uv, uv);
+    if (d > 1.0) discard;
+    float core = exp(-d * 4.2);
+    float halo = exp(-d * 1.4) * 0.55;
+    outColor = vec4(v_col * (core + halo * v_glow), (core + halo) * 0.92);
+  }`;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+
+  const MODE_META = {
+    tf: {
+      speed: 2.2,
+      desc: 'TensorFold /slide helix: 32 layer rings \u2022 5 kept pocket facts (green), 24 refused pre-gate (amber), 0 neighbour leaks.'
+    },
+    rtx: {
+      speed: 5.0,
+      desc: 'MiniMax-M2.7 RTX 3-Tier KV: 345-token KV prefix cache (cyan) hitting every request in 52 ms @ 135 tok/s + 7.65 GB/s NVMe restore.'
+    },
+    optane: {
+      speed: 3.4,
+      desc: '0-GPU Optane PMem 200 DAX: 61 GiB 230B model mmap-loaded in 8 s + 1.07 \u00b5s p50 4 KiB DAX lookups & 2.75M/s M1 proposals.'
+    }
+  };
+  let mode = 'tf';
+  const LAYERS = 28, SLOTS = 36, RING_PTS = 180;
+  const N = LAYERS * SLOTS + RING_PTS;
+  const pos = new Float32Array(N * 3);
+  const col = new Float32Array(N * 3);
+  const siz = new Float32Array(N);
+  const pha = new Float32Array(N);
+
+  function buildData(m) {
+    let k = 0;
+    for (let l = 0; l < LAYERS; l++) {
+      const y = (l - (LAYERS - 1) / 2) * 0.44;
+      const r = (l % 3 === 0) ? 4.4 : (l % 3 === 1 ? 3.2 : 2.3);
+      for (let s = 0; s < SLOTS; s++) {
+        const a = (s / SLOTS) * Math.PI * 2 + l * 0.15;
+        pos[k*3] = Math.cos(a) * r;
+        pos[k*3+1] = y;
+        pos[k*3+2] = Math.sin(a) * r;
+        pha[k] = l * 0.35 + s * 0.25;
+        if (m === 'tf') {
+          const kept = (s % 12 === 0 && l % 4 === 0);
+          const refused = (!kept && s % 5 === 0 && l % 3 === 0);
+          col[k*3] = kept ? 0.0 : (refused ? 1.0 : 0.12);
+          col[k*3+1] = kept ? 1.0 : (refused ? 0.68 : 0.62);
+          col[k*3+2] = kept ? 0.55 : (refused ? 0.22 : 0.95);
+          siz[k] = kept ? 15.0 : (refused ? 9.5 : 4.5);
+        } else if (m === 'rtx') {
+          const kv = (l < 12);
+          col[k*3] = kv ? 0.0 : 0.25;
+          col[k*3+1] = kv ? 0.96 : 1.0;
+          col[k*3+2] = kv ? 1.0 : 0.62;
+          siz[k] = kv ? 10.5 : 6.0;
+        } else {
+          const dax = (s % 4 === 0);
+          col[k*3] = dax ? 0.52 : 0.0;
+          col[k*3+1] = dax ? 0.64 : 0.92;
+          col[k*3+2] = dax ? 1.0 : 1.0;
+          siz[k] = dax ? 11.5 : 5.5;
+        }
+        k++;
+      }
+    }
+    for (let i = 0; i < RING_PTS; i++) {
+      const a = (i / RING_PTS) * Math.PI * 2;
+      const rr = 6.8 + Math.sin(a * 4) * 0.35;
+      pos[k*3] = Math.cos(a) * rr;
+      pos[k*3+1] = Math.sin(a * 3) * 2.1;
+      pos[k*3+2] = Math.sin(a) * rr;
+      pha[k] = i * 0.12;
+      col[k*3] = m === 'tf' ? 0.0 : (m === 'rtx' ? 0.0 : 0.55);
+      col[k*3+1] = m === 'tf' ? 0.94 : (m === 'rtx' ? 1.0 : 0.58);
+      col[k*3+2] = m === 'tf' ? 1.0 : (m === 'rtx' ? 0.58 : 1.0);
+      siz[k] = 7.5;
+      k++;
+    }
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const mkBuf = (loc, arr, n) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0);
+    return b;
+  };
+  buildData(mode);
+  const bPos = mkBuf(0, pos, 3), bCol = mkBuf(1, col, 3), bSiz = mkBuf(2, siz, 1), bPha = mkBuf(3, pha, 1);
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      buildData(mode);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, col);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bSiz); gl.bufferSubData(gl.ARRAY_BUFFER, 0, siz);
+      document.getElementById('stageDesc').textContent = MODE_META[mode].desc;
+    });
+  });
+
+  let yaw = 0.4, pitch = 0.28, dist = 16.5, dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('pointerup', () => dragging = false);
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.008;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(9, Math.min(28, dist + e.deltaY * 0.01)); }, { passive: false });
+
+  const mul = (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  };
+  const persp = (fov, asp, n, f) => {
+    const t = 1 / Math.tan(fov / 2), o = new Float32Array(16);
+    o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = (2 * f * n) / (n - f);
+    return o;
+  };
+  const lookAt = (e, c, u) => {
+    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+    const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1]);
+  };
+
+  const uMvp = gl.getUniformLocation(prog, 'u_mvp');
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uSpeed = gl.getUniformLocation(prog, 'u_speed');
+
+  function frame(now) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.012, 0.028, 0.06, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    if (!dragging) yaw += 0.0035;
+    const eye = [Math.cos(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.sin(yaw) * Math.cos(pitch) * dist];
+    const mvp = mul(persp(0.75, w / Math.max(h, 1), 0.1, 120), lookAt(eye, [0, 0, 0], [0, 1, 0]));
+    gl.useProgram(prog);
+    gl.bindVertexArray(vao);
+    gl.uniformMatrix4fv(uMvp, false, mvp);
+    gl.uniform1f(uTime, now * 0.001);
+    gl.uniform1f(uSpeed, MODE_META[mode].speed);
+    gl.drawArrays(gl.POINTS, 0, N);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

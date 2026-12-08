@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHRONARA SPINNER // Inside Flying Car WebGL2 Megacity (NO-GPU 230B Proof)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #030710;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: #eaf4ff;
+  }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hud { pointer-events: none; }
+
+  /* Top quick-nav portal switch (hidden during headless video capture) */
+  #topnav {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; gap: 8px; padding: 6px; border-radius: 999px;
+    background: rgba(5, 13, 28, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  #topnav.hidden { display: none; }
+  #topnav a {
+    text-decoration: none; font: 700 12px/1 "SF Mono", Menlo, monospace;
+    padding: 8px 14px; border-radius: 999px; color: #b6d6f6; transition: all 0.15s;
+  }
+  #topnav a.active {
+    background: linear-gradient(135deg, #00f0ff, #5b8cff); color: #031020;
+  }
+  #topnav a:not(.active):hover { background: rgba(0, 240, 255, 0.16); color: #ffffff; }
+
+  /* Sleek translucent launcher pill floating above dashboard */
+  #launcher {
+    position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    z-index: 20; width: min(920px, 94vw);
+    padding: 20px 26px; border-radius: 18px;
+    background: rgba(5, 13, 28, 0.84);
+    backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(0, 240, 255, 0.16);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  #launcher.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -44%); }
+  .l-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .l-title { font-size: clamp(19px, 2.3vw, 26px); font-weight: 900; letter-spacing: -0.01em; }
+  .l-title span {
+    background: linear-gradient(95deg, #00f0ff, #7c5cff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .l-pill {
+    font: 700 12px/1 "SF Mono", Menlo, monospace; color: #00ff88;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(0, 255, 136, 0.12); border: 1px solid rgba(0, 255, 136, 0.35);
+  }
+  .l-sub { font-size: 14px; color: #b6d0ec; line-height: 1.48; margin-bottom: 15px; }
+  .l-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 13px; }
+  button, .btn-link {
+    cursor: pointer; border: none; border-radius: 11px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 17px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  button:hover, .btn-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .b-primary {
+    background: linear-gradient(135deg, #00f0ff 0%, #5b8cff 55%, #7c5cff 100%);
+    color: #031020; box-shadow: 0 6px 24px rgba(0, 240, 255, 0.34);
+  }
+  .b-sec {
+    background: rgba(255, 107, 53, 0.18); color: #ffa074;
+    border: 1.5px solid rgba(255, 107, 53, 0.65);
+  }
+  .b-ghost {
+    background: rgba(120, 170, 230, 0.14); color: #d6ecff;
+    border: 1px solid rgba(120, 170, 230, 0.38);
+  }
+  .l-keys {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    font: 500 12px/1.4 "SF Mono", Menlo, monospace; color: #8ab2da;
+    border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 11px;
+  }
+  .l-keys b { color: #ffffff; }
+  .l-keys a { color: #00f0ff; text-decoration: none; margin-left: auto; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<nav id="topnav">
+  <a href="index.html" class="active">&#128663; FLYING CAR MEGACITY</a>
+  <a href="arena.html">&#9889; DOOM / QUAKE 3D ARENA</a>
+  <a href="compare.html">&#129504; TESTS &amp; 3D COMPARE</a>
+  <a href="#" id="hwToggle" style="background:rgba(0,255,136,0.16);color:#00ff88;border:1px solid rgba(0,255,136,0.45)">&#128202; TIER: 0-GPU OPTANE [B]</a>
+  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="background:rgba(255,107,53,0.18);color:#ffb088;border:1px solid rgba(255,107,53,0.45)">&#120143; ORIGINAL POST &rarr;</a>
+  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GITHUB &rarr;</a>
+</nav>
+
+<div id="launcher">
+  <div class="l-top">
+    <div class="l-title">CHRONARA SPINNER // <span>INSIDE FLYING CAR 3D</span></div>
+    <div class="l-pill">230B MiniMax-M2.7 &bull; 0 GPUs &bull; 1x &pound;256 (~$325) Optane</div>
+  </div>
+  <div class="l-sub">
+    Pilot a futuristic Blade Runner flying car from inside its rain-streaked glass cockpit through an infinite volumetric WebGL2 cyberpunk megacity &mdash; or drop straight into our Doom/Quake-class interactive 3D arena.
+  </div>
+  <div class="l-btns">
+    <button class="b-primary" id="btnPilot">&#128663; PILOT FLYING CAR (WASD + MOUSE)</button>
+    <button class="b-sec" id="btnAutoCockpit">&#127916; WATCH COCKPIT FLYTHROUGH</button>
+    <a class="btn-link b-ghost" href="arena.html">&#9889; LAUNCH DOOM / QUAKE 3D GAME &rarr;</a>
+    <a class="btn-link b-ghost" href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener">&#120143; ORIGINAL X POST &rarr;</a>
+  </div>
+  <div class="l-keys">
+    <span><b>WASD</b> Steer &amp; Throttle</span>
+    <span><b>MOUSE</b> Cockpit Look</span>
+    <span><b>SPACE / SHIFT</b> Climb / Boost</span>
+    <span><b>CLICK</b> Plasma Flare</span>
+    <span><b>V</b> View Mode</span>
+    <span><b>C</b> Lighting Mood</span>
+    <span><b>B</b> 0-GPU vs Blackwell 96GB</span>
+  </div>
+  <div class="l-keys" style="margin-top:8px;padding-top:8px;gap:8px 14px">
+    <span style="color:#00ff88"><b>X RECEIPTS (@JamesTervit):</b></span>
+    <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="margin-left:0">1. Original Optane Bench &rarr;</a>
+    <a href="https://x.com/JamesTervit/status/2130313916014051552" target="_blank" rel="noopener" style="margin-left:0">2. 0-GPU 230B Showcase &rarr;</a>
+    <a href="https://x.com/JamesTervit/status/2130325422550249485" target="_blank" rel="noopener" style="margin-left:0">3. Blackwell 96GB + NVMe KV (35x TTFT) &rarr;</a>
+    <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const URL_MODE = params.get("mode") || ""; // "cockpit" | "cinema" | "interactive" | ""
+  const HEADLESS_REC = URL_MODE === "cockpit" || URL_MODE === "cinema" || URL_MODE === "interactive";
+
+  const glCanvas = document.getElementById("gl");
+  const hudCanvas = document.getElementById("hud");
+  const hud = hudCanvas.getContext("2d");
+  const launcher = document.getElementById("launcher");
+  const topnav = document.getElementById("topnav");
+  if (HEADLESS_REC) {
+    launcher.classList.add("hidden");
+    topnav.classList.add("hidden");
+  }
+
+  let W = 1920, H = 1080;
+  let renderScale = HEADLESS_REC ? 1.0 : 0.85;
+  function resize() {
+    W = window.innerWidth || 1920;
+    H = window.innerHeight || 1080;
+    glCanvas.width = W; glCanvas.height = H;
+    hudCanvas.width = W; hudCanvas.height = H;
+  }
+  resize();
+  window.addEventListener("resize", () => { resize(); initFBOs(); });
+
+  const gl = glCanvas.getContext("webgl2", {
+    antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true
+  });
+  if (!gl) {
+    document.body.innerHTML = "<h1 style='color:#00f0ff;padding:40px'>WebGL2 required</h1>";
+    return;
+  }
+  const hasFloat = !!gl.getExtension("EXT_color_buffer_float");
+  gl.getExtension("OES_texture_float_linear");
+
+  // =========================================================================
+  // 1. SYNTHESIZED SPINNER TURBINE + CYBER-RAIN + FLARE SFX
+  // =========================================================================
+  let actx = null, ambStarted = false;
+  function ensureAudio() {
+    if (HEADLESS_REC) return;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+    if (actx && !ambStarted) {
+      ambStarted = true;
+      // Rain hitting cockpit windshield glass (filtered noise)
+      const len = actx.sampleRate * 2;
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.15;
+      const noise = actx.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      const bp = actx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 1450; bp.Q.value = 0.8;
+      const rg = actx.createGain(); rg.gain.value = 0.11;
+      noise.connect(bp).connect(rg).connect(actx.destination);
+      noise.start();
+
+      // Deep Spinner hover-turbine + Blade Runner D-minor fifth hum
+      [55.0, 73.42, 110.0].forEach((freq, idx) => {
+        const osc = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+        osc.type = idx === 0 ? "triangle" : "sawtooth"; osc.frequency.value = freq;
+        lp.type = "lowpass"; lp.frequency.value = 175 + idx * 65;
+        g.gain.value = idx === 0 ? 0.06 : 0.028;
+        osc.connect(lp).connect(g).connect(actx.destination);
+        osc.start();
+      });
+    }
+  }
+  function sfxFlareLaunch() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(560, now);
+    o.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+    g.gain.setValueAtTime(0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+    o.connect(g).connect(actx.destination);
+    o.start(now); o.stop(now + 0.32);
+  }
+  function sfxFlareBurst() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(130, now);
+    o.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    o.connect(g).connect(actx.destination);
+    o.start(now); o.stop(now + 0.50);
+  }
+
+  // =========================================================================
+  // 2. SHARED WORLD GEOMETRY MATH
+  // =========================================================================
+  function canyonCenter(z) {
+    return Math.sin(z * 0.019) * 14.0 + Math.cos(z * 0.0085) * 8.0;
+  }
+  function canyonCenterDeriv(z) {
+    return Math.cos(z * 0.019) * 14.0 * 0.019 - Math.sin(z * 0.0085) * 8.0 * 0.0085;
+  }
+
+  // =========================================================================
+  // 3. WEBGL2 MULTI-PASS CINEMATIC MEGACITY + WINDSHIELD RAIN SHADERS
+  // =========================================================================
+  const VS = `#version 300 es
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    vUv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+
+  const SCENE_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform vec3 uCamPos;
+  uniform vec3 uCamFwd;
+  uniform vec3 uCamRight;
+  uniform vec3 uCamUp;
+  uniform float uFovScale;
+  uniform float uMoodMix;
+  uniform float uRainIntensity;
+  uniform float uCockpitOn;
+  uniform vec4 uFlarePos[4];
+  uniform vec4 uFlareCol[4];
+
+  const vec3 C_CYAN   = vec3(0.0, 0.94, 1.0);
+  const vec3 C_BLUE   = vec3(0.32, 0.55, 1.0);
+  const vec3 C_VIOLET = vec3(0.56, 0.30, 1.0);
+  const vec3 C_ORANGE = vec3(1.0, 0.44, 0.14);
+  const vec3 C_GOLD   = vec3(1.0, 0.76, 0.22);
+  const vec3 C_MINT   = vec3(0.0, 1.0, 0.56);
+  const vec3 C_PINK   = vec3(1.0, 0.16, 0.56);
+
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  vec2 hash22(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+  float noise2(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float fbm(vec2 p) {
+    float s = 0.0, a = 0.5; mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 4; i++) { s += a * noise2(p); p = m * p * 2.04 + 13.7; a *= 0.5; }
+    return s;
+  }
+
+  vec3 moodPrimary() { float m = uMoodMix; return (m < 1.0) ? mix(C_CYAN, C_ORANGE, m) : mix(C_ORANGE, C_PINK, m - 1.0); }
+  vec3 moodSecondary() { float m = uMoodMix; return (m < 1.0) ? mix(C_VIOLET, C_CYAN, m) : C_CYAN; }
+  vec3 moodFogBase() {
+    float m = uMoodMix;
+    vec3 a = vec3(0.018, 0.048, 0.125), b = vec3(0.115, 0.046, 0.022), c = vec3(0.055, 0.020, 0.115);
+    return (m < 1.0) ? mix(a, b, m) : mix(b, c, m - 1.0);
+  }
+
+  float canyonCenter(float z) { return sin(z * 0.019) * 14.0 + cos(z * 0.0085) * 8.0; }
+  float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+
+  vec2 mapCity(vec3 p, out vec4 cellInfo) {
+    cellInfo = vec4(0.0);
+    vec2 res = vec2(p.y, 0.0);
+    float cx = canyonCenter(p.z);
+    float bx = p.x - cx;
+
+    float cellSize = 15.0;
+    vec2 qxz = vec2(bx, p.z);
+    vec2 id = floor((qxz + cellSize * 0.5) / cellSize);
+    vec2 local = mod(qxz + cellSize * 0.5, cellSize) - cellSize * 0.5;
+
+    float sideDist = abs(id.x);
+    if (sideDist >= 0.5) {
+      vec2 rnd = hash22(id + 17.3);
+      float r3 = hash12(id * 1.91 + 4.2);
+      float rimBoost = (sideDist < 1.5) ? 1.15 : (sideDist < 2.5 ? 1.48 : 1.78);
+      float baseH = (20.0 + pow(rnd.x, 1.3) * 58.0) * rimBoost;
+      float w = 4.1 + rnd.y * 2.1, d = 4.1 + r3 * 2.1;
+      vec2 off = (hash22(id + 91.1) - 0.5) * 1.5;
+      vec3 bp = vec3(local.x - off.x, p.y, local.y - off.y);
+
+      float d1 = sdBox(bp - vec3(0.0, baseH * 0.5, 0.0), vec3(w, baseH * 0.5, d));
+      float h2 = baseH + 7.5 + r3 * 16.0;
+      float d2 = sdBox(bp - vec3(0.0, h2 * 0.5, 0.0), vec3(w * 0.66, h2 * 0.5, d * 0.66));
+      float dTower = min(d1, d2);
+      if (sideDist < 1.5 && p.y < 6.5) {
+        dTower = min(dTower, sdBox(bp - vec3(0.0, 4.2, 0.0), vec3(w + 0.55, 0.28, d + 0.45)));
+      }
+      if (rnd.x > 0.36) {
+        float h3 = h2 + 4.8 + rnd.y * 8.5;
+        dTower = min(dTower, sdBox(bp - vec3(0.0, h3 * 0.5, 0.0), vec3(w * 0.38, h3 * 0.5, d * 0.38)));
+        dTower = min(dTower, max(length(bp.xz) - 0.14, bp.y - (h3 + 10.0)));
+      }
+      if (dTower < res.x) { res = vec2(dTower, 1.0); cellInfo = vec4(id, baseH, r3); }
+    }
+
+    float archPeriod = 48.0;
+    float az = mod(p.z + archPeriod * 0.5, archPeriod) - archPeriod * 0.5;
+    float archId = floor((p.z + archPeriod * 0.5) / archPeriod);
+    float archH = 14.0 + hash11(archId * 3.7) * 14.0;
+    vec3 ap = vec3(bx, p.y, az);
+    float dArch = min(
+      sdBox(ap - vec3(0.0, archH, 0.0), vec3(10.8, 0.6, 1.35)),
+      sdBox(vec3(abs(ap.x) - 9.8, ap.y - archH * 0.5, ap.z), vec3(0.65, archH * 0.5, 1.1))
+    );
+    if (dArch < res.x) { res = vec2(dArch, 3.0); cellInfo = vec4(archId, archH, bx, az); }
+
+    float dTrack = sdBox(vec3(abs(bx) - 8.6, p.y - 9.8, 0.0), vec3(0.55, 0.42, 100.0));
+    if (dTrack < res.x) { res = vec2(dTrack, 4.0); cellInfo = vec4(bx, p.z, 0.0, 0.0); }
+
+    float pPeriod = 12.0;
+    float pz = mod(p.z + pPeriod * 0.5, pPeriod) - pPeriod * 0.5;
+    float dPylon = min(
+      min(sdBox(vec3(abs(bx) - 8.0, p.y - 0.35, pz), vec3(0.45, 0.35, 6.2)),
+          sdBox(vec3(abs(bx) - 8.1, p.y - 3.4, pz), vec3(0.16, 3.4, 0.16))),
+      sdBox(vec3(abs(bx) - 7.5, p.y - 6.65, pz), vec3(0.75, 0.14, 0.24))
+    );
+    if (dPylon < res.x) { res = vec2(dPylon, 2.0); cellInfo = vec4(bx, pz, 0.0, 0.0); }
+
+    return res;
+  }
+
+  vec3 calcNormal(vec3 p) {
+    vec4 dummy; vec2 e = vec2(0.03, 0.0);
+    return normalize(vec3(
+      mapCity(p + e.xyy, dummy).x - mapCity(p - e.xyy, dummy).x,
+      mapCity(p + e.yxy, dummy).x - mapCity(p - e.yxy, dummy).x,
+      mapCity(p + e.yyx, dummy).x - mapCity(p - e.yyx, dummy).x
+    ));
+  }
+
+  vec3 evalFlareLighting(vec3 p, vec3 n, vec3 v, vec3 albedo, float specPow) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      float inten = uFlarePos[i].w;
+      if (inten <= 0.01) continue;
+      vec3 lp = uFlarePos[i].xyz;
+      vec3 lcol = uFlareCol[i].rgb * inten;
+      vec3 L = lp - p; float d = length(L);
+      if (d < 46.0) {
+        L /= max(d, 0.001);
+        float att = 1.0 / (1.0 + d * d * 0.025);
+        float diff = max(dot(n, L), 0.0);
+        vec3 H = normalize(L + v);
+        acc += (albedo * diff * 1.4 + vec3(0.9) * pow(max(dot(n, H), 0.0), specPow) * 0.75) * lcol * att;
+      }
+    }
+    return acc;
+  }
+
+  vec3 renderSky(vec3 rd, float t) {
+    float elev = clamp(rd.y, 0.0, 1.0);
+    vec3 fBase = moodFogBase();
+    vec3 col = mix(fBase * 2.8 + moodPrimary() * 0.14, fBase * 1.45, smoothstep(0.0, 0.25, elev));
+    col = mix(col, fBase * 0.45, smoothstep(0.18, 0.72, elev));
+    col += mix(moodSecondary(), moodPrimary(), 0.5 + 0.5 * sin(rd.x * 3.0 + t * 0.2)) * exp(-abs(rd.y - 0.05) * 16.0) * 0.32;
+    col += C_ORANGE * exp(-abs(rd.y - 0.012) * 26.0) * (0.20 + 0.14 * uMoodMix);
+    if (rd.y > 0.015) {
+      vec2 cuv = rd.xz / (rd.y + 0.15) * 1.15 + vec2(t * 0.025, t * 0.04);
+      float cl1 = fbm(cuv * 1.3), cl2 = fbm(cuv * 2.8 - vec2(t * 0.05, 0.0));
+      float cloud = smoothstep(0.36, 0.82, cl1 * 0.72 + cl2 * 0.35);
+      col = mix(col, fBase * 0.65 + mix(moodPrimary(), moodSecondary(), cl2) * 0.45 * exp(-rd.y * 2.6), cloud * smoothstep(0.015, 0.16, rd.y) * 0.84);
+    }
+    float azim = atan(rd.x, rd.z);
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i);
+      float bx = (fi - 1.5) * 0.34 + sin(t * (0.18 + fi * 0.05) + fi * 1.7) * 0.09;
+      float tilt = (fi - 1.5) * 0.25 + sin(t * 0.35 + fi * 2.1) * 0.18;
+      float beam = exp(-abs((azim - bx) - rd.y * tilt) * 58.0) * smoothstep(0.0, 0.12, rd.y) * exp(-rd.y * 2.1);
+      col += ((i == 1 || i == 2) ? moodPrimary() : moodSecondary()) * beam * 0.62;
+    }
+    float ringD = abs(length(vec2(azim, rd.y - 0.24) * vec2(1.0, 2.3)) - 0.16);
+    col += moodPrimary() * exp(-ringD * 95.0) * 0.38 * smoothstep(-0.2, 0.4, rd.z);
+    return col;
+  }
+
+  vec3 shadeBuilding(vec3 p, vec3 n, vec3 v, vec4 cellInfo, float dist) {
+    vec2 id = cellInfo.xy; float baseH = cellInfo.z; float r3 = cellInfo.w;
+    float cx = canyonCenter(p.z); vec3 lp = vec3(p.x - cx, p.y, p.z);
+    vec3 albedo = mix(vec3(0.030, 0.042, 0.068), vec3(0.054, 0.066, 0.102), hash12(id + 3.1));
+    vec3 col = albedo * mix(vec3(0.14, 0.26, 0.48), vec3(0.06, 0.10, 0.22), 0.5 + 0.5 * n.y);
+    vec3 keyDir = normalize(vec3(0.55, 0.68, -0.45));
+    col += albedo * mix(vec3(0.45, 0.78, 1.0), C_GOLD, clamp(uMoodMix, 0.0, 1.0) * 0.65) * max(dot(n, keyDir), 0.0) * 0.65;
+    col += vec3(0.55, 0.85, 1.0) * pow(max(dot(n, normalize(keyDir + v)), 0.0), 52.0) * 0.50;
+    col += evalFlareLighting(p, n, v, albedo + vec3(0.06), 44.0);
+    float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+    col += mix(moodPrimary(), moodSecondary(), r3) * fres * 0.42 * exp(-p.y * 0.025);
+
+    if (abs(n.y) < 0.55) {
+      float u = (abs(n.x) > 0.5) ? lp.z : lp.x;
+      float vCoord = lp.y;
+      if (p.y < 4.5 && abs(id.x) < 1.5) {
+        float bay = fract(u * 0.34);
+        float glass = smoothstep(0.08, 0.14, bay) * smoothstep(0.92, 0.86, bay) * smoothstep(0.35, 0.65, p.y) * smoothstep(3.85, 3.55, p.y);
+        float sh = hash12(vec2(floor(u * 0.34), id.y * 19.0 + id.x * 7.0));
+        vec3 sCol = (sh < 0.42) ? C_ORANGE : (sh < 0.72 ? moodPrimary() : C_PINK);
+        col += sCol * glass * (0.28 + 0.52 * smoothstep(0.25, 0.8, sh)) * 0.78;
+        col += mix(moodPrimary(), C_GOLD, step(0.45, sh)) * smoothstep(0.18, 0.03, abs(p.y - 4.18)) * 1.35;
+      } else {
+        vec2 wGrid = vec2(u, vCoord) * vec2(1.15, 0.85);
+        vec2 wId = floor(wGrid), wF = fract(wGrid);
+        float pane = smoothstep(0.09, 0.16, wF.x) * smoothstep(0.91, 0.84, wF.x) * smoothstep(0.14, 0.22, wF.y) * smoothstep(0.86, 0.78, wF.y);
+        float floorHash = hash12(vec2(wId.y, id.x * 13.0 + id.y * 7.0));
+        float roomHash = hash12(wId + id * 31.7);
+        float isLit = step(1.0 - mix(0.28, 0.68, floorHash), roomHash);
+        float pulse = (roomHash > 0.92) ? (0.65 + 0.35 * sin(uTime * 4.5 + roomHash * 90.0)) : 1.0;
+        float interiorDepth = mix(0.45, 1.25, wF.y) * (0.75 + 0.25 * sin(wF.x * 12.0 + roomHash * 20.0));
+        vec3 wCol = (roomHash < 0.44) ? mix(vec3(1.0, 0.76, 0.42), C_ORANGE, 0.32)
+                  : (roomHash < 0.78) ? mix(moodPrimary(), vec3(0.75, 0.96, 1.0), 0.35)
+                  : (roomHash < 0.92) ? mix(moodSecondary(), C_BLUE, 0.45) : C_MINT;
+        col *= mix(0.62, 1.0, smoothstep(0.06, 0.12, fract(vCoord * 0.22)));
+        col += vec3(0.04, 0.09, 0.18) * pane * (1.0 - isLit) * (0.35 + 0.65 * fres);
+        col += wCol * pane * isLit * interiorDepth * pulse * 1.15 / (1.0 + dist * 0.004);
+      }
+      vec2 lxz = mod(vec2(lp.x, lp.z) + 7.5, 15.0) - 7.5;
+      float neonEdge = smoothstep(0.22, 0.03, abs(abs(lxz.x) - abs(lxz.y))) * step(2.0, p.y) * step(p.y, baseH + 14.0);
+      vec3 neonCol = (r3 < 0.38) ? moodPrimary() : (r3 < 0.68 ? C_ORANGE : (r3 < 0.88 ? moodSecondary() : C_PINK));
+      col += neonCol * neonEdge * 1.50 * (0.85 + 0.15 * sin(uTime * 2.2 + id.y));
+
+      if (abs(id.x) < 1.5 && abs(n.x) > 0.7 && p.y > 7.5 && p.y < 23.0) {
+        float bSlot = hash12(id + 55.2);
+        if (bSlot > 0.42) {
+          float bz = fract(lp.z * 0.06667 + 0.5) - 0.5, by = (p.y - 14.5) / 5.5;
+          if (abs(bz) < 0.28 && abs(by) < 0.82) {
+            float scan = 0.74 + 0.26 * sin(p.y * 30.0 - uTime * 10.0);
+            float bars = step(0.38, fract(bz * 24.0 + sin(floor(by * 5.0) + uTime * 1.4) * 0.4));
+            float border = smoothstep(0.23, 0.275, abs(bz)) + smoothstep(0.73, 0.81, abs(by));
+            vec3 bbCol = (bSlot > 0.74) ? moodPrimary() : (bSlot > 0.56 ? C_ORANGE : moodSecondary());
+            col += bbCol * (0.30 + 0.72 * bars * scan + border * 1.35) * 1.15;
+          }
+        }
+      }
+    } else {
+      float beacon = 0.5 + 0.5 * sin(uTime * 5.2 + id.x * 3.1 + id.y * 5.7);
+      col += mix(vec3(1.0, 0.12, 0.16), moodPrimary(), step(0.45, r3)) * smoothstep(0.75, 1.0, beacon) * 0.65;
+    }
+    return col;
+  }
+
+  vec3 shadeStreet(vec3 p, vec3 v, float t) {
+    float bx = p.x - canyonCenter(p.z);
+    float puddle = smoothstep(0.30, 0.72, fbm(vec2(bx, p.z) * 0.22));
+    vec3 col = vec3(0.012, 0.018, 0.032) * (1.0 - 0.35 * puddle);
+    col += C_GOLD * smoothstep(0.14, 0.03, abs(bx)) * step(0.45, fract(p.z * 0.16)) * 1.50;
+    col += moodPrimary() * smoothstep(0.13, 0.02, abs(abs(bx) - 4.2)) * 1.30;
+    col += mix(moodPrimary(), moodSecondary(), 0.5 + 0.5 * sin(p.z * 0.08)) * exp(-abs(abs(bx) - 7.9) * 1.6) * 0.85;
+    col += moodPrimary() * exp(-abs(mod(p.z + 24.0, 48.0) - 24.0) * 1.4) * smoothstep(8.2, 4.0, abs(bx)) * 0.75;
+    col += evalFlareLighting(p, vec3(0.0, 1.0, 0.0), v, vec3(0.08, 0.10, 0.14), 72.0);
+    return col;
+  }
+
+  vec3 renderTraffic(vec3 ro, vec3 rd, float maxT, float t) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      float laneY = 2.8 + fi * 3.1 + sin(fi * 2.1) * 0.65;
+      float dir = (mod(fi, 2.0) < 0.5) ? 1.0 : -1.0;
+      float laneOffX = dir * (2.2 + mod(fi, 3.0) * 2.1);
+      float speed = (16.5 + fi * 4.5) * dir;
+      if (abs(rd.y) < 0.002) continue;
+      float th = (laneY - ro.y) / rd.y;
+      if (th <= 0.5 || th >= maxT) continue;
+      vec3 hp = ro + rd * th;
+      float dx = (hp.x - canyonCenter(hp.z)) - laneOffX;
+      if (abs(dx) < 2.2) {
+        float spacing = 22.0 + fi * 4.0;
+        float zMoved = hp.z - t * speed;
+        float cid = floor(zMoved / spacing);
+        float zLoc = mod(zMoved, spacing) - spacing * 0.5;
+        float lx = dx - (hash11(cid * 7.13 + fi * 19.3) - 0.5) * 1.1;
+        float twin = min(abs(lx - 0.28), abs(lx + 0.28));
+        float core = exp(-(twin * twin * 42.0 + zLoc * zLoc * 2.2));
+        float streak = exp(-abs(lx) * 5.2) * exp(-abs(zLoc + dir * 2.2) * 0.42) * step(-6.5, -zLoc * dir);
+        vec3 tCol = (dir > 0.0) ? mix(C_ORANGE, vec3(1.0, 0.14, 0.22), 0.55) : mix(C_CYAN, vec3(0.88, 0.98, 1.0), 0.6);
+        acc += tCol * (core * 3.4 + streak * 0.90) * exp(-th * 0.009);
+      }
+    }
+    return acc;
+  }
+
+  vec3 renderFlares(vec3 ro, vec3 rd, float maxT) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      float inten = uFlarePos[i].w;
+      if (inten <= 0.01) continue;
+      vec3 fp = uFlarePos[i].xyz, fcol = uFlareCol[i].rgb;
+      float shockR = uFlareCol[i].w;
+      float proj = dot(fp - ro, rd);
+      if (proj <= 0.2 || proj >= maxT + 2.0) continue;
+      float d = length((ro + rd * proj) - fp);
+      float core = exp(-d * d * 12.0) * 1.85;
+      float halo = exp(-d * 0.95) * 0.24;
+      float ring = (shockR > 0.1) ? exp(-abs(d - shockR) * 3.4) * 0.95 * exp(-shockR * 0.12) : 0.0;
+      acc += (vec3(1.0, 0.96, 0.88) * core + fcol * (halo + ring)) * inten * exp(-proj * 0.010);
+    }
+    return acc;
+  }
+
+  // Windshield glass rain droplets + sliding micro-streaks (gives real inside-flying-car depth!)
+  vec2 windshieldDrops(vec2 uv, float t) {
+    vec2 offset = vec2(0.0);
+    // Layer 1: larger slow-sliding windshield droplets
+    vec2 g1 = uv * vec2(14.0, 7.5);
+    vec2 id1 = floor(g1);
+    float n1 = hash12(id1 + 11.7);
+    float slide = fract(t * (0.28 + n1 * 0.35) + n1 * 13.0);
+    vec2 f1 = fract(g1) - vec2(0.5 + (n1 - 0.5) * 0.35, 1.0 - slide);
+    float drop1 = smoothstep(0.16, 0.02, length(f1 * vec2(1.2, 0.7)));
+    float trail1 = smoothstep(0.07, 0.01, abs(f1.x)) * smoothstep(0.0, 0.45, -f1.y) * smoothstep(0.55, 0.0, -f1.y) * 0.45;
+    offset += f1 * (drop1 * 0.06 + trail1 * 0.02);
+
+    // Layer 2: finer mist beads along the outer windshield edges
+    vec2 g2 = uv * vec2(32.0, 18.0);
+    vec2 id2 = floor(g2);
+    float n2 = hash12(id2 + 43.2);
+    if (n2 > 0.62) {
+      vec2 f2 = fract(g2) - vec2(0.5, fract(t * 0.14 + n2));
+      float d2 = smoothstep(0.18, 0.03, length(f2));
+      offset += f2 * d2 * 0.035;
+    }
+    // Stronger near windshield edges so center view stays razor-sharp!
+    float edgeMask = smoothstep(0.18, 0.72, length(uv * vec2(0.95, 1.15)));
+    return offset * edgeMask * uRainIntensity * uCockpitOn;
+  }
+
+  vec3 renderRain(vec2 uv, float t) {
+    if (uRainIntensity <= 0.01) return vec3(0.0);
+    vec3 r = vec3(0.0);
+    for (int i = 0; i < 2; i++) {
+      float fi = float(i);
+      float scale = 28.0 + fi * 24.0;
+      vec2 p = uv * vec2(scale, scale * 0.14);
+      p.x += p.y * 0.35; p.y += t * (9.5 + fi * 5.0);
+      vec2 id = floor(p), f = fract(p);
+      float h = hash12(id + fi * 41.0);
+      if (h > 0.87) {
+        float drop = smoothstep(0.14, 0.0, abs(f.x - 0.5)) * smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.3, f.y);
+        r += mix(moodPrimary(), vec3(0.8, 0.92, 1.0), h) * drop * (0.15 - fi * 0.05) * uRainIntensity;
+      }
+    }
+    return r;
+  }
+
+  vec3 traceScene(vec3 ro, vec3 rd, float t, out float hitT, out float hitMat, out vec3 hitPos, out vec3 hitN, out vec4 hitCell) {
+    float td = 0.0, maxD = 240.0;
+    hitMat = -1.0; hitT = maxD; hitCell = vec4(0.0);
+    for (int i = 0; i < 160; i++) {
+      vec3 p = ro + rd * td;
+      vec2 h = mapCity(p, hitCell);
+      if (h.x < 0.008 * (1.0 + td * 0.012)) { hitT = td; hitMat = h.y; hitPos = p; break; }
+      td += max(h.x * 0.54, 0.035);
+      if (td > maxD) break;
+    }
+
+    vec3 col = renderSky(rd, t);
+    if (hitMat >= 0.0) {
+      hitN = (hitMat < 0.5) ? vec3(0.0, 1.0, 0.0) : calcNormal(hitPos);
+      vec3 v = -rd;
+      if (hitMat < 0.5) col = shadeStreet(hitPos, v, t);
+      else if (hitMat < 1.5) col = shadeBuilding(hitPos, hitN, v, hitCell, hitT);
+      else if (hitMat < 2.5) col = vec3(0.04, 0.06, 0.11) + mix(moodPrimary(), C_GOLD, 0.35) * smoothstep(6.2, 6.65, hitPos.y) * 2.8;
+      else if (hitMat < 3.5) {
+        float pulse = 0.78 + 0.22 * sin(t * 3.5 + hitCell.x * 1.9);
+        col = vec3(0.04, 0.06, 0.12) + mix(moodPrimary(), moodSecondary(), 0.35) * (smoothstep(0.32, 0.02, abs(hitPos.y - hitCell.y)) * 1.85 + smoothstep(0.95, 1.32, abs(hitCell.w)) * 1.2) * pulse;
+        col += evalFlareLighting(hitPos, hitN, v, vec3(0.15), 36.0);
+      } else {
+        float side = sign(hitCell.x);
+        float trainZ = mod(hitCell.y - t * 36.0 * side, 82.0) - 41.0;
+        float train = exp(-abs(trainZ) * 0.26) * smoothstep(9.55, 9.85, hitPos.y);
+        float thinStrip = smoothstep(0.08, 0.01, abs(hitPos.y - 9.82));
+        col = vec3(0.025, 0.036, 0.058) + mix(moodPrimary(), C_ORANGE, step(0.0, side)) * (thinStrip * 0.55 + train * 2.2);
+      }
+      float fogAmt = 1.0 - exp(-hitT * 0.0076 - max(0.0, 14.0 - hitPos.y) * hitT * 0.00042);
+      vec3 fogCol = mix(moodFogBase(), moodFogBase() * 2.1, clamp(rd.y * 2.4 + 0.22, 0.0, 1.0)) + moodPrimary() * 0.05 + moodSecondary() * 0.04;
+      col = mix(col, fogCol, clamp(fogAmt, 0.0, 0.96));
+    }
+    col += renderTraffic(ro, rd, hitT, t);
+    col += renderFlares(ro, rd, hitT);
+    return col;
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    float t = uTime;
+
+    // Real glass raindrop refraction when sitting inside the flying car!
+    vec2 dropOff = windshieldDrops(uv, t);
+    vec2 rUv = uv + dropOff;
+
+    vec3 ro = uCamPos;
+    vec3 rd = normalize(uCamFwd * uFovScale + uCamRight * rUv.x + uCamUp * rUv.y);
+
+    float hitT, hitMat; vec3 hitPos, hitN; vec4 hitCell;
+    vec3 col = traceScene(ro, rd, t, hitT, hitMat, hitPos, hitN, hitCell);
+
+    if (hitMat >= 0.0 && hitMat < 0.5) {
+      float puddle = smoothstep(0.22, 0.72, fbm(hitPos.xz * 0.20));
+      vec2 rg = hitPos.xz * 0.65, rid = floor(rg), rf = fract(rg) - 0.5;
+      float rt = fract(t * 1.1 + hash12(rid));
+      float rip = sin((length(rf) - rt * 0.45) * 42.0) * exp(-length(rf) * 7.0) * (1.0 - rt) * uRainIntensity;
+      vec2 ripple = vec2(
+        sin(hitPos.x * 5.0 + t * 2.0) * cos(hitPos.z * 3.5) + rf.x * rip * 2.2,
+        cos(hitPos.z * 6.0 - t * 2.5) + rf.y * rip * 2.2
+      ) * (0.015 * (1.0 - 0.55 * puddle));
+      vec3 reflN = normalize(vec3(ripple.x, 1.0, ripple.y));
+      vec3 rrd = reflect(rd, reflN);
+
+      float rT = 0.0, rMat = -1.0; vec3 rPos = hitPos; vec4 rCell = vec4(0.0);
+      for (int i = 0; i < 42; i++) {
+        rPos = hitPos + vec3(0.0, 0.06, 0.0) + rrd * rT;
+        vec2 rh = mapCity(rPos, rCell);
+        if (rh.x < 0.05 * (1.0 + rT * 0.02)) { rMat = rh.y; break; }
+        rT += max(rh.x * 0.92, 0.16);
+        if (rT > 110.0) break;
+      }
+      vec3 rCol = renderSky(rrd, t);
+      if (rMat >= 1.0) {
+        vec3 rn = calcNormal(rPos);
+        rCol = (rMat < 1.5) ? shadeBuilding(rPos, rn, -rrd, rCell, rT) : moodPrimary() * 1.7;
+        rCol = mix(rCol, moodFogBase() * 1.8, clamp(1.0 - exp(-rT * 0.015), 0.0, 0.9));
+      }
+      rCol += renderTraffic(hitPos + vec3(0.0, 0.08, 0.0), rrd, (rMat >= 0.0 ? rT : 110.0), t);
+      rCol += renderFlares(hitPos + vec3(0.0, 0.08, 0.0), rrd, (rMat >= 0.0 ? rT : 110.0));
+      col += rCol * (0.24 + 0.72 * pow(1.0 - max(dot(-rd, reflN), 0.0), 3.0)) * mix(0.42, 0.95, puddle) * exp(-hitT * 0.011);
+    }
+
+    col += renderRain(uv, t);
+
+    // Subtle specular sheen + neon rim reflection on curved Spinner windshield glass!
+    if (uCockpitOn > 0.5) {
+      float dropSpec = length(dropOff) * 14.0;
+      col += mix(moodPrimary(), vec3(1.0), 0.45) * dropSpec;
+      float glassEdge = smoothstep(0.62, 1.05, abs(uv.x));
+      col += moodPrimary() * glassEdge * 0.065;
+    }
+
+    fragColor = vec4(max(col, 0.0), 1.0);
+  }`;
+
+  const BLUR_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uDir;
+  uniform int uExtract;
+  void main() {
+    float w[5] = float[](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    vec3 acc = vec3(0.0);
+    for (int i = -4; i <= 4; i++) {
+      vec3 s = texture(uTex, clamp(vUv + uDir * float(i), 0.001, 0.999)).rgb;
+      if (uExtract == 1) s *= smoothstep(0.65, 1.38, dot(s, vec3(0.2126, 0.7152, 0.0722)));
+      acc += s * w[abs(i)];
+    }
+    fragColor = vec4(acc, 1.0);
+  }`;
+
+  const COMP_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uScene;
+  uniform sampler2D uBloom;
+  uniform float uTime;
+  vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
+  void main() {
+    vec2 cen = vUv - 0.5; float r2 = dot(cen, cen); vec2 ca = cen * r2 * 0.006;
+    vec3 scene = vec3(texture(uScene, vUv + ca).r, texture(uScene, vUv).g, texture(uScene, vUv - ca).b);
+    vec3 col = aces(scene * 1.06 + texture(uBloom, vUv).rgb * 0.48);
+    col = pow(col, vec3(1.0 / 2.2));
+    col *= clamp(1.0 - r2 * 0.52, 0.50, 1.0);
+    float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 71.0, vec2(12.9898, 78.233))) * 43758.5453);
+    fragColor = vec4(col + (g - 0.5) * 0.011, 1.0);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function makeProg(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  const progScene = makeProg(VS, SCENE_FS);
+  const progBlur = makeProg(VS, BLUR_FS);
+  const progComp = makeProg(VS, COMP_FS);
+
+  let fboScene, texScene, fboB1, texB1, fboB2, texB2, sw, sh, bw, bh;
+  function createFBO(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, hasFloat ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hasFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { fb, tex };
+  }
+  function initFBOs() {
+    sw = Math.max(640, Math.floor(W * renderScale));
+    sh = Math.max(360, Math.floor(H * renderScale));
+    bw = Math.floor(W * 0.38); bh = Math.floor(H * 0.38);
+    ({ fb: fboScene, tex: texScene } = createFBO(sw, sh));
+    ({ fb: fboB1, tex: texB1 } = createFBO(bw, bh));
+    ({ fb: fboB2, tex: texB2 } = createFBO(bw, bh));
+  }
+  initFBOs();
+  gl.bindVertexArray(gl.createVertexArray());
+
+  // =========================================================================
+  // 4. SPINNER PILOT PHYSICS & FLIGHT MODES
+  // =========================================================================
+  // mode: "cockpit_auto" | "pilot" | "external"
+  let mode = (URL_MODE === "cockpit" || URL_MODE === "") ? "cockpit_auto"
+           : (URL_MODE === "cinema" ? "external" : "cockpit_auto");
+  let cockpitOn = mode !== "external";
+  let moodTarget = 0, moodSmooth = 0;
+  let rainIntensity = 1.0;
+
+  // Live Real-Iron Hardware Comparison Tiers (Press B or click top pill!)
+  const HW_TIERS = [
+    {
+      pill: "TIER: 0-GPU OPTANE [B]",
+      tag: "● CHRONARA AI  •  NO-GPU SERVER PROOF  •  ASPEED BMC VGA ONLY",
+      title: "LOOK: NO GPU INVOLVED!  (0 GPUs · 0 VRAM)",
+      sub: "230B MiniMax-M2.7  |  1x £256 (~$325) Optane PMem 200",
+      foot: "pp64 12.16 · tg32 1.39 t/s  •  Live 31.0 / 1.3 t/s  •  621 GiB RAM",
+      mfd3Head: "MFD-3 // OPTANE PMem 200 DAX",
+      mfd3Big: "1.07 µs",
+      mfd3Sub: "893K IOPS (36x vs Gen5)",
+      speedBoost: 1.0,
+    },
+    {
+      pill: "TIER: BLACKWELL 96GB [B]",
+      tag: "● CHRONARA AI  •  ENTERPRISE GPU BENCH  •  SM120 BLACKWELL",
+      title: "RTX PRO 6000 BLACKWELL 96GB (104x DECODE!)",
+      sub: "Exact Same 60.88G 230B MiniMax-M2.7  |  pp512 1,418.5 t/s",
+      foot: "tg128 144.9 t/s  •  Live 64K ctx 130.8 t/s (38.2s wall)  •  @Chronara_ai",
+      mfd3Head: "MFD-3 // BLACKWELL vs 0-GPU OPTANE",
+      mfd3Big: "144.9 t/s",
+      mfd3Sub: "103.9x Decode · 41x Prefill",
+      speedBoost: 1.65,
+    },
+    {
+      pill: "TIER: HYBRID KV STACK [B]",
+      tag: "● CHRONARA AI  •  BLACKWELL 96GB + PERSISTENT KV CACHE",
+      title: "35x FASTER TTFT (NVMe KV) · 207x HOT VRAM",
+      sub: "1.98 GB (14.6K tok) restores in 258 ms (7.65 GB/s)  |  128K Q8_0",
+      foot: "Optane DAX 1.07 µs (36x vs Gen5)  •  optane-kv-mtp 0.13 µs io_uring",
+      mfd3Head: "MFD-3 // LIVE PERSISTENT KV PROOF",
+      mfd3Big: "35x TTFT",
+      mfd3Sub: "258 ms Restore · 207x Hot",
+      speedBoost: 1.35,
+    }
+  ];
+  let hwIdx = 0;
+  const hwBtn = document.getElementById("hwToggle");
+  function cycleHwTier() {
+    hwIdx = (hwIdx + 1) % HW_TIERS.length;
+    if (hwBtn) hwBtn.innerHTML = "&#128202; " + HW_TIERS[hwIdx].pill;
+  }
+  if (hwBtn) hwBtn.addEventListener("click", e => { e.preventDefault(); cycleHwTier(); });
+
+  const car = {
+    x: canyonCenter(10), y: 8.5, z: 10.0,
+    vx: 0, vy: 0, vz: 16.0,
+    yaw: 0, pitch: 0.02, roll: 0,
+    steerInput: 0,
+    speedKmh: 342,
+    headYaw: 0, headPitch: 0,
+  };
+
+  const flares = Array.from({ length: 4 }, (_, i) => ({
+    active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+    col: [[0.0,0.96,1.0],[1.0,0.46,0.14],[0.68,0.32,1.0],[0.0,1.0,0.58]][i],
+    age: 0, burst: false, burstAge: 0
+  }));
+  let flareIdx = 0;
+  function launchFlare(ox, oy, oz, dx, dy, dz) {
+    const f = flares[flareIdx];
+    flareIdx = (flareIdx + 1) % flares.length;
+    f.active = true; f.burst = false; f.age = 0; f.burstAge = 0;
+    f.x = ox + dx * 2.2; f.y = oy + dy * 2.2 - 0.5; f.z = oz + dz * 2.2;
+    const spd = 44.0;
+    f.vx = dx * spd; f.vy = dy * spd; f.vz = dz * spd;
+    sfxFlareLaunch();
+  }
+
+  const keys = {};
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "KeyV") {
+      if (mode === "pilot") { mode = "external"; cockpitOn = false; }
+      else if (mode === "external") { mode = "cockpit_auto"; cockpitOn = true; document.exitPointerLock?.(); }
+      else { mode = "pilot"; cockpitOn = true; }
+    }
+    if (e.code === "KeyH") cockpitOn = !cockpitOn;
+    if (e.code === "KeyC") moodTarget = (moodTarget + 1) % 3;
+    if (e.code === "KeyB") cycleHwTier();
+    if (e.code === "Digit1") moodTarget = 0;
+    if (e.code === "Digit2") moodTarget = 1;
+    if (e.code === "Digit3") moodTarget = 2;
+    if (e.code === "KeyR") rainIntensity = rainIntensity > 0.5 ? 0.0 : 1.0;
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+  document.addEventListener("mousemove", e => {
+    if (document.pointerLockElement === glCanvas && (mode === "pilot" || mode === "external")) {
+      car.yaw += e.movementX * 0.0020;
+      car.pitch = Math.max(-0.95, Math.min(0.95, car.pitch - e.movementY * 0.0020));
+    }
+  });
+  glCanvas.addEventListener("mousedown", e => {
+    if (e.button !== 0 || HEADLESS_REC) return;
+    ensureAudio();
+    if (mode === "pilot" || mode === "external") {
+      if (document.pointerLockElement !== glCanvas) { glCanvas.requestPointerLock?.(); return; }
+      const fwd = getFwd(car.yaw, car.pitch);
+      launchFlare(car.x, car.y, car.z, fwd[0], fwd[1], fwd[2]);
+    }
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (!HEADLESS_REC && document.pointerLockElement !== glCanvas && mode === "pilot") {
+      launcher.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnPilot").addEventListener("click", () => {
+    ensureAudio();
+    mode = "pilot"; cockpitOn = true;
+    launcher.classList.add("hidden");
+    glCanvas.requestPointerLock?.();
+  });
+  document.getElementById("btnAutoCockpit").addEventListener("click", () => {
+    ensureAudio();
+    mode = "cockpit_auto"; cockpitOn = true;
+    launcher.classList.add("hidden");
+  });
+
+  function getFwd(yaw, pitch) {
+    return [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+  }
+
+  let autoFlareT = 3.2;
+  function stepSim(dt, t) {
+    moodSmooth += (moodTarget - moodSmooth) * Math.min(1, dt * 2.2);
+
+    if (mode === "cockpit_auto" || mode === "external") {
+      // Thrilling 20-second Blade Runner Spinner Canyon Pursuit!
+      // 0-7s:   Low aggressive canyon weave inside Chronara Cyan rainstorm
+      // 7-14s:  Steep banking climb past skyscrapers & billboards -> transitions into Blade Runner Amber!
+      // 14-20s: Swooping dive back into wet neon canyon firing dual scanner flares -> returns to Cyan!
+      const speed = 16.0 + Math.sin(t * 0.45) * 3.5;
+      const zPos = 10.0 + t * 15.8;
+      const phase = t * 0.314159; // 20s cycle
+      const alt = 5.2 + 28.0 * Math.pow(0.5 - 0.5 * Math.cos(phase), 1.2) + Math.sin(t * 0.9) * 0.85;
+      const latSwing = Math.sin(t * 0.62) * 3.6;
+      const cx = canyonCenter(zPos);
+      car.x = cx + latSwing; car.y = alt; car.z = zPos;
+
+      const zTgt = zPos + 28.0;
+      const tgtY = 6.4 + 21.0 * (0.5 - 0.5 * Math.cos(phase + 0.45)) + Math.sin(t * 0.55) * 1.1;
+      const tx = canyonCenter(zTgt) + Math.sin(t * 0.52) * 1.8;
+      const dx = tx - car.x, dy = tgtY - car.y, dz = zTgt - car.z;
+      car.yaw = Math.atan2(dx, dz);
+      car.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      const slope = canyonCenterDeriv(zPos);
+      car.roll = Math.max(-0.26, Math.min(0.26, -slope * 0.62 - Math.cos(t * 0.62) * 0.14));
+      car.steerInput = -car.roll * 2.8;
+      car.speedKmh = Math.round(295 + speed * 5.2 + Math.sin(t * 1.3) * 14);
+
+      if (URL_MODE === "cockpit") {
+        // Live cinematic mood shift inside the recorded cockpit reel!
+        moodTarget = (t < 8.5) ? 0 : (t < 15.2 ? 1 : 0);
+        autoFlareT -= dt;
+        if (autoFlareT <= 0) {
+          autoFlareT = 3.8;
+          const fwd = getFwd(car.yaw, car.pitch);
+          launchFlare(car.x, car.y, car.z, fwd[0], fwd[1], fwd[2]);
+        }
+      }
+    } else {
+      // MANUAL FLYING CAR PILOT MODE!
+      const fwd = getFwd(car.yaw, car.pitch);
+      const rx = Math.cos(car.yaw), rz = -Math.sin(car.yaw);
+      let tx = 0, ty = 0, tz = 0;
+      const boost = (keys.ShiftLeft || keys.ShiftRight) ? 1.8 : 1.0;
+      // Spinner cruises smoothly forward even at idle, accelerates with W, air-brakes with S!
+      const cruise = keys.KeyW ? 26.0 * boost : (keys.KeyS ? 2.0 : 12.0);
+      tx += fwd[0] * cruise; ty += fwd[1] * cruise; tz += fwd[2] * cruise;
+      let bankTgt = 0;
+      if (keys.KeyD) { tx += rx * 14.0; tz += rz * 14.0; bankTgt = -0.22; }
+      if (keys.KeyA) { tx -= rx * 14.0; tz -= rz * 14.0; bankTgt =  0.22; }
+      if (keys.Space) ty += 12.0;
+      if (keys.ControlLeft) ty -= 10.0;
+
+      car.vx += (tx - car.vx) * Math.min(1, dt * 4.5);
+      car.vy += (ty - car.vy) * Math.min(1, dt * 4.5);
+      car.vz += (tz - car.vz) * Math.min(1, dt * 4.5);
+      car.x += car.vx * dt;
+      car.y = Math.max(2.6, Math.min(64.0, car.y + car.vy * dt));
+      car.z += car.vz * dt;
+
+      const cx = canyonCenter(car.z);
+      if (car.y < 30.0 && Math.abs(car.x - cx) > 7.2) {
+        car.x = cx + Math.sign(car.x - cx) * 7.2;
+      }
+      car.roll += (bankTgt - car.roll) * Math.min(1, dt * 6.0);
+      car.steerInput = -car.roll * 2.8;
+      car.speedKmh = Math.round(Math.hypot(car.vx, car.vy, car.vz) * 16.5);
+    }
+
+    // Update flares
+    for (const f of flares) {
+      if (!f.active) continue;
+      f.age += dt;
+      if (!f.burst) {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vy -= 1.8 * dt;
+        if (f.y <= 0.6 || Math.abs(f.x - canyonCenter(f.z)) >= 7.6 || f.age >= 1.45) {
+          f.burst = true; f.burstAge = 0; sfxFlareBurst();
+        }
+      } else {
+        f.burstAge += dt;
+        if (f.burstAge >= 1.1) f.active = false;
+      }
+    }
+  }
+
+  // =========================================================================
+  // 5. BLADE RUNNER SPINNER COCKPIT INTERIOR + HOLOGRAPHIC WINDSHIELD HUD!
+  // =========================================================================
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCockpitAndHud(t) {
+    hud.clearRect(0, 0, W, H);
+    const s = W / 1920;
+    const isAmber = moodSmooth > 0.5 && moodSmooth < 1.5;
+    const accent = isAmber ? "#ff8c2b" : (moodSmooth >= 1.5 ? "#ff3b9a" : "#00f0ff");
+    const accentGlow = isAmber ? "rgba(255,140,43,0.45)" : "rgba(0,240,255,0.45)";
+
+    if (cockpitOn) {
+      // Subtle G-force cockpit inertia sway when banking & accelerating!
+      const gx = -car.roll * 26 * s;
+      const gy = Math.sin(t * 2.6) * 2.5 * s + car.pitch * 16 * s;
+
+      hud.save();
+      hud.translate(gx, gy);
+
+      // -----------------------------------------------------------------
+      // A. PROJECTED HOLOGRAPHIC WINDSHIELD HUD (Pitch Ladder, Horizon, Tapes)
+      // -----------------------------------------------------------------
+      const cx = W * 0.5, cy = H * 0.44;
+      hud.save();
+      hud.translate(cx, cy);
+      hud.rotate(-car.roll * 0.9);
+      hud.strokeStyle = isAmber ? "rgba(255, 165, 65, 0.58)" : "rgba(0, 240, 255, 0.58)";
+      hud.lineWidth = 1.8 * s;
+
+      // Center artificial horizon wing bars
+      hud.beginPath();
+      hud.moveTo(-115 * s, 0); hud.lineTo(-34 * s, 0); hud.lineTo(-24 * s, 10 * s);
+      hud.moveTo( 115 * s, 0); hud.lineTo( 34 * s, 0); hud.lineTo( 24 * s, 10 * s);
+      hud.stroke();
+      // Pitch ladder rungs
+      for (const dy of [-72, -36, 36, 72]) {
+        const py = dy * s + car.pitch * 180 * s;
+        if (Math.abs(py) > 135 * s) continue;
+        hud.beginPath();
+        hud.moveTo(-58 * s, py); hud.lineTo(-30 * s, py);
+        hud.moveTo( 58 * s, py); hud.lineTo( 30 * s, py);
+        hud.stroke();
+      }
+      // Center boresight reticle
+      hud.beginPath(); hud.arc(0, 0, 5 * s, 0, Math.PI * 2);
+      hud.strokeStyle = "#ffffff"; hud.stroke();
+      hud.restore();
+
+      // Left holographic airspeed arc & readout
+      hud.strokeStyle = isAmber ? "rgba(255, 155, 60, 0.42)" : "rgba(0, 240, 255, 0.42)";
+      hud.lineWidth = 2 * s;
+      hud.beginPath(); hud.arc(cx, cy, 245 * s, Math.PI * 0.78, Math.PI * 1.22); hud.stroke();
+      hud.beginPath(); hud.arc(cx, cy, 245 * s, -Math.PI * 0.22, Math.PI * 0.22); hud.stroke();
+
+      hud.font = `700 ${14 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = accent;
+      hud.textAlign = "right";
+      hud.fillText("SPD KM/H", cx - 262 * s, cy - 14 * s);
+      hud.font = `900 ${28 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#ffffff";
+      hud.fillText(String(car.speedKmh), cx - 262 * s, cy + 18 * s);
+
+      hud.textAlign = "left";
+      hud.font = `700 ${14 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = accent;
+      hud.fillText("ALT METERS", cx + 262 * s, cy - 14 * s);
+      hud.font = `900 ${28 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#ffffff";
+      hud.fillText(car.y.toFixed(1), cx + 262 * s, cy + 18 * s);
+
+      // -----------------------------------------------------------------
+      // B. SCULPTED CARBON-TITANIUM COCKPIT CANOPY A-PILLARS & ROOF RAIL
+      // -----------------------------------------------------------------
+      // Overhead canopy brow + subtle metallic sheen
+      const roofGrad = hud.createLinearGradient(0, -30 * s, 0, 74 * s);
+      roofGrad.addColorStop(0, "#050911");
+      roofGrad.addColorStop(0.75, "#0d1624");
+      roofGrad.addColorStop(1, "#18273e");
+      hud.fillStyle = roofGrad;
+      hud.beginPath();
+      hud.moveTo(-60 * s, -40 * s);
+      hud.lineTo(W + 60 * s, -40 * s);
+      hud.lineTo(W + 60 * s, 54 * s);
+      hud.lineTo(W * 0.72, 42 * s);
+      hud.lineTo(W * 0.28, 42 * s);
+      hud.lineTo(-60 * s, 54 * s);
+      hud.closePath();
+      hud.fill();
+      // Subtle glowing cockpit trim line under roof rail
+      hud.strokeStyle = accentGlow; hud.lineWidth = 2.2 * s;
+      hud.beginPath();
+      hud.moveTo(W * 0.16, 46 * s); hud.lineTo(W * 0.28, 42 * s);
+      hud.lineTo(W * 0.72, 42 * s); hud.lineTo(W * 0.84, 46 * s);
+      hud.stroke();
+
+      // Left Angled Carbon A-Pillar (sleek strut leaving real side-window visibility!)
+      const pilL = hud.createLinearGradient(80 * s, 0, 235 * s, 0);
+      pilL.addColorStop(0, "#09111e"); pilL.addColorStop(0.55, "#152338"); pilL.addColorStop(1, "#253954");
+      hud.fillStyle = pilL;
+      hud.beginPath();
+      hud.moveTo(152 * s, 40 * s);
+      hud.lineTo(222 * s, 44 * s);
+      hud.lineTo(106 * s, H * 0.79);
+      hud.lineTo(28 * s, H * 0.78);
+      hud.closePath();
+      hud.fill();
+      // Inner & outer glowing rim catch along left A-pillar
+      hud.strokeStyle = accentGlow; hud.lineWidth = 2.4 * s;
+      hud.beginPath(); hud.moveTo(222 * s, 44 * s); hud.lineTo(106 * s, H * 0.79); hud.stroke();
+      hud.strokeStyle = "rgba(120, 175, 230, 0.28)"; hud.lineWidth = 1.6 * s;
+      hud.beginPath(); hud.moveTo(152 * s, 40 * s); hud.lineTo(28 * s, H * 0.78); hud.stroke();
+
+      // Right Angled Carbon A-Pillar (sleek strut leaving real side-window visibility!)
+      const pilR = hud.createLinearGradient(W - 80 * s, 0, W - 235 * s, 0);
+      pilR.addColorStop(0, "#09111e"); pilR.addColorStop(0.55, "#152338"); pilR.addColorStop(1, "#253954");
+      hud.fillStyle = pilR;
+      hud.beginPath();
+      hud.moveTo(W - 152 * s, 40 * s);
+      hud.lineTo(W - 222 * s, 44 * s);
+      hud.lineTo(W - 106 * s, H * 0.79);
+      hud.lineTo(W - 28 * s, H * 0.78);
+      hud.closePath();
+      hud.fill();
+      hud.strokeStyle = accentGlow; hud.lineWidth = 2.4 * s;
+      hud.beginPath(); hud.moveTo(W - 222 * s, 44 * s); hud.lineTo(W - 106 * s, H * 0.79); hud.stroke();
+      hud.strokeStyle = "rgba(120, 175, 230, 0.28)"; hud.lineWidth = 1.6 * s;
+      hud.beginPath(); hud.moveTo(W - 152 * s, 40 * s); hud.lineTo(W - 28 * s, H * 0.78); hud.stroke();
+
+      // -----------------------------------------------------------------
+      // C. SCULPTED FUTURISTIC DASHBOARD COWL & 3 LIVE INSTRUMENT MFDs!
+      // -----------------------------------------------------------------
+      const dashTop = H * 0.775;
+      const dashGrad = hud.createLinearGradient(0, dashTop, 0, H + 40 * s);
+      dashGrad.addColorStop(0, "#152338");
+      dashGrad.addColorStop(0.18, "#0b1322");
+      dashGrad.addColorStop(1, "#040811");
+      hud.fillStyle = dashGrad;
+      hud.beginPath();
+      hud.moveTo(-60 * s, H * 0.76);
+      hud.lineTo(W * 0.14, H * 0.785);
+      hud.lineTo(W * 0.34, H * 0.765);
+      hud.lineTo(W * 0.66, H * 0.765);
+      hud.lineTo(W * 0.86, H * 0.785);
+      hud.lineTo(W + 60 * s, H * 0.76);
+      hud.lineTo(W + 60 * s, H + 50 * s);
+      hud.lineTo(-60 * s, H + 50 * s);
+      hud.closePath();
+      hud.fill();
+
+      // Illuminated dashboard edge strip (ambient cockpit strip lighting!)
+      hud.strokeStyle = accent; hud.lineWidth = 3 * s;
+      hud.shadowColor = accent; hud.shadowBlur = 14 * s;
+      hud.beginPath();
+      hud.moveTo(W * 0.06, H * 0.775);
+      hud.lineTo(W * 0.14, H * 0.788);
+      hud.lineTo(W * 0.34, H * 0.768);
+      hud.lineTo(W * 0.66, H * 0.768);
+      hud.lineTo(W * 0.86, H * 0.788);
+      hud.lineTo(W * 0.94, H * 0.775);
+      hud.stroke();
+      hud.shadowBlur = 0;
+
+      // --- MFD-1 (Left): LIVE CANYON RADAR & SPINNER TRAFFIC DISPLAY ---
+      const m1x = 185 * s, m1y = H * 0.812, m1w = 360 * s, m1h = 166 * s;
+      roundRect(hud, m1x, m1y, m1w, m1h, 12 * s);
+      hud.fillStyle = "rgba(4, 12, 26, 0.94)"; hud.fill();
+      hud.strokeStyle = "rgba(0, 240, 255, 0.45)"; hud.lineWidth = 1.6 * s; hud.stroke();
+      hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = accent;
+      hud.fillText("MFD-1 // CANYON RADAR", m1x + 16 * s, m1y + 24 * s);
+
+      // Animated curved canyon corridor + moving traffic radar dots!
+      const rcx = m1x + m1w * 0.5, rcy = m1y + m1h * 0.60;
+      hud.strokeStyle = "rgba(0, 240, 255, 0.22)"; hud.lineWidth = 1.2 * s;
+      [26, 52].forEach(rad => { hud.beginPath(); hud.arc(rcx, rcy, rad * s, 0, Math.PI * 2); hud.stroke(); });
+      // Radar sweep line
+      const swAng = (t * 2.2) % (Math.PI * 2);
+      hud.strokeStyle = accent; hud.lineWidth = 1.8 * s;
+      hud.beginPath(); hud.moveTo(rcx, rcy); hud.lineTo(rcx + Math.cos(swAng)*52*s, rcy + Math.sin(swAng)*52*s); hud.stroke();
+      // Traffic blips
+      for (let b = 0; b < 5; b++) {
+        const bx = rcx + Math.sin(t * 1.1 + b * 1.7) * 38 * s;
+        const by = rcy + (((t * 28 + b * 24) % 92) - 46) * s;
+        hud.fillStyle = b % 2 === 0 ? "#ff6b35" : "#00f0ff";
+        hud.beginPath(); hud.arc(bx, by, 3.6 * s, 0, Math.PI * 2); hud.fill();
+      }
+      // Player Spinner triangle
+      hud.fillStyle = "#00ff88";
+      hud.beginPath(); hud.moveTo(rcx, rcy - 8*s); hud.lineTo(rcx - 6*s, rcy + 7*s); hud.lineTo(rcx + 6*s, rcy + 7*s); hud.closePath(); hud.fill();
+
+      // --- MFD-2 (Center): LIVE HARDWARE TIER COMPARISON (0-GPU OPTANE / BLACKWELL 96GB / HYBRID) ---
+      const tier = HW_TIERS[hwIdx];
+      const m2w = 640 * s, m2x = (W - m2w) * 0.5, m2y = H * 0.785, m2h = 176 * s;
+      roundRect(hud, m2x, m2y, m2w, m2h, 14 * s);
+      hud.fillStyle = "rgba(5, 14, 30, 0.95)"; hud.fill();
+      hud.strokeStyle = hwIdx === 1 ? "#00ff88" : accent; hud.lineWidth = 1.8 * s; hud.stroke();
+
+      hud.font = `700 ${13 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#00ff88";
+      hud.fillText(tier.tag, m2x + 20 * s, m2y + 25 * s);
+      hud.font = `900 ${23 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      hud.fillStyle = "#ffffff";
+      hud.fillText(tier.title, m2x + 20 * s, m2y + 58 * s);
+      hud.font = `700 ${15.5 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#9ce8ff";
+      hud.fillText(tier.sub, m2x + 20 * s, m2y + 86 * s);
+
+      // Live neural inference spectrum waveform (speeds up dramatically in Blackwell 96GB mode!)
+      const barCount = 34, bw0 = (m2w - 40 * s) / barCount;
+      const waveRate = 4.8 * tier.speedBoost;
+      for (let i = 0; i < barCount; i++) {
+        const amp = (0.28 + 0.72 * Math.abs(Math.sin(t * waveRate + i * 0.42) * Math.cos(t * 2.1 * tier.speedBoost + i * 0.19)));
+        const bh0 = amp * 32 * s;
+        hud.fillStyle = hwIdx === 1 ? (i % 2 === 0 ? "#00ff88" : "#00f0ff") : (i % 3 === 0 ? accent : (i % 3 === 1 ? "#5b8cff" : "#00ff88"));
+        hud.fillRect(m2x + 20 * s + i * bw0, m2y + 142 * s - bh0, bw0 - 3 * s, bh0);
+      }
+      hud.font = `600 ${12.5 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#c8dff5";
+      hud.fillText(tier.foot, m2x + 20 * s, m2y + 164 * s);
+
+      // --- MFD-3 (Right): OPTANE DAX vs GEN5 & BLACKWELL TELEMETRY GAUGE ---
+      const m3w = 376 * s, m3x = W - m3w - 170 * s, m3y = H * 0.804, m3h = 166 * s;
+      roundRect(hud, m3x, m3y, m3w, m3h, 12 * s);
+      hud.fillStyle = "rgba(4, 12, 26, 0.94)"; hud.fill();
+      hud.strokeStyle = "rgba(255, 107, 53, 0.55)"; hud.lineWidth = 1.6 * s; hud.stroke();
+      hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#ff6b35";
+      hud.fillText(tier.mfd3Head, m3x + 16 * s, m3y + 24 * s);
+
+      hud.font = `800 ${25 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#00ff88";
+      hud.fillText(tier.mfd3Big, m3x + 16 * s, m3y + 62 * s);
+      hud.font = `600 ${12.5 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#a8d8ff";
+      hud.fillText(tier.mfd3Sub, m3x + 168 * s, m3y + 59 * s);
+
+      // Visual comparison bars (strictly inside MFD-3 bounds!)
+      hud.fillStyle = "#00ff88"; hud.fillRect(m3x + 16 * s, m3y + 82 * s, 26 * s, 14 * s);
+      hud.fillStyle = "#95b8dc"; hud.font = `600 ${12 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillText("OPTANE DAX: 1.07 µs (36x FASTER)", m3x + 50 * s, m3y + 93 * s);
+
+      hud.fillStyle = "#ff6b35"; hud.fillRect(m3x + 16 * s, m3y + 108 * s, 168 * s, 14 * s);
+      hud.fillStyle = "#f0b8a0";
+      hud.fillText("GEN5 NVMe: 38.74 µs", m3x + 194 * s, m3y + 119 * s);
+
+      const moodStr = moodSmooth < 0.5 ? "CYAN NIGHT" : (moodSmooth < 1.5 ? "BLADE RUNNER AMBER" : "ULTRAVIOLET");
+      hud.fillStyle = accent; hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillText(`MODE: ${mode === "pilot" ? "MANUAL PILOT" : "SPINNER AUTO"}  •  ${moodStr}`, m3x + 16 * s, m3y + 150 * s);
+
+      // -----------------------------------------------------------------
+      // D. DYNAMIC TILT-STEERING FUTURISTIC FLIGHT YOKE (cleanly below MFD-2!)
+      // -----------------------------------------------------------------
+      hud.save();
+      hud.translate(W * 0.5, H * 1.015);
+      hud.rotate(car.steerInput * 0.22);
+      hud.strokeStyle = "#1d2f49"; hud.lineWidth = 18 * s; hud.lineCap = "round";
+      hud.beginPath();
+      hud.moveTo(-185 * s, -32 * s);
+      hud.quadraticCurveTo(-125 * s, -6 * s, 0, -10 * s);
+      hud.quadraticCurveTo( 125 * s, -6 * s, 185 * s, -32 * s);
+      hud.stroke();
+      hud.strokeStyle = accent; hud.lineWidth = 3.5 * s;
+      hud.beginPath();
+      hud.moveTo(-182 * s, -31 * s); hud.lineTo(-148 * s, -19 * s);
+      hud.moveTo( 182 * s, -31 * s); hud.lineTo( 148 * s, -19 * s);
+      hud.stroke();
+      hud.restore();
+
+      hud.restore(); // end G-force sway
+    } else {
+      // Clean external chase HUD when cockpit toggled off
+      const subLine = "230B MiniMax-M2.7  |  0 GPUs · 0 VRAM  |  1x £256 (~$325) Optane PMem 200";
+      hud.font = `600 ${17 * s}px "SF Mono", Menlo, monospace`;
+      const pw = Math.max(710 * s, hud.measureText(subLine).width + 54 * s);
+      roundRect(hud, 34 * s, 32 * s, pw, 122 * s, 14 * s);
+      hud.fillStyle = "rgba(5, 13, 28, 0.82)"; hud.fill();
+      hud.strokeStyle = accent; hud.lineWidth = 1.6 * s; hud.stroke();
+      hud.font = `800 ${30 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      hud.fillStyle = "#ffffff"; hud.fillText("LOOK: NO GPU INVOLVED!", 56 * s, 82 * s);
+      hud.font = `600 ${17 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#a8e6ff"; hud.fillText(subLine, 56 * s, 120 * s);
+    }
+  }
+
+  const uS = name => gl.getUniformLocation(progScene, name);
+  const loc = {
+    uRes: uS("uRes"), uTime: uS("uTime"), uCamPos: uS("uCamPos"), uCamFwd: uS("uCamFwd"),
+    uCamRight: uS("uCamRight"), uCamUp: uS("uCamUp"), uFovScale: uS("uFovScale"),
+    uMoodMix: uS("uMoodMix"), uRainIntensity: uS("uRainIntensity"), uCockpitOn: uS("uCockpitOn"),
+    uFlarePos: uS("uFlarePos"), uFlareCol: uS("uFlareCol"),
+  };
+
+  let prev = null, t0 = null;
+  function frame(now) {
+    if (t0 === null) { t0 = now; prev = now; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - prev) * 0.001));
+    prev = now;
+    const t = (now - t0) * 0.001;
+    stepSim(dt, t);
+
+    const fwd = getFwd(car.yaw, car.pitch);
+    const wUp = [Math.sin(car.roll), Math.cos(car.roll), 0];
+    let rx = fwd[1]*wUp[2] - fwd[2]*wUp[1], ry = fwd[2]*wUp[0] - fwd[0]*wUp[2], rz = fwd[0]*wUp[1] - fwd[1]*wUp[0];
+    const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+    const ux = ry*fwd[2] - rz*fwd[1], uy = rz*fwd[0] - rx*fwd[2], uz = rx*fwd[1] - ry*fwd[0];
+
+    const fPos = new Float32Array(16), fCol = new Float32Array(16);
+    for (let i = 0; i < 4; i++) {
+      const f = flares[i];
+      if (!f.active) continue;
+      fPos[i*4]=f.x; fPos[i*4+1]=f.y; fPos[i*4+2]=f.z; fPos[i*4+3]=f.burst ? Math.max(0, 1 - f.burstAge / 1.1) * 1.9 : 1.5;
+      fCol[i*4]=f.col[0]; fCol[i*4+1]=f.col[1]; fCol[i*4+2]=f.col[2]; fCol[i*4+3]=f.burst ? f.burstAge * 11.5 : 0.0;
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
+    gl.viewport(0, 0, sw, sh);
+    gl.useProgram(progScene);
+    gl.uniform2f(loc.uRes, sw, sh);
+    gl.uniform1f(loc.uTime, t);
+    gl.uniform3f(loc.uCamPos, car.x, car.y, car.z);
+    gl.uniform3f(loc.uCamFwd, fwd[0], fwd[1], fwd[2]);
+    gl.uniform3f(loc.uCamRight, rx, ry, rz);
+    gl.uniform3f(loc.uCamUp, ux, uy, uz);
+    gl.uniform1f(loc.uFovScale, cockpitOn ? 1.18 : 1.32);
+    gl.uniform1f(loc.uMoodMix, moodSmooth);
+    gl.uniform1f(loc.uRainIntensity, rainIntensity);
+    gl.uniform1f(loc.uCockpitOn, cockpitOn ? 1.0 : 0.0);
+    gl.uniform4fv(loc.uFlarePos, fPos);
+    gl.uniform4fv(loc.uFlareCol, fCol);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.useProgram(progBlur);
+    gl.activeTexture(gl.TEXTURE0); gl.uniform1i(gl.getUniformLocation(progBlur, "uTex"), 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1); gl.viewport(0, 0, bw, bh);
+    gl.bindTexture(gl.TEXTURE_2D, texScene);
+    gl.uniform2f(gl.getUniformLocation(progBlur, "uDir"), 3.2 / bw, 0.0);
+    gl.uniform1i(gl.getUniformLocation(progBlur, "uExtract"), 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB2);
+    gl.bindTexture(gl.TEXTURE_2D, texB1);
+    gl.uniform2f(gl.getUniformLocation(progBlur, "uDir"), 0.0, 2.2 / bh);
+    gl.uniform1i(gl.getUniformLocation(progBlur, "uExtract"), 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1);
+    gl.bindTexture(gl.TEXTURE_2D, texB2);
+    gl.uniform2f(gl.getUniformLocation(progBlur, "uDir"), 5.5 / bw, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+    gl.useProgram(progComp);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texScene);
+    gl.uniform1i(gl.getUniformLocation(progComp, "uScene"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB1);
+    gl.uniform1i(gl.getUniformLocation(progComp, "uBloom"), 1);
+    gl.uniform1f(gl.getUniformLocation(progComp, "uTime"), t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    drawCockpitAndHud(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

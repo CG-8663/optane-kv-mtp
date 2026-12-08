@@ -1,6 +1,9 @@
 # optane-kv-mtp
 
 [![CI](https://github.com/CG-8663/optane-kv-mtp/actions/workflows/ci.yml/badge.svg)](https://github.com/CG-8663/optane-kv-mtp/actions/workflows/ci.yml)
+[![Live 3D Demo](https://img.shields.io/badge/Live_WebGL2_3D_Portal-optane.chronara.io-00f0ff?style=flat)](https://optane.chronara.io)
+
+> **Live Interactive WebGL2 3D Portal (Zero Dependencies):** [Pilot the Flying Car & Play Optane 3D Arena at `optane.chronara.io`](https://optane.chronara.io) — includes both the **Inside Flying Car Blade Runner Cockpit Megacity** (`index.html`) and **Optane Arena Doom/Quake-Class 3D Shooter** (`arena.html`), built to celebrate running **230B MiniMax-M2.7 with 0 GPUs** off a single **£256 (~$325) Intel Optane PMem 200 DIMM**.
 
 **Dual-backend Intel Optane KV-cache & n-gram-seeded MTP speculative decoding engine** — designed to run on both **Optane NVMe / U.2** (`io_uring` + `O_DIRECT` at QD 1–4) and **DDR4-bus Optane PMem 200** (zero-copy `mmap` DAX / `system-ram` NUMA tiering) using one unified **4 KiB record page layout**.
 

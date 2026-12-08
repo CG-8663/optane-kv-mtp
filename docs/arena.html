@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPTANE ARENA // Chronara Interactive Quake-Class WebGL2 3D Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #050a14;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: #e8f4ff;
+  }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hud { pointer-events: none; }
+  #topnav {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; gap: 8px; padding: 6px; border-radius: 999px;
+    background: rgba(5, 13, 28, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  #topnav.hidden { display: none; }
+  #topnav a {
+    text-decoration: none; font: 700 12px/1 "SF Mono", Menlo, monospace;
+    padding: 8px 14px; border-radius: 999px; color: #b6d6f6; transition: all 0.15s;
+  }
+  #topnav a.active {
+    background: linear-gradient(135deg, #00f0ff, #5b8cff); color: #031020;
+  }
+  #topnav a:not(.active):hover { background: rgba(0, 240, 255, 0.16); color: #ffffff; }
+
+  #overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(8, 20, 44, 0.74) 0%, rgba(4, 9, 20, 0.92) 100%);
+    backdrop-filter: blur(8px);
+    transition: opacity 0.28s ease;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  .card {
+    width: min(760px, 92vw);
+    padding: 36px 40px;
+    border-radius: 20px;
+    background: rgba(10, 22, 42, 0.88);
+    border: 1.5px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 42px rgba(0, 240, 255, 0.16);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 12px/1 "SF Mono", Menlo, monospace;
+    letter-spacing: 0.12em;
+    color: #00f0ff;
+    padding: 7px 13px; border-radius: 999px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    margin-bottom: 16px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 10px #00ff88; }
+  h1 {
+    font-size: clamp(28px, 4.2vw, 44px);
+    font-weight: 900; letter-spacing: -0.02em; line-height: 1.08;
+    background: linear-gradient(95deg, #ffffff 10%, #00f0ff 55%, #7c5cff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .sub {
+    color: #b4cee8; font-size: 16px; line-height: 1.55; margin-bottom: 22px;
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;
+  }
+  .stat {
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(6, 14, 30, 0.75);
+    border: 1px solid rgba(91, 140, 255, 0.32);
+  }
+  .stat .k { font: 700 11px/1 "SF Mono", Menlo, monospace; color: #7ca4d4; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .stat .v { font: 800 18px/1.15 "SF Mono", Menlo, monospace; color: #00ff88; }
+  .stat .v.orange { color: #ff6b35; }
+  .stat .v.cyan { color: #00f0ff; }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  button {
+    cursor: pointer; border: none; border-radius: 12px;
+    padding: 15px 26px; font-size: 16px; font-weight: 800; letter-spacing: 0.02em;
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  .btn-play {
+    background: linear-gradient(135deg, #00f0ff 0%, #5b8cff 55%, #7c5cff 100%);
+    color: #041022;
+    box-shadow: 0 8px 28px rgba(0, 240, 255, 0.36);
+  }
+  .btn-auto {
+    background: rgba(255, 107, 53, 0.16);
+    color: #ff9c70;
+    border: 1.5px solid rgba(255, 107, 53, 0.65);
+  }
+  .controls {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px;
+    font: 500 13px/1.5 "SF Mono", Menlo, monospace; color: #95b5d8;
+    border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 16px;
+  }
+  .controls b { color: #ffffff; }
+  .footer-links {
+    margin-top: 16px; display: flex; justify-content: space-between; align-items: center;
+    font: 600 12px/1 "SF Mono", Menlo, monospace; color: #6e92bc;
+  }
+  .footer-links a { color: #00f0ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<nav id="topnav">
+  <a href="index.html">&#128663; FLYING CAR MEGACITY</a>
+  <a href="arena.html" class="active">&#9889; DOOM / QUAKE 3D ARENA</a>
+  <a href="compare.html">&#129504; TESTS &amp; 3D COMPARE</a>
+  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" style="background:rgba(255,107,53,0.18);color:#ffb088;border:1px solid rgba(255,107,53,0.45)">&#120143; ORIGINAL POST &rarr;</a>
+  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GITHUB REPO &rarr;</a>
+</nav>
+
+<div id="overlay">
+  <div class="card">
+    <div class="badge"><span class="dot"></span>CHRONARA AI &bull; INTERACTIVE DOOM / QUAKE-CLASS WEBGL2 ARENA</div>
+    <h1>OPTANE ARENA // 3D FPS ENGINE</h1>
+    <p class="sub">
+      Full 60 FPS WebGL2 3D arena with Quake air-strafe physics, jump pads, Plasma Railgun spiral beams,
+      dynamic-lit rockets, and hovering Sentinel Drones &mdash; built to celebrate running
+      <strong>230B MiniMax-M2.7 with 0 GPUs</strong> on a single <strong>&pound;256 (~$325) Intel Optane PMem 200</strong>.
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="k">OPTANE DAX LATENCY</div><div class="v">1.07 &mu;s / 893K IOPS</div></div>
+      <div class="stat"><div class="k">SERVER GPU COUNT</div><div class="v orange">0 GPUs &bull; 0 VRAM</div></div>
+      <div class="stat"><div class="k">LIVE 230B MODEL</div><div class="v cyan">31.0 pp / 1.3 tg t/s</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn-play" id="btnPlay">&#9654; PLAY INTERACTIVE ARENA (WASD + MOUSE)</button>
+      <button class="btn-auto" id="btnAuto">&#9889; WATCH AUTOPILOT FRAG REEL</button>
+    </div>
+    <div class="controls">
+      <div><b>W A S D</b> &mdash; Quake Strafe &amp; Bunny-Hop</div>
+      <div><b>MOUSE + CLICK</b> &mdash; Look &amp; Fire Weapon</div>
+      <div><b>1 / 2 / Q / E</b> &mdash; Plasma Railgun &amp; Rocket Launcher</div>
+      <div><b>SPACE</b> &mdash; Jump &nbsp;|&nbsp; <b>F</b> &mdash; Toggle Autopilot</div>
+    </div>
+    <div class="footer-links">
+      <span>Engineered by @Chronara_ai &bull; @TheModelMule &bull; @Kevin_8663</span>
+      <span>
+        <a href="index.html">&larr; Flying Car Megacity</a> &nbsp;&bull;&nbsp;
+        <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener">&#120143; Original Post</a> &nbsp;&bull;&nbsp;
+        <a href="https://x.com/JamesTervit/status/2130313916014051552" target="_blank" rel="noopener">0-GPU Thread</a> &nbsp;&bull;&nbsp;
+        <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GitHub &rarr;</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const DEMO_MODE = params.get("demo") === "1";
+
+  const glCanvas = document.getElementById("gl");
+  const hudCanvas = document.getElementById("hud");
+  const hud = hudCanvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+
+  let W = 1920, H = 1080;
+  function resize() {
+    W = window.innerWidth || 1920;
+    H = window.innerHeight || 1080;
+    glCanvas.width = W; glCanvas.height = H;
+    hudCanvas.width = W; hudCanvas.height = H;
+  }
+  resize();
+  window.addEventListener("resize", () => { resize(); initFBOs(); });
+
+  const gl = glCanvas.getContext("webgl2", {
+    antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true
+  });
+  if (!gl) {
+    document.body.innerHTML = "<h1 style='color:#00f0ff;padding:40px'>WebGL2 required</h1>";
+    return;
+  }
+  gl.getExtension("EXT_color_buffer_float");
+  gl.getExtension("OES_texture_float_linear");
+
+  // =========================================================================
+  // 1. SYNTHESIZED QUAKE WEB AUDIO ENGINE (Zero external files!)
+  // =========================================================================
+  let actx = null;
+  function ensureAudio() {
+    if (DEMO_MODE) return;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+  }
+  function sfxRailgun() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    // High-energy descending rail crack
+    const o1 = actx.createOscillator(), g1 = actx.createGain();
+    o1.type = "sawtooth";
+    o1.frequency.setValueAtTime(1400, now);
+    o1.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+    g1.gain.setValueAtTime(0.24, now);
+    g1.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+    o1.connect(g1).connect(actx.destination);
+    o1.start(now); o1.stop(now + 0.31);
+
+    // Resonant cyan hum
+    const o2 = actx.createOscillator(), g2 = actx.createGain();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(420, now);
+    o2.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+    g2.gain.setValueAtTime(0.14, now);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    o2.connect(g2).connect(actx.destination);
+    o2.start(now); o2.stop(now + 0.40);
+  }
+  function sfxRocket() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(210, now);
+    o.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    o.connect(g).connect(actx.destination);
+    o.start(now); o.stop(now + 0.26);
+  }
+  function sfxExplosion() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.45), actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actx.sampleRate * 0.11));
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    const flt = actx.createBiquadFilter();
+    flt.type = "lowpass"; flt.frequency.setValueAtTime(520, now);
+    flt.frequency.exponentialRampToValueAtTime(90, now + 0.4);
+    const g = actx.createGain(); g.gain.setValueAtTime(0.36, now);
+    src.connect(flt).connect(g).connect(actx.destination);
+    src.start(now);
+  }
+  function sfxJumpPad() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(170, now);
+    o.frequency.exponentialRampToValueAtTime(760, now + 0.26);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+    o.connect(g).connect(actx.destination);
+    o.start(now); o.stop(now + 0.32);
+  }
+  function sfxFrag() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    [523.25, 659.25, 1046.5].forEach((f, idx) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, now + idx * 0.055);
+      g.gain.setValueAtTime(0.14, now + idx * 0.055);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
+      o.connect(g).connect(actx.destination);
+      o.start(now + idx * 0.055); o.stop(now + idx * 0.055 + 0.24);
+    });
+  }
+
+  // =========================================================================
+  // 2. MATRIX & VECTOR MATH (Compact, Fast)
+  // =========================================================================
+  const M4 = {
+    persp(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    },
+    lookAt(eye, tgt, up) {
+      let zx = eye[0]-tgt[0], zy = eye[1]-tgt[1], zz = eye[2]-tgt[2];
+      let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+        1
+      ]);
+    },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+        }
+      }
+      return o;
+    },
+    ident() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+    trs(tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+      const cx = Math.cos(rx), sxr = Math.sin(rx);
+      const cy = Math.cos(ry), syr = Math.sin(ry);
+      const cz = Math.cos(rz), szr = Math.sin(rz);
+      // Y * X * Z
+      const m00 = (cy*cz + syr*sxr*szr)*sx, m01 = (cx*szr)*sx, m02 = (-syr*cz + cy*sxr*szr)*sx;
+      const m10 = (-cy*szr + syr*sxr*cz)*sy, m11 = (cx*cz)*sy, m12 = (syr*szr + cy*sxr*cz)*sy;
+      const m20 = (syr*cx)*sz, m21 = (-sxr)*sz, m22 = (cy*cx)*sz;
+      return new Float32Array([m00,m01,m02,0, m10,m11,m12,0, m20,m21,m22,0, tx,ty,tz,1]);
+    }
+  };
+
+  // =========================================================================
+  // 3. PROCEDURAL HIGH-RES PBR-STYLE TEXTURES (512x512 Mipmapped!)
+  // =========================================================================
+  const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic");
+  const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
+
+  function makeCanvasTex(w, h, drawFn, clamp = false) {
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    drawFn(cv.getContext("2d"), w, h);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+    if (anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    return tex;
+  }
+
+  // Tex 0: Quake Industrial Gothic Steel/Stone Wall with Cyan/Orange Recessed Trim
+  const texWall = makeCanvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#182233"; c.fillRect(0, 0, w, h);
+    // Subtle concrete/alloy grain
+    for (let i = 0; i < 6500; i++) {
+      const x = Math.random()*w, y = Math.random()*h, v = 18 + Math.random()*28;
+      c.fillStyle = `rgba(${v},${v+10},${v+24},0.28)`;
+      c.fillRect(x, y, 2+Math.random()*3, 2+Math.random()*3);
+    }
+    // Heavy beveled steel panels
+    const cols = 2, rows = 4, pw = w/cols, ph = h/rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col*pw, y = r*ph;
+        c.strokeStyle = "#0a101b"; c.lineWidth = 6;
+        c.strokeRect(x+3, y+3, pw-6, ph-6);
+        c.strokeStyle = "rgba(110,165,220,0.22)"; c.lineWidth = 2;
+        c.strokeRect(x+8, y+8, pw-16, ph-16);
+        // Corner rivets
+        c.fillStyle = "#3b4e6b";
+        [[18,18],[pw-18,18],[18,ph-18],[pw-18,ph-18]].forEach(([rx,ry]) => {
+          c.beginPath(); c.arc(x+rx, y+ry, 4, 0, Math.PI*2); c.fill();
+        });
+      }
+    }
+    // Glowing cyan architectural trim channel across mid-wall
+    const g = c.createLinearGradient(0, h*0.47, 0, h*0.53);
+    g.addColorStop(0, "rgba(0,240,255,0)");
+    g.addColorStop(0.5, "#00f0ff");
+    g.addColorStop(1, "rgba(0,240,255,0)");
+    c.fillStyle = g; c.fillRect(0, h*0.47, w, h*0.06);
+    c.fillStyle = "#e0ffff"; c.fillRect(0, h*0.494, w, h*0.012);
+    // Industrial orange accent stripe near base
+    c.fillStyle = "#ff6b35"; c.fillRect(0, h*0.92, w, 8);
+  });
+
+  // Tex 1: Titanium Arena Deck Plating (with illuminated cyan seam grid)
+  const texDeck = makeCanvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#121c2d"; c.fillRect(0, 0, w, h);
+    // Diamond treadplate pattern
+    c.fillStyle = "rgba(80,120,170,0.16)";
+    for (let y = 0; y < h; y += 24) {
+      for (let x = 0; x < w; x += 24) {
+        c.fillRect(x + ((y/24)%2 ? 0 : 12), y, 10, 4);
+      }
+    }
+    // Panel borders
+    c.strokeStyle = "#070c16"; c.lineWidth = 8;
+    c.strokeRect(4, 4, w-8, h-8);
+    c.beginPath(); c.moveTo(w/2, 0); c.lineTo(w/2, h); c.moveTo(0, h/2); c.lineTo(w, h/2); c.stroke();
+    // Subtle cyan data-bus circuit line
+    c.strokeStyle = "rgba(0,240,255,0.42)"; c.lineWidth = 3;
+    c.strokeRect(18, 18, w-36, h-36);
+    // Corner hazard notches
+    c.fillStyle = "#ff8c2e";
+    c.fillRect(14, 14, 24, 6); c.fillRect(w-38, h-20, 24, 6);
+  });
+
+  // Tex 2: Industrial Hazard Trim (Catwalks & Ramps)
+  const texHazard = makeCanvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#1a2436"; c.fillRect(0, 0, w, h);
+    c.save();
+    c.fillStyle = "#ff8822";
+    for (let i = -w; i < w*2; i += 48) {
+      c.beginPath();
+      c.moveTo(i, 0); c.lineTo(i+24, 0); c.lineTo(i-40, 88); c.lineTo(i-64, 88);
+      c.closePath(); c.fill();
+    }
+    c.restore();
+    // Lower riveted steel plate
+    c.fillStyle = "#162030"; c.fillRect(0, 88, w, h-88);
+    c.strokeStyle = "#00f0ff"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(0, 96); c.lineTo(w, 96); c.stroke();
+    for (let x = 24; x < w; x += 64) {
+      c.fillStyle = "#2d405c"; c.fillRect(x, 128, 40, h-160);
+    }
+  });
+
+  // Tex 3: Glowing Quake Jump Pad
+  const texJumpPad = makeCanvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#081426"; c.fillRect(0, 0, w, h);
+    const g = c.createRadialGradient(w/2, h/2, 18, w/2, h/2, w*0.48);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.25, "#00f0ff");
+    g.addColorStop(0.65, "#0088ff");
+    g.addColorStop(1, "#081426");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#ffffff"; c.lineWidth = 10;
+    [60, 125, 190].forEach(r => { c.beginPath(); c.arc(w/2, h/2, r, 0, Math.PI*2); c.stroke(); });
+    // Center upward chevrons
+    c.strokeStyle = "#041628"; c.lineWidth = 14;
+    for (let k = -1; k <= 1; k++) {
+      c.beginPath();
+      c.moveTo(w/2 - 64, h/2 + k*44 + 22);
+      c.lineTo(w/2, h/2 + k*44 - 26);
+      c.lineTo(w/2 + 64, h/2 + k*44 + 22);
+      c.stroke();
+    }
+  }, true);
+
+  // Tex 4: Glowing Molten Plasma Pit
+  const texPlasma = makeCanvasTex(512, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#ff4800"); g.addColorStop(0.5, "#ffaa00"); g.addColorStop(1, "#ff2266");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 60; i++) {
+      const x = Math.random()*w, y = Math.random()*h, r = 20 + Math.random()*65;
+      const rg = c.createRadialGradient(x, y, 2, x, y, r);
+      rg.addColorStop(0, "rgba(255,250,210,0.85)");
+      rg.addColorStop(0.5, "rgba(255,95,20,0.45)");
+      rg.addColorStop(1, "rgba(60,8,0,0)");
+      c.fillStyle = rg; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill();
+    }
+  });
+
+  // Tex 5..8: Giant Holographic Optane Telemetry Monolith Banners!
+  function makeBannerTex(tag, headline, metric, accentHex) {
+    return makeCanvasTex(1024, 512, (c, w, h) => {
+      c.fillStyle = "#061022"; c.fillRect(0, 0, w, h);
+      // Scanlines
+      c.fillStyle = "rgba(0, 240, 255, 0.05)";
+      for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 2);
+      // Glowing border
+      c.strokeStyle = accentHex; c.lineWidth = 14;
+      c.strokeRect(18, 18, w-36, h-36);
+      c.strokeStyle = "rgba(255,255,255,0.22)"; c.lineWidth = 3;
+      c.strokeRect(36, 36, w-72, h-72);
+
+      c.font = "800 32px 'SF Mono', Menlo, monospace";
+      c.fillStyle = accentHex;
+      c.fillText(tag, 72, 118);
+
+      c.font = "900 74px -apple-system, BlinkMacSystemFont, sans-serif";
+      c.fillStyle = "#ffffff";
+      c.fillText(headline, 72, 236);
+
+      c.font = "800 50px 'SF Mono', Menlo, monospace";
+      c.fillStyle = accentHex;
+      c.fillText(metric, 72, 344);
+
+      c.font = "700 28px 'SF Mono', Menlo, monospace";
+      c.fillStyle = "#8cb8e8";
+      c.fillText("CHRONARA AI  •  @TheModelMule  •  CG-8663/optane-kv-mtp", 72, 434);
+    }, true);
+  }
+  const texBanners = [
+    makeBannerTex("REAL HARDWARE BENCHMARK // LONDON", "OPTANE PMem 200 DAX", "1.07 µs  •  893K IOPS  •  0 GPUs", "#00ff88"),
+    makeBannerTex("NO-GPU 230B PROOF // LIVE CAPTURE", "230B MINIMAX-M2.7", "0 GPUs  •  621 GiB RAM  •  £256", "#00f0ff"),
+    makeBannerTex("ZERO-COPY DAX vs PCIe NVMe", "36x LOWER LATENCY", "Optane 1.07 µs  vs  Gen5 38.74 µs", "#ff6b35"),
+    makeBannerTex("ENTERPRISE vs 0-GPU // REAL IRON", "RTX PRO 6000 BLACKWELL", "1,418 pp • 144.9 tg t/s (104x)", "#a78bfa"),
+  ];
+
+  // White solid fallback texture for colored meshes/beams/sparks
+  const texWhite = makeCanvasTex(8, 8, (c) => { c.fillStyle = "#ffffff"; c.fillRect(0,0,8,8); });
+
+  // =========================================================================
+  // 4. WEBGL2 SHADERS (PBR-Style Multi-Light Arena + Skybox + HDR Bloom)
+  // =========================================================================
+  const WORLD_VS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNorm;
+  layout(location=2) in vec2 aUv;
+
+  uniform mat4 uVP;
+  uniform mat4 uModel;
+  uniform vec2 uUvScale;
+
+  out vec3 vWorldPos;
+  out vec3 vNorm;
+  out vec2 vUv;
+
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vNorm = normalize(mat3(uModel) * aNorm);
+    vUv = aUv * uUvScale;
+    gl_Position = uVP * wp;
+  }`;
+
+  const WORLD_FS = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vNorm;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uTex;
+  uniform vec3 uCamPos;
+  uniform vec3 uTint;
+  uniform float uEmissive;
+  uniform float uRough;
+  uniform float uTime;
+  uniform int uScrollPlasma;
+
+  // Up to 10 real-time dynamic point lights (pos.xyz, radius; col.rgb, intensity)
+  uniform int uLightCount;
+  uniform vec4 uLightPosR[10];
+  uniform vec4 uLightColI[10];
+
+  void main() {
+    vec2 uv = vUv;
+    if (uScrollPlasma == 1) {
+      uv.x += uTime * 0.08 + sin(vUv.y * 4.0 + uTime * 1.4) * 0.04;
+      uv.y += uTime * 0.05;
+    }
+    vec4 tex = texture(uTex, uv);
+    vec3 albedo = tex.rgb * uTint;
+
+    // Pure emissive mode (beams, rockets, explosions, holograms, plasma)
+    if (uEmissive > 0.99) {
+      fragColor = vec4(albedo * uEmissive, 1.0);
+      return;
+    }
+
+    vec3 N = normalize(vNorm);
+    vec3 V = normalize(uCamPos - vWorldPos);
+
+    // Rich hemisphere ambient + gothic key light
+    vec3 hemi = mix(vec3(0.08, 0.06, 0.14), vec3(0.11, 0.20, 0.36), 0.5 + 0.5 * N.y);
+    vec3 col = albedo * hemi * 1.35;
+
+    vec3 keyDir = normalize(vec3(0.42, 0.84, 0.34));
+    float ndl = max(dot(N, keyDir), 0.0);
+    vec3 Hk = normalize(keyDir + V);
+    float specPow = mix(96.0, 14.0, uRough);
+    float specK = pow(max(dot(N, Hk), 0.0), specPow);
+    col += albedo * vec3(0.45, 0.72, 1.0) * ndl * 0.62 + vec3(0.55, 0.85, 1.0) * specK * (1.0 - uRough) * 0.45;
+
+    // Dynamic real-time point lights (rockets, railgun, explosions, plasma core, jump pads!)
+    for (int i = 0; i < 10; i++) {
+      if (i >= uLightCount) break;
+      vec3 lp = uLightPosR[i].xyz;
+      float rad = uLightPosR[i].w;
+      vec3 lcol = uLightColI[i].rgb * uLightColI[i].w;
+
+      vec3 L = lp - vWorldPos;
+      float d = length(L);
+      if (d < rad) {
+        L /= max(d, 0.001);
+        float att = pow(1.0 - d / rad, 2.0);
+        float diff = max(dot(N, L), 0.0);
+        vec3 H = normalize(L + V);
+        float sp = pow(max(dot(N, H), 0.0), specPow) * (1.0 - uRough * 0.7);
+        col += (albedo * diff + vec3(0.85) * sp * 0.7) * lcol * att;
+      }
+    }
+
+    // Detect bright self-illuminated cyan/orange trim pixels in wall/deck textures!
+    float cyanTrim = smoothstep(0.65, 0.95, tex.b) * smoothstep(0.55, 0.9, tex.g) * (1.0 - tex.r * 0.6);
+    float hotTrim = smoothstep(0.75, 0.98, tex.r) * smoothstep(0.28, 0.65, tex.g) * (1.0 - tex.b * 0.8);
+    col += tex.rgb * (cyanTrim * 1.45 + hotTrim * 0.85 + uEmissive);
+
+    // Subtle rim fresnel
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    col += vec3(0.05, 0.35, 0.65) * fres * 0.28;
+
+    // Atmospheric cyber-foundry depth fog
+    float dist = length(uCamPos - vWorldPos);
+    float fog = 1.0 - exp(-dist * 0.0115);
+    vec3 fogCol = vec3(0.025, 0.055, 0.13);
+    col = mix(col, fogCol, clamp(fog, 0.0, 0.88));
+
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  const FULL_VS = `#version 300 es
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    vUv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+
+  const SKY_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform mat4 uInvVP;
+  uniform float uTime;
+
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p){
+    vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y);
+  }
+  void main() {
+    vec4 ndc = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+    vec4 wp = uInvVP * ndc;
+    vec3 rd = normalize(wp.xyz / wp.w);
+
+    float elev = clamp(rd.y, 0.0, 1.0);
+    vec3 col = mix(vec3(0.04, 0.09, 0.22), vec3(0.01, 0.018, 0.055), smoothstep(0.0, 0.55, elev));
+    // Aurora nebula ribbons overhead!
+    if (rd.y > 0.0) {
+      vec2 suv = rd.xz / (rd.y + 0.25);
+      float n1 = noise(suv * 1.4 + vec2(uTime * 0.04, -uTime * 0.02));
+      float n2 = noise(suv * 3.1 - vec2(uTime * 0.05, uTime * 0.03));
+      float aur = smoothstep(0.45, 0.85, n1 * 0.6 + n2 * 0.45) * smoothstep(0.02, 0.3, rd.y) * exp(-rd.y * 1.2);
+      col += mix(vec3(0.0, 0.85, 1.0), vec3(0.55, 0.25, 1.0), n2) * aur * 0.45;
+      // Distant cyber-megastructures silhouette along horizon
+      float ang = atan(rd.x, rd.z);
+      float towerH = 0.04 + 0.14 * step(0.45, hash(vec2(floor(ang * 24.0), 1.0))) * hash(vec2(floor(ang * 24.0), 2.0));
+      if (rd.y < towerH) {
+        col = vec3(0.015, 0.032, 0.075);
+        float win = step(0.65, hash(floor(vec2(ang * 120.0, rd.y * 140.0))));
+        col += vec3(0.0, 0.7, 1.0) * win * 0.22;
+      }
+      // Crisp circular pinpoint stars (zero blocky squares!)
+      vec2 sg = suv * 85.0;
+      vec2 sid = floor(sg);
+      vec2 sf = fract(sg) - 0.5;
+      float st = hash(sid);
+      if (st > 0.985) {
+        float starDot = smoothstep(0.16, 0.02, length(sf));
+        col += vec3(0.85, 0.95, 1.0) * starDot * (0.55 + 0.45 * sin(uTime * 3.0 + st * 200.0)) * 1.4;
+      }
+    }
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  const BLUR_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uDir;
+  uniform int uExtract;
+  void main() {
+    float w[5] = float[](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    vec3 acc = vec3(0.0);
+    for (int i = -4; i <= 4; i++) {
+      vec3 s = texture(uTex, clamp(vUv + uDir * float(i), 0.001, 0.999)).rgb;
+      if (uExtract == 1) {
+        float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
+        s *= smoothstep(0.75, 1.5, lum);
+      }
+      acc += s * w[abs(i)];
+    }
+    fragColor = vec4(acc, 1.0);
+  }`;
+
+  const COMP_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uScene;
+  uniform sampler2D uBloom;
+  uniform float uDamageFlash;
+  uniform float uRailFlash;
+  vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
+  void main() {
+    vec3 col = texture(uScene, vUv).rgb + texture(uBloom, vUv).rgb * 0.65;
+    col = aces(col);
+    col = pow(col, vec3(1.0 / 2.2));
+    // Subtle vignette + weapon/damage feedback tint
+    vec2 c = vUv - 0.5;
+    col *= clamp(1.0 - dot(c, c) * 0.45, 0.55, 1.0);
+    col += vec3(0.0, 0.35, 0.45) * uRailFlash * 0.25;
+    col += vec3(0.65, 0.08, 0.04) * uDamageFlash * 0.35;
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function makeProg(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  const progWorld = makeProg(WORLD_VS, WORLD_FS);
+  const progSky = makeProg(FULL_VS, SKY_FS);
+  const progBlur = makeProg(FULL_VS, BLUR_FS);
+  const progComp = makeProg(FULL_VS, COMP_FS);
+
+  // HDR Scene FBO (with Depth!) + 2 Bloom FBOs
+  let fboScene, texScene, rboDepth, fboB1, texB1, fboB2, texB2, bw, bh;
+  function makeColorFBO(w, h, withDepth) {
+    const hasFloat = !!gl.getExtension("EXT_color_buffer_float");
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, hasFloat ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hasFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    let rbo = null;
+    if (withDepth) {
+      rbo = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rbo);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { fb, tex, rbo };
+  }
+  function initFBOs() {
+    bw = Math.floor(W * 0.35); bh = Math.floor(H * 0.35);
+    ({ fb: fboScene, tex: texScene, rbo: rboDepth } = makeColorFBO(W, H, true));
+    ({ fb: fboB1, tex: texB1 } = makeColorFBO(bw, bh, false));
+    ({ fb: fboB2, tex: texB2 } = makeColorFBO(bw, bh, false));
+  }
+  initFBOs();
+  const emptyVao = gl.createVertexArray();
+
+  // =========================================================================
+  // 5. GEOMETRY BUILDERS (Unit Box, Cylinder, Octahedron, Ramp/Wedge)
+  // =========================================================================
+  function uploadMesh(verts) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const stride = 8 * 4;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 24);
+    gl.bindVertexArray(null);
+    return { vao, count: verts.length / 8 };
+  }
+
+  function makeBoxMesh() {
+    const v = [];
+    const face = (n, p0, p1, p2, p3) => {
+      v.push(...p0, ...n, 0,0, ...p1, ...n, 1,0, ...p2, ...n, 1,1,
+             ...p0, ...n, 0,0, ...p2, ...n, 1,1, ...p3, ...n, 0,1);
+    };
+    const h = 0.5;
+    face([0,0,1],  [-h,-h, h],[ h,-h, h],[ h, h, h],[-h, h, h]);
+    face([0,0,-1], [ h,-h,-h],[-h,-h,-h],[-h, h,-h],[ h, h,-h]);
+    face([1,0,0],  [ h,-h, h],[ h,-h,-h],[ h, h,-h],[ h, h, h]);
+    face([-1,0,0], [-h,-h,-h],[-h,-h, h],[-h, h, h],[-h, h,-h]);
+    face([0,1,0],  [-h, h, h],[ h, h, h],[ h, h,-h],[-h, h,-h]);
+    face([0,-1,0], [-h,-h,-h],[ h,-h,-h],[ h,-h, h],[-h,-h, h]);
+    return uploadMesh(v);
+  }
+
+  function makeOctaMesh() {
+    const v = [];
+    const pts = [[0,1,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1,0]];
+    const tris = [
+      [0,2,1],[0,3,2],[0,4,3],[0,1,4],
+      [5,1,2],[5,2,3],[5,3,4],[5,4,1]
+    ];
+    for (const [a,b,c] of tris) {
+      const A = pts[a], B = pts[b], C = pts[c];
+      const ux=B[0]-A[0], uy=B[1]-A[1], uz=B[2]-A[2];
+      const vx=C[0]-A[0], vy=C[1]-A[1], vz=C[2]-A[2];
+      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      const l=Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
+      v.push(...A,nx,ny,nz,0.5,1, ...B,nx,ny,nz,0,0, ...C,nx,ny,nz,1,0);
+    }
+    return uploadMesh(v);
+  }
+
+  function makeRingMesh(segs = 24, R = 1.0, r = 0.14) {
+    const v = [];
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i/segs)*Math.PI*2, a1 = ((i+1)/segs)*Math.PI*2;
+      const sides = 8;
+      for (let j = 0; j < sides; j++) {
+        const b0 = (j/sides)*Math.PI*2, b1 = ((j+1)/sides)*Math.PI*2;
+        const pt = (a, b) => {
+          const rr = R + Math.cos(b)*r;
+          const x = Math.cos(a)*rr, y = Math.sin(b)*r, z = Math.sin(a)*rr;
+          const nx = Math.cos(a)*Math.cos(b), ny = Math.sin(b), nz = Math.sin(a)*Math.cos(b);
+          return [x,y,z,nx,ny,nz, a/(Math.PI*2), b/(Math.PI*2)];
+        };
+        const p00=pt(a0,b0), p10=pt(a1,b0), p11=pt(a1,b1), p01=pt(a0,b1);
+        v.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+      }
+    }
+    return uploadMesh(v);
+  }
+
+  const meshBox = makeBoxMesh();
+  const meshOcta = makeOctaMesh();
+  const meshRing = makeRingMesh(28, 1.0, 0.12);
+
+  // =========================================================================
+  // 6. MULTI-LEVEL QUAKE ARENA ARCHITECTURE + COLLIDERS + JUMP PADS
+  // =========================================================================
+  const blocks = [];   // Static rendered + solid colliders
+  const visuals = [];  // Non-colliding decorative/emissive architectural pieces
+  const jumpPads = []; // { x, y, z, r, vy, vx, vz }
+
+  function addSolid(cx, cy, cz, sx, sy, sz, tex, uvScale = [1,1], tint = [1,1,1], rough = 0.45, emissive = 0) {
+    const b = {
+      cx, cy, cz, sx, sy, sz, tex, uvScale, tint, rough, emissive,
+      minX: cx - sx/2, maxX: cx + sx/2,
+      minY: cy - sy/2, maxY: cy + sy/2,
+      minZ: cz - sz/2, maxZ: cz + sz/2,
+      mat: M4.trs(cx, cy, cz, 0, 0, 0, sx, sy, sz)
+    };
+    blocks.push(b);
+    return b;
+  }
+  function addDecor(cx, cy, cz, sx, sy, sz, rx, ry, rz, tex, uvScale=[1,1], tint=[1,1,1], rough=0.35, emissive=0, scrollPlasma=0) {
+    visuals.push({
+      cx, cy, cz, sx, sy, sz, rx, ry, rz, tex, uvScale, tint, rough, emissive, scrollPlasma,
+      mat: M4.trs(cx, cy, cz, rx, ry, rz, sx, sy, sz)
+    });
+  }
+
+  // --- Lower Courtyard Floor (4 slabs surrounding central glowing Plasma Pit [-9..9, -9..9]) ---
+  addSolid(0, -0.5, -22.5, 72, 1, 27, texDeck, [14, 5.5], [1,1,1], 0.32);
+  addSolid(0, -0.5,  22.5, 72, 1, 27, texDeck, [14, 5.5], [1,1,1], 0.32);
+  addSolid(-22.5, -0.5, 0, 27, 1, 18, texDeck, [5.5, 3.6], [1,1,1], 0.32);
+  addSolid( 22.5, -0.5, 0, 27, 1, 18, texDeck, [5.5, 3.6], [1,1,1], 0.32);
+
+  // --- Cross Bridges over Central Plasma Chasm + Central Reactor Island ---
+  addSolid(0, -0.35, 0, 7.6, 0.7, 7.6, texDeck, [2, 2], [1.1,1.15,1.25], 0.25);
+  addSolid(0, -0.4, -7.2, 4.4, 0.8, 7.2, texHazard, [1, 2], [1,1,1], 0.35);
+  addSolid(0, -0.4,  7.2, 4.4, 0.8, 7.2, texHazard, [1, 2], [1,1,1], 0.35);
+  addSolid(-7.2, -0.4, 0, 7.2, 0.8, 4.4, texHazard, [2, 1], [1,1,1], 0.35);
+  addSolid( 7.2, -0.4, 0, 7.2, 0.8, 4.4, texHazard, [2, 1], [1,1,1], 0.35);
+
+  // Glowing molten plasma floor down inside chasm
+  addDecor(0, -2.4, 0, 20, 0.3, 20, 0, 0, 0, texPlasma, [3, 3], [1.2, 0.9, 0.7], 0.1, 1.55, 1);
+  // Chasm rim walls
+  addDecor(0, -1.4, -9.2, 18.8, 2.0, 0.4, 0,0,0, texHazard, [6,1], [1,1,1], 0.4, 0.1);
+  addDecor(0, -1.4,  9.2, 18.8, 2.0, 0.4, 0,0,0, texHazard, [6,1], [1,1,1], 0.4, 0.1);
+  addDecor(-9.2, -1.4, 0, 0.4, 2.0, 18.8, 0,0,0, texHazard, [6,1], [1,1,1], 0.4, 0.1);
+  addDecor( 9.2, -1.4, 0, 0.4, 2.0, 18.8, 0,0,0, texHazard, [6,1], [1,1,1], 0.4, 0.1);
+
+  // Central Optane Quantum Core Pedestal (towering focal centerpiece!)
+  addSolid(0, 1.2, 0, 2.8, 2.4, 2.8, texWall, [1, 1], [0.95, 1.05, 1.2], 0.25);
+  // 4 glowing cyan energy columns rising from central pedestal
+  [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]].forEach(([px,pz]) => {
+    addDecor(px, 5.2, pz, 0.28, 7.2, 0.28, 0,0,0, texWhite, [1,1], [0.0, 0.95, 1.0], 0.1, 1.8);
+  });
+
+  // --- Outer Perimeter Gothic Fortress Walls (Open Sky Roof!) ---
+  const ARENA = 36;
+  addSolid(0, 8.5, -ARENA, 74, 18, 2, texWall, [10, 2.5], [1,1,1], 0.48);
+  addSolid(0, 8.5,  ARENA, 74, 18, 2, texWall, [10, 2.5], [1,1,1], 0.48);
+  addSolid(-ARENA, 8.5, 0, 2, 18, 74, texWall, [10, 2.5], [1,1,1], 0.48);
+  addSolid( ARENA, 8.5, 0, 2, 18, 74, texWall, [10, 2.5], [1,1,1], 0.48);
+
+  // --- Upper Perimeter Catwalk Decks (y = 6.2) ---
+  addSolid(0, 5.8, -29.5, 58, 0.8, 10.5, texDeck, [11, 2], [1,1,1], 0.34);
+  addSolid(0, 5.8,  29.5, 58, 0.8, 10.5, texDeck, [11, 2], [1,1,1], 0.34);
+  addSolid(-29.5, 5.8, 0, 10.5, 0.8, 49, texDeck, [2, 9.5], [1,1,1], 0.34);
+  addSolid( 29.5, 5.8, 0, 10.5, 0.8, 49, texDeck, [2, 9.5], [1,1,1], 0.34);
+
+  // Glowing catwalk edge trims (makes upper decks pop unmistakably!)
+  addDecor(0, 6.22, -24.2, 48.5, 0.16, 0.22, 0,0,0, texWhite, [1,1], [0.0, 0.94, 1.0], 0.1, 1.5);
+  addDecor(0, 6.22,  24.2, 48.5, 0.16, 0.22, 0,0,0, texWhite, [1,1], [0.0, 0.94, 1.0], 0.1, 1.5);
+  addDecor(-24.2, 6.22, 0, 0.22, 0.16, 48.5, 0,0,0, texWhite, [1,1], [1.0, 0.45, 0.15], 0.1, 1.45);
+  addDecor( 24.2, 6.22, 0, 0.22, 0.16, 48.5, 0,0,0, texWhite, [1,1], [1.0, 0.45, 0.15], 0.1, 1.45);
+
+  // --- Elevated Sky-Bridges spanning across the upper arena (iconic Quake III verticality!) ---
+  addSolid(0, 6.0, -14.5, 22, 0.7, 3.8, texHazard, [5, 1], [1,1,1], 0.35);
+  addSolid(0, 6.0,  14.5, 22, 0.7, 3.8, texHazard, [5, 1], [1,1,1], 0.35);
+
+  // --- 4 Massive Gothic Columns + Overhead Cross-Beams ---
+  [[-16,-16],[16,-16],[-16,16],[16,16]].forEach(([px,pz]) => {
+    addSolid(px, 8.0, pz, 3.4, 16.0, 3.4, texWall, [1, 3], [0.95, 1.0, 1.15], 0.42);
+    // Glowing vertical neon conduit strip on each pillar
+    addDecor(px * 0.89, 8.0, pz * 0.89, 0.26, 15.0, 0.26, 0,0,0, texWhite, [1,1], [0.0, 0.94, 1.0], 0.1, 1.65);
+  });
+  // Overhead monumental sky-arch trusses
+  addDecor(0, 15.6, -16, 36, 1.1, 1.6, 0,0,0, texHazard, [8,1], [0.9,0.95,1.0], 0.4);
+  addDecor(0, 15.6,  16, 36, 1.1, 1.6, 0,0,0, texHazard, [8,1], [0.9,0.95,1.0], 0.4);
+  addDecor(-16, 15.6, 0, 1.6, 1.1, 36, 0,0,0, texHazard, [8,1], [0.9,0.95,1.0], 0.4);
+  addDecor( 16, 15.6, 0, 1.6, 1.1, 36, 0,0,0, texHazard, [8,1], [0.9,0.95,1.0], 0.4);
+
+  // --- Stepped Industrial Stair Ramps (East & West) so players can run up smoothly ---
+  for (let i = 0; i < 12; i++) {
+    const h = (i + 1) * 0.52;
+    addSolid(-21.5, h / 2, -11.0 - i * 1.1, 4.6, h, 1.25, texHazard, [1, 0.5], [1,1,1], 0.4);
+    addSolid( 21.5, h / 2,  11.0 + i * 1.1, 4.6, h, 1.25, texHazard, [1, 0.5], [1,1,1], 0.4);
+  }
+
+  // --- 4 Tactical Cover Crates / Low Obstacles on Courtyard Deck ---
+  [[-12.5, 1.0, 0], [12.5, 1.0, 0], [0, 1.0, -18.5], [0, 1.0, 18.5]].forEach(([x,y,z]) => {
+    addSolid(x, y, z, 3.2, 2.0, 2.2, texHazard, [1.5, 1], [1,1,1], 0.38);
+  });
+
+  // --- 4 Giant Glowing Holographic Optane Telemetry Monoliths mounted high on the 4 Arena Walls! ---
+  addDecor(0, 11.4, -34.2, 16.5, 8.2, 0.3, 0, 0, 0, texBanners[0], [1,1], [1.1, 1.1, 1.1], 0.1, 1.18);
+  addDecor(0, 11.4,  34.2, 16.5, 8.2, 0.3, 0, Math.PI, 0, texBanners[1], [1,1], [1.1, 1.1, 1.1], 0.1, 1.18);
+  addDecor(-34.2, 11.4, 0, 16.5, 8.2, 0.3, 0,  Math.PI/2, 0, texBanners[2], [1,1], [1.1, 1.1, 1.1], 0.1, 1.18);
+  addDecor( 34.2, 11.4, 0, 16.5, 8.2, 0.3, 0, -Math.PI/2, 0, texBanners[3], [1,1], [1.1, 1.1, 1.1], 0.1, 1.18);
+
+  // --- 4 Working Glowing Quake Jump Pads! ---
+  [
+    { x: -19.5, y: 0.08, z:  19.5, vx: -5.5, vy: 19.5, vz:  5.5 },
+    { x:  19.5, y: 0.08, z: -19.5, vx:  5.5, vy: 19.5, vz: -5.5 },
+    { x: -19.5, y: 0.08, z: -19.5, vx: -5.0, vy: 19.5, vz: -5.0 },
+    { x:  19.5, y: 0.08, z:  19.5, vx:  5.0, vy: 19.5, vz:  5.0 },
+  ].forEach(jp => {
+    jumpPads.push({ ...jp, r: 2.35 });
+    addDecor(jp.x, 0.12, jp.z, 3.8, 0.18, 3.8, 0, 0, 0, texJumpPad, [1,1], [1.0, 1.15, 1.25], 0.1, 1.6);
+  });
+
+  // =========================================================================
+  // 7. PLAYER PHYSICS (QUAKE III AIR-STRAFE + BUNNY-HOP + JUMP PADS)
+  // =========================================================================
+  const player = {
+    x: 0, y: 2.2, z: 22.0,
+    vx: 0, vy: 0, vz: 0,
+    yaw: 0, pitch: -0.05,
+    eyeH: 1.75, radius: 0.65,
+    onGround: false,
+    health: 100, armor: 100,
+    weapon: 0, // 0 = Plasma Railgun, 1 = Rocket Launcher
+    cooldown: 0,
+    recoil: 0,
+    bobPhase: 0,
+    frags: 0, streak: 0,
+    railFlash: 0, damageFlash: 0, shake: 0, hitMarker: 0,
+    jumpPadCD: 0,
+  };
+
+  let autopilot = DEMO_MODE;
+  let playing = DEMO_MODE;
+  if (DEMO_MODE) {
+    overlay.classList.add("hidden");
+    document.getElementById("topnav")?.classList.add("hidden");
+  }
+
+  const keys = {};
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Digit1" || e.code === "KeyQ") player.weapon = 0;
+    if (e.code === "Digit2" || e.code === "KeyE") player.weapon = 1;
+    if (e.code === "KeyF") { autopilot = !autopilot; playing = true; overlay.classList.add("hidden"); }
+    if (e.code === "KeyR") { player.x = 0; player.y = 2.4; player.z = 22; player.vx = player.vy = player.vz = 0; }
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+  window.addEventListener("wheel", () => { player.weapon = 1 - player.weapon; });
+
+  document.addEventListener("mousemove", e => {
+    if (document.pointerLockElement === glCanvas && !autopilot) {
+      player.yaw -= e.movementX * 0.0022;
+      player.pitch = Math.max(-1.38, Math.min(1.38, player.pitch - e.movementY * 0.0022));
+    }
+  });
+  glCanvas.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    ensureAudio();
+    if (!playing) return;
+    if (!autopilot && document.pointerLockElement !== glCanvas) {
+      glCanvas.requestPointerLock?.();
+      return;
+    }
+    if (!autopilot) fireWeapon();
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (!autopilot && !DEMO_MODE && document.pointerLockElement !== glCanvas) {
+      overlay.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    ensureAudio();
+    autopilot = false; playing = true;
+    overlay.classList.add("hidden");
+    glCanvas.requestPointerLock?.();
+  });
+  document.getElementById("btnAuto").addEventListener("click", () => {
+    ensureAudio();
+    autopilot = true; playing = true;
+    overlay.classList.add("hidden");
+  });
+
+  // =========================================================================
+  // 8. SENTINEL DRONES, RAIL BEAMS, ROCKETS, EXPLOSIONS & MEDALS
+  // =========================================================================
+  const drones = [];
+  const droneSpawns = [
+    [-12, 4.2, -12], [12, 4.2, -12], [-12, 9.6, 10], [12, 9.6, 10],
+    [0, 9.8, -14.5], [0, 9.8, 14.5], [-24, 9.4, 0], [24, 9.4, 0]
+  ];
+  function initDrones() {
+    drones.length = 0;
+    droneSpawns.forEach(([x, y, z], i) => {
+      drones.push({
+        id: i, homeX: x, homeY: y, homeZ: z,
+        x, y, z, hp: 100, alive: true, respawnT: 0,
+        phase: i * 1.17, radius: 1.45,
+        color: i % 2 === 0 ? [1.0, 0.26, 0.14] : [0.95, 0.15, 0.85],
+        fireCD: 1.5 + (i % 4) * 0.7
+      });
+    });
+  }
+  initDrones();
+
+  const railBeams = [];  // { sx,sy,sz, ex,ey,ez, age, maxAge }
+  const rockets = [];    // { x,y,z, vx,vy,vz, age, fromDrone }
+  const particles = [];  // { x,y,z, vx,vy,vz, col, size, age, maxAge }
+  const shockwaves = []; // { x,y,z, age, maxAge, col }
+  const medals = [];     // { text, sub, age }
+  const killFeed = [];   // { text, age }
+
+  function pushMedal(text, sub) {
+    medals.unshift({ text, sub, age: 0 });
+    if (medals.length > 2) medals.pop();
+  }
+  function pushKill(text) {
+    killFeed.unshift({ text, age: 0 });
+    if (killFeed.length > 4) killFeed.pop();
+  }
+
+  function spawnExplosion(x, y, z, col = [1.0, 0.55, 0.15], count = 34) {
+    shockwaves.push({ x, y, z, age: 0, maxAge: 0.42, col });
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const e = (Math.random() - 0.35) * Math.PI;
+      const sp = 5 + Math.random() * 16;
+      particles.push({
+        x, y, z,
+        vx: Math.cos(a) * Math.cos(e) * sp,
+        vy: Math.sin(e) * sp + 3.5,
+        vz: Math.sin(a) * Math.cos(e) * sp,
+        col: i % 3 === 0 ? [1.0, 0.95, 0.6] : col,
+        size: 0.18 + Math.random() * 0.24,
+        age: 0, maxAge: 0.45 + Math.random() * 0.45
+      });
+    }
+    sfxExplosion();
+  }
+
+  function raycastWorld(ox, oy, oz, dx, dy, dz, maxDist = 110) {
+    let bestT = maxDist;
+    for (const b of blocks) {
+      let tmin = 0, tmax = bestT;
+      const check = (o, d, mn, mx) => {
+        if (Math.abs(d) < 1e-6) return o >= mn && o <= mx;
+        let t1 = (mn - o) / d, t2 = (mx - o) / d;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+        return tmin <= tmax;
+      };
+      if (check(ox, dx, b.minX, b.maxX) && check(oy, dy, b.minY, b.maxY) && check(oz, dz, b.minZ, b.maxZ)) {
+        if (tmin > 0.05 && tmin < bestT) bestT = tmin;
+      }
+    }
+    return bestT;
+  }
+
+  function getForward(yaw, pitch) {
+    return [
+      -Math.sin(yaw) * Math.cos(pitch),
+      Math.sin(pitch),
+      -Math.cos(yaw) * Math.cos(pitch)
+    ];
+  }
+
+  function fragDrone(d, weaponLabel) {
+    d.alive = false;
+    d.respawnT = 2.8;
+    player.frags++;
+    player.streak++;
+    player.hitMarker = 0.28;
+    player.shake = Math.max(player.shake, 0.25);
+    spawnExplosion(d.x, d.y, d.z, weaponLabel === "RAILGUN" ? [0.0, 0.95, 1.0] : [1.0, 0.48, 0.12], 42);
+    sfxFrag();
+    const airborne = !player.onGround && player.y > 4.0;
+    if (airborne) pushMedal("AIRBORNE FRAG!", `MID-AIR ${weaponLabel} ELIMINATION`);
+    else if (player.streak >= 3 && player.streak % 2 === 1) pushMedal("EXCELLENT!", `${player.streak}x STREAK • OPTANE DAX 1.07 µs`);
+    else pushMedal(weaponLabel === "RAILGUN" ? "IMPRESSIVE!" : "DIRECT ROCKET!", `SENTINEL DRONE #${d.id + 1} VAPORIZED`);
+    pushKill(`CHRONARA [${weaponLabel}] SENTINEL-0${d.id + 1}`);
+  }
+
+  function fireWeapon() {
+    if (player.cooldown > 0) return;
+    const fwd = getForward(player.yaw, player.pitch);
+    const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+    const ox = player.x, oy = player.y + player.eyeH, oz = player.z;
+    // Muzzle position offset slightly down-right
+    const mx = ox + fwd[0]*1.1 + rx*0.36;
+    const my = oy + fwd[1]*1.1 - 0.22;
+    const mz = oz + fwd[2]*1.1 + rz*0.36;
+
+    if (player.weapon === 0) {
+      // PLASMA RAILGUN (instant hitscan + spiral beam!)
+      player.cooldown = 0.58;
+      player.recoil = 1.0;
+      player.railFlash = 1.0;
+      player.shake = 0.18;
+      sfxRailgun();
+
+      let hitT = raycastWorld(ox, oy, oz, fwd[0], fwd[1], fwd[2], 110);
+      let hitDrone = null;
+      for (const d of drones) {
+        if (!d.alive) continue;
+        const tox = d.x - ox, toy = d.y - oy, toz = d.z - oz;
+        const proj = tox*fwd[0] + toy*fwd[1] + toz*fwd[2];
+        if (proj > 0.5 && proj < hitT) {
+          const px = ox + fwd[0]*proj - d.x;
+          const py = oy + fwd[1]*proj - d.y;
+          const pz = oz + fwd[2]*proj - d.z;
+          if (px*px + py*py + pz*pz <= (d.radius * 1.35) ** 2) {
+            hitT = proj; hitDrone = d;
+          }
+        }
+      }
+      const ex = ox + fwd[0]*hitT, ey = oy + fwd[1]*hitT, ez = oz + fwd[2]*hitT;
+      railBeams.push({ sx: mx, sy: my, sz: mz, ex, ey, ez, age: 0, maxAge: 0.95 });
+      if (hitDrone) {
+        fragDrone(hitDrone, "RAILGUN");
+      } else {
+        spawnExplosion(ex, ey, ez, [0.0, 0.94, 1.0], 14);
+      }
+    } else {
+      // ROCKET LAUNCHER (dynamic-lit high-velocity 3D projectile!)
+      player.cooldown = 0.55;
+      player.recoil = 1.0;
+      player.shake = 0.22;
+      sfxRocket();
+      const spd = 44.0;
+      rockets.push({
+        x: mx, y: my, z: mz,
+        vx: fwd[0]*spd, vy: fwd[1]*spd, vz: fwd[2]*spd,
+        age: 0, fromDrone: false
+      });
+    }
+  }
+
+  // =========================================================================
+  // 9. CINEMATIC PRO-QUAKE AUTOPILOT CONTROLLER (?demo=1 or Press F)
+  // =========================================================================
+  // Waypoints trace an exhilarating Quake III Arena loop hitting Jump Pads, Upper Catwalks & Bridges!
+  const autoRoute = [
+    [ 19.5, 0.5,  19.5], // Hit Jump Pad SE -> Launch!
+    [ 27.0, 6.6,   0.0], // Glide along East Upper Catwalk
+    [ 19.5, 0.5, -19.5], // Drop & Hit Jump Pad NE -> Launch!
+    [  0.0, 6.6, -26.5], // North Upper Balcony overlooking Core + Monolith
+    [-19.5, 0.5, -19.5], // Hit Jump Pad NW -> Launch!
+    [-26.5, 6.6,   0.0], // West Upper Catwalk
+    [-19.5, 0.5,  19.5], // Hit Jump Pad SW -> Launch!
+    [  0.0, 1.0,  18.0], // Sweep across South Courtyard facing Central Core
+  ];
+  let autoWp = 0;
+
+  function stepAutopilot(dt, t) {
+    const wp = autoRoute[autoWp];
+    const dx = wp[0] - player.x, dz = wp[2] - player.z;
+    const distXZ = Math.hypot(dx, dz);
+    if (distXZ < 4.2) autoWp = (autoWp + 1) % autoRoute.length;
+
+    // Move briskly along arena loop with Quake strafe momentum + hops!
+    const wishX = dx / (distXZ || 1), wishZ = dz / (distXZ || 1);
+    const spd = player.onGround ? 14.5 : 15.8;
+    player.vx += (wishX * spd - player.vx) * Math.min(1, dt * 4.5);
+    player.vz += (wishZ * spd - player.vz) * Math.min(1, dt * 4.5);
+    if (player.onGround && Math.sin(t * 5.2) > 0.72) player.vy = 9.2;
+
+    // Find best visible live Sentinel Drone to flick-aim & frag!
+    let bestD = null, bestScore = -1e9;
+    const ex = player.x, ey = player.y + player.eyeH, ez = player.z;
+    for (const d of drones) {
+      if (!d.alive) continue;
+      const vx = d.x - ex, vy = d.y - ey, vz = d.z - ez;
+      const dist = Math.hypot(vx, vy, vz);
+      if (dist < 4.5 || dist > 56) continue;
+      const wDist = raycastWorld(ex, ey, ez, vx/dist, vy/dist, vz/dist, dist);
+      if (wDist < dist - 1.2) continue; // occluded by pillar
+      const score = -dist + (d.y > 5 ? 8 : 0);
+      if (score > bestScore) { bestScore = score; bestD = d; }
+    }
+
+    // Smooth cinema aim: lock onto visible drone, else sweep dramatically over the central Optane Core
+    let tx = 0, ty = 6.2, tz = 0;
+    if (bestD) { tx = bestD.x; ty = bestD.y; tz = bestD.z; }
+    else { tx = wp[0]*0.35; ty = 6.5; tz = wp[2]*0.35; }
+
+    const ax = tx - ex, ay = ty - ey, az = tz - ez;
+    const targetYaw = Math.atan2(-ax, -az);
+    const targetPitch = Math.atan2(ay, Math.hypot(ax, az));
+    let dyaw = targetYaw - player.yaw;
+    while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+    while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+    player.yaw += dyaw * Math.min(1, dt * 7.5);
+    player.pitch += (targetPitch - player.pitch) * Math.min(1, dt * 7.5);
+
+    // Alternate Railgun & Rocket Launcher dramatically every ~4.5 seconds!
+    player.weapon = Math.floor(t / 4.5) % 2;
+
+    // Fire when crosshair is locked on a Sentinel Drone!
+    if (bestD && Math.abs(dyaw) < 0.08 && Math.abs(targetPitch - player.pitch) < 0.08 && player.cooldown <= 0) {
+      fireWeapon();
+    }
+  }
+
+  // =========================================================================
+  // 10. SIMULATION TICK
+  // =========================================================================
+  function resolveCollisions() {
+    player.onGround = false;
+    const r = player.radius, h = 2.05;
+    for (const b of blocks) {
+      // Check XZ overlap
+      if (player.x + r > b.minX && player.x - r < b.maxX &&
+          player.z + r > b.minZ && player.z - r < b.maxZ) {
+        // Landing on top / smooth stair step-up!
+        if (player.y >= b.maxY - 0.72 && player.y <= b.maxY + 0.25 && player.vy <= 0.5) {
+          player.y = b.maxY;
+          player.vy = 0;
+          player.onGround = true;
+          continue;
+        }
+        // Horizontal wall pushout
+        if (player.y + h > b.minY && player.y < b.maxY - 0.55) {
+          const penL = (player.x + r) - b.minX;
+          const penR = b.maxX - (player.x - r);
+          const penB = (player.z + r) - b.minZ;
+          const penF = b.maxZ - (player.z - r);
+          const mn = Math.min(penL, penR, penB, penF);
+          if (mn === penL) { player.x = b.minX - r; if (player.vx > 0) player.vx = 0; }
+          else if (mn === penR) { player.x = b.maxX + r; if (player.vx < 0) player.vx = 0; }
+          else if (mn === penB) { player.z = b.minZ - r; if (player.vz > 0) player.vz = 0; }
+          else { player.z = b.maxZ + r; if (player.vz < 0) player.vz = 0; }
+        }
+      }
+    }
+    // Safety plasma pit launch (never get stuck in the chasm — launches you back out with sparks!)
+    if (player.y < -1.5) {
+      player.y = 0.5; player.vy = 18.0;
+      player.damageFlash = 0.75;
+      sfxJumpPad();
+    }
+  }
+
+  function stepSim(dt, t) {
+    if (playing) {
+      if (autopilot) {
+        stepAutopilot(dt, t);
+      } else {
+        // Authentic Quake III Ground + Air-Strafe Acceleration!
+        const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+        const rx =  Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+        let wx = 0, wz = 0;
+        if (keys.KeyW) { wx += fx; wz += fz; }
+        if (keys.KeyS) { wx -= fx; wz -= fz; }
+        if (keys.KeyD) { wx += rx; wz += rz; }
+        if (keys.KeyA) { wx -= rx; wz -= rz; }
+        const wl = Math.hypot(wx, wz);
+        if (wl > 0.01) { wx /= wl; wz /= wl; }
+
+        if (player.onGround) {
+          // Ground friction
+          const drop = Math.min(1, dt * 6.5);
+          player.vx *= (1 - drop); player.vz *= (1 - drop);
+          const maxSpd = 14.2, accel = 11.0;
+          const cur = player.vx*wx + player.vz*wz;
+          const add = Math.max(0, Math.min(maxSpd - cur, accel * maxSpd * dt));
+          player.vx += wx * add; player.vz += wz * add;
+          if (keys.Space) { player.vy = 10.6; player.onGround = false; }
+        } else {
+          // Quake Air-Strafe! Turning into strafe builds speed beyond 14.2!
+          const airWish = 4.2, airAccel = 26.0;
+          const cur = player.vx*wx + player.vz*wz;
+          const add = Math.max(0, Math.min(airWish - cur, airAccel * dt));
+          player.vx += wx * add; player.vz += wz * add;
+        }
+      }
+
+      // Gravity & Integration
+      player.vy -= 26.5 * dt;
+      player.x += player.vx * dt;
+      player.y += player.vy * dt;
+      player.z += player.vz * dt;
+      resolveCollisions();
+
+      // Jump Pads!
+      if (player.jumpPadCD > 0) player.jumpPadCD -= dt;
+      for (const jp of jumpPads) {
+        if (player.jumpPadCD <= 0 && Math.hypot(player.x - jp.x, player.z - jp.z) < jp.r && Math.abs(player.y - jp.y) < 1.8) {
+          player.vy = jp.vy;
+          player.vx += jp.vx;
+          player.vz += jp.vz;
+          player.onGround = false;
+          player.jumpPadCD = 0.45;
+          player.shake = 0.16;
+          sfxJumpPad();
+        }
+      }
+
+      const horizSpd = Math.hypot(player.vx, player.vz);
+      if (player.onGround && horizSpd > 0.5) player.bobPhase += dt * horizSpd * 0.72;
+    } else {
+      // Gentle scenic orbit behind start menu overlay
+      player.x = Math.sin(t * 0.25) * 20;
+      player.y = 8.2 + Math.sin(t * 0.5) * 1.4;
+      player.z = Math.cos(t * 0.25) * 20;
+      player.yaw = Math.atan2(player.x, player.z);
+      player.pitch = -0.22;
+    }
+
+    // Decay timers
+    player.cooldown = Math.max(0, player.cooldown - dt);
+    player.recoil = Math.max(0, player.recoil - dt * 4.5);
+    player.railFlash = Math.max(0, player.railFlash - dt * 3.8);
+    player.damageFlash = Math.max(0, player.damageFlash - dt * 2.5);
+    player.shake = Math.max(0, player.shake - dt * 1.8);
+    player.hitMarker = Math.max(0, player.hitMarker - dt);
+
+    // Update Sentinel Drones
+    for (const d of drones) {
+      if (!d.alive) {
+        d.respawnT -= dt;
+        if (d.respawnT <= 0) { d.alive = true; d.hp = 100; }
+        continue;
+      }
+      d.x = d.homeX + Math.sin(t * 0.85 + d.phase) * 4.2;
+      d.y = d.homeY + Math.sin(t * 1.7 + d.phase) * 1.15;
+      d.z = d.homeZ + Math.cos(t * 0.72 + d.phase) * 4.2;
+    }
+
+    // Update Rockets
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const rk = rockets[i];
+      rk.age += dt;
+      const nx = rk.x + rk.vx * dt, ny = rk.y + rk.vy * dt, nz = rk.z + rk.vz * dt;
+      // Exhaust ember particle
+      if (Math.random() < 0.75) {
+        particles.push({
+          x: rk.x, y: rk.y, z: rk.z,
+          vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2 + 0.8, vz: (Math.random()-0.5)*2,
+          col: [1.0, 0.58, 0.14], size: 0.16, age: 0, maxAge: 0.25
+        });
+      }
+      let boom = rk.age > 3.2;
+      // Check drone direct hit
+      for (const d of drones) {
+        if (!d.alive) continue;
+        if (Math.hypot(nx - d.x, ny - d.y, nz - d.z) < d.radius + 0.9) {
+          boom = true; break;
+        }
+      }
+      // Check world box collision
+      if (!boom) {
+        for (const b of blocks) {
+          if (nx > b.minX && nx < b.maxX && ny > b.minY && ny < b.maxY && nz > b.minZ && nz < b.maxZ) {
+            boom = true; break;
+          }
+        }
+      }
+      if (boom) {
+        spawnExplosion(rk.x, rk.y, rk.z, [1.0, 0.48, 0.12], 38);
+        // Splash damage to drones + Rocket Jump impulse to player!
+        for (const d of drones) {
+          if (d.alive && Math.hypot(rk.x - d.x, rk.y - d.y, rk.z - d.z) < 6.8) {
+            fragDrone(d, "ROCKET");
+          }
+        }
+        const pd = Math.hypot(player.x - rk.x, player.y + 1 - rk.y, player.z - rk.z);
+        if (pd < 6.5) {
+          const boost = (1 - pd / 6.5) * 14.5;
+          player.vy += boost;
+          player.shake = Math.max(player.shake, 0.35);
+        }
+        rockets.splice(i, 1);
+      } else {
+        rk.x = nx; rk.y = ny; rk.z = nz;
+      }
+    }
+
+    // Age beams, particles, shockwaves, medals
+    for (let i = railBeams.length - 1; i >= 0; i--) {
+      railBeams[i].age += dt;
+      if (railBeams[i].age > railBeams[i].maxAge) railBeams.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt; p.vy -= 14 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.age > p.maxAge) particles.splice(i, 1);
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      shockwaves[i].age += dt;
+      if (shockwaves[i].age > shockwaves[i].maxAge) shockwaves.splice(i, 1);
+    }
+    for (let i = medals.length - 1; i >= 0; i--) {
+      medals[i].age += dt;
+      if (medals[i].age > 2.2) medals.splice(i, 1);
+    }
+    for (let i = killFeed.length - 1; i >= 0; i--) {
+      killFeed[i].age += dt;
+      if (killFeed[i].age > 4.5) killFeed.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
+  // 11. 3D RENDERING + DYNAMIC LIGHTS + VIEWMODEL + HDR BLOOM
+  // =========================================================================
+  const uLoc = (prog, name) => gl.getUniformLocation(prog, name);
+  const wLoc = {
+    uVP: uLoc(progWorld, "uVP"),
+    uModel: uLoc(progWorld, "uModel"),
+    uUvScale: uLoc(progWorld, "uUvScale"),
+    uTex: uLoc(progWorld, "uTex"),
+    uCamPos: uLoc(progWorld, "uCamPos"),
+    uTint: uLoc(progWorld, "uTint"),
+    uEmissive: uLoc(progWorld, "uEmissive"),
+    uRough: uLoc(progWorld, "uRough"),
+    uTime: uLoc(progWorld, "uTime"),
+    uScrollPlasma: uLoc(progWorld, "uScrollPlasma"),
+    uLightCount: uLoc(progWorld, "uLightCount"),
+    uLightPosR: uLoc(progWorld, "uLightPosR"),
+    uLightColI: uLoc(progWorld, "uLightColI"),
+  };
+
+  function drawMesh(mesh, model, tex, uvScale, tint, rough, emissive, scrollPlasma = 0) {
+    gl.bindVertexArray(mesh.vao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniformMatrix4fv(wLoc.uModel, false, model);
+    gl.uniform2f(wLoc.uUvScale, uvScale[0], uvScale[1]);
+    gl.uniform3f(wLoc.uTint, tint[0], tint[1], tint[2]);
+    gl.uniform1f(wLoc.uRough, rough);
+    gl.uniform1f(wLoc.uEmissive, emissive);
+    gl.uniform1i(wLoc.uScrollPlasma, scrollPlasma);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  function invert4(m) {
+    // Standard 4x4 inversion for skybox ray directions
+    const out = new Float32Array(16);
+    const a00=m[0],a01=m[1],a02=m[2],a03=m[3], a10=m[4],a11=m[5],a12=m[6],a13=m[7];
+    const a20=m[8],a21=m[9],a22=m[10],a23=m[11], a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+    const b00=a00*a11-a01*a10, b01=a00*a12-a02*a10, b02=a00*a13-a03*a10;
+    const b03=a01*a12-a02*a11, b04=a01*a13-a03*a11, b05=a02*a13-a03*a12;
+    const b06=a20*a31-a21*a30, b07=a20*a32-a22*a30, b08=a20*a33-a23*a30;
+    const b09=a21*a32-a22*a31, b10=a21*a33-a23*a31, b11=a22*a33-a23*a32;
+    let det = b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06;
+    if (!det) return M4.ident();
+    det = 1 / det;
+    out[0]=(a11*b11-a12*b10+a13*b09)*det; out[1]=(a02*b10-a01*b11-a03*b09)*det;
+    out[2]=(a31*b05-a32*b04+a33*b03)*det; out[3]=(a22*b04-a21*b05-a23*b03)*det;
+    out[4]=(a12*b08-a10*b11-a13*b07)*det; out[5]=(a00*b11-a02*b08+a03*b07)*det;
+    out[6]=(a32*b02-a30*b05-a33*b01)*det; out[7]=(a20*b05-a22*b02+a23*b01)*det;
+    out[8]=(a10*b10-a11*b08+a13*b06)*det; out[9]=(a01*b08-a00*b10-a03*b06)*det;
+    out[10]=(a30*b04-a31*b02+a33*b00)*det; out[11]=(a21*b02-a20*b04-a23*b00)*det;
+    out[12]=(a11*b07-a10*b09-a12*b06)*det; out[13]=(a00*b09-a01*b07+a02*b06)*det;
+    out[14]=(a31*b01-a30*b03-a32*b00)*det; out[15]=(a20*b03-a21*b01+a22*b00)*det;
+    return out;
+  }
+
+  function render3D(t) {
+    // Camera with crisp Quake FOV (94 deg!) + subtle walk bob + explosion shake
+    const bobY = Math.sin(player.bobPhase * 2) * 0.08 * (playing ? 1 : 0);
+    const sx = (Math.random() - 0.5) * player.shake * 0.25;
+    const sy = (Math.random() - 0.5) * player.shake * 0.25;
+    const camPos = [player.x + sx, player.y + player.eyeH + bobY + sy, player.z];
+    const fwd = getForward(player.yaw, player.pitch);
+    const tgt = [camPos[0] + fwd[0], camPos[1] + fwd[1], camPos[2] + fwd[2]];
+
+    const proj = M4.persp(92 * Math.PI / 180, W / H, 0.15, 180);
+    const view = M4.lookAt(camPos, tgt, [0, 1, 0]);
+    const vp = M4.mul(proj, view);
+    // Rotation-only view for skybox
+    const viewRot = new Float32Array(view); viewRot[12] = viewRot[13] = viewRot[14] = 0;
+    const invSkyVP = invert4(M4.mul(proj, viewRot));
+
+    // Collect up to 10 Dynamic Point Lights
+    const posR = new Float32Array(40), colI = new Float32Array(40);
+    let lc = 0;
+    const pushLight = (x, y, z, rad, r, g, b, inten) => {
+      if (lc >= 10) return;
+      posR[lc*4]=x; posR[lc*4+1]=y; posR[lc*4+2]=z; posR[lc*4+3]=rad;
+      colI[lc*4]=r; colI[lc*4+1]=g; colI[lc*4+2]=b; colI[lc*4+3]=inten;
+      lc++;
+    };
+    // Central Optane Quantum Core + Plasma Pit glow
+    pushLight(0, 6.2, 0, 34, 0.0, 0.92, 1.0, 2.4 + 0.4*Math.sin(t*3.5));
+    pushLight(0, 0.2, 0, 24, 1.0, 0.42, 0.1, 2.1);
+    // Jump pad lights (cyan pulse)
+    pushLight(-19.5, 2.2,  19.5, 16, 0.0, 0.85, 1.0, 1.4);
+    pushLight( 19.5, 2.2, -19.5, 16, 0.0, 0.85, 1.0, 1.4);
+    // Live moving rockets!
+    for (const rk of rockets) pushLight(rk.x, rk.y, rk.z, 22, 1.0, 0.55, 0.12, 3.8);
+    // Live explosions!
+    for (const sw of shockwaves) {
+      const f = 1 - sw.age / sw.maxAge;
+      pushLight(sw.x, sw.y, sw.z, 28, sw.col[0], sw.col[1], sw.col[2], 5.5 * f);
+    }
+    // Railgun cyan room flash!
+    if (player.railFlash > 0.05) pushLight(camPos[0]+fwd[0]*3, camPos[1]+fwd[1]*3, camPos[2]+fwd[2]*3, 28, 0.0, 0.96, 1.0, 3.6 * player.railFlash);
+
+    // ----- PASS 1: SKY + 3D WORLD INTO HDR FBO -----
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0.02, 0.04, 0.09, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // Skybox pass (depth write off)
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(progSky);
+    gl.bindVertexArray(emptyVao);
+    gl.uniformMatrix4fv(uLoc(progSky, "uInvVP"), false, invSkyVP);
+    gl.uniform1f(uLoc(progSky, "uTime"), t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 3D World geometry pass
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.useProgram(progWorld);
+    gl.uniformMatrix4fv(wLoc.uVP, false, vp);
+    gl.uniform3f(wLoc.uCamPos, camPos[0], camPos[1], camPos[2]);
+    gl.uniform1i(wLoc.uTex, 0);
+    gl.uniform1f(wLoc.uTime, t);
+    gl.uniform1i(wLoc.uLightCount, lc);
+    gl.uniform4fv(wLoc.uLightPosR, posR);
+    gl.uniform4fv(wLoc.uLightColI, colI);
+
+    for (const b of blocks) drawMesh(meshBox, b.mat, b.tex, b.uvScale, b.tint, b.rough, b.emissive);
+    for (const d of visuals) drawMesh(meshBox, d.mat, d.tex, d.uvScale, d.tint, d.rough, d.emissive, d.scrollPlasma);
+
+    // Animated Central Optane Quantum Core (Floating rotating crystal + dual orbital energy rings!)
+    const coreY = 5.4 + Math.sin(t * 2.4) * 0.45;
+    drawMesh(meshOcta, M4.trs(0, coreY, 0, t*0.8, t*1.3, 0, 1.35, 1.85, 1.35), texWhite, [1,1], [0.0, 0.96, 1.0], 0.1, 2.2);
+    drawMesh(meshRing, M4.trs(0, coreY, 0, Math.PI/3 + t*0.9, t*0.7, 0, 2.6, 2.6, 2.6), texWhite, [1,1], [0.0, 0.92, 1.0], 0.1, 1.8);
+    drawMesh(meshRing, M4.trs(0, coreY, 0, -Math.PI/3 - t*0.7, -t*1.1, 0.4, 3.2, 3.2, 3.2), texWhite, [1,1], [1.0, 0.55, 0.15], 0.1, 1.7);
+
+    // Render Hovering 3D Sentinel Drones!
+    for (const d of drones) {
+      if (!d.alive) continue;
+      // Armored octahedral dark hull
+      drawMesh(meshOcta, M4.trs(d.x, d.y, d.z, 0, t * 2.2 + d.phase, 0, 1.25, 1.1, 1.25), texWall, [1,1], [0.8, 0.9, 1.0], 0.22, 0.15);
+      // Rotating glowing shield ring
+      drawMesh(meshRing, M4.trs(d.x, d.y, d.z, Math.sin(t*2+d.phase)*0.5, t*3.1, 0, 1.65, 1.65, 1.65), texWhite, [1,1], d.color, 0.1, 2.1);
+      // Glowing glowing visor core
+      drawMesh(meshOcta, M4.trs(d.x, d.y, d.z, 0, -t*3, 0, 0.55, 0.55, 0.55), texWhite, [1,1], [1.0, 0.95, 0.75], 0.1, 2.6);
+    }
+
+    // Render 3D Rockets!
+    for (const rk of rockets) {
+      const yaw = Math.atan2(rk.vx, rk.vz);
+      const pitch = -Math.atan2(rk.vy, Math.hypot(rk.vx, rk.vz));
+      drawMesh(meshBox, M4.trs(rk.x, rk.y, rk.z, pitch, yaw, 0, 0.24, 0.24, 1.15), texWhite, [1,1], [1.0, 0.65, 0.18], 0.1, 2.8);
+    }
+
+    // Render Authentic QUAKE III SPIRAL PLASMA RAILGUN BEAMS!
+    for (const rb of railBeams) {
+      const fade = Math.max(0, 1 - rb.age / rb.maxAge);
+      const dx = rb.ex - rb.sx, dy = rb.ey - rb.sy, dz = rb.ez - rb.sz;
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const ux = dx/len, uy = dy/len, uz = dz/len;
+      // Tangent basis perpendicular to beam
+      let px = -uz, py = 0, pz = ux;
+      let pl = Math.hypot(px, py, pz);
+      if (pl < 0.01) { px = 1; py = 0; pz = 0; pl = 1; }
+      px /= pl; pz /= pl;
+      const qx = uy*pz - uz*py, qy = uz*px - ux*pz, qz = ux*py - uy*px;
+
+      // Central white-hot core beam segments
+      const yaw = Math.atan2(ux, uz);
+      const pitch = -Math.atan2(uy, Math.hypot(ux, uz));
+      const mx = (rb.sx + rb.ex)*0.5, my = (rb.sy + rb.ey)*0.5, mz = (rb.sz + rb.ez)*0.5;
+      drawMesh(meshBox, M4.trs(mx, my, mz, pitch, yaw, 0, 0.13*fade, 0.13*fade, len), texWhite, [1,1], [0.75, 0.98, 1.0], 0.1, 3.6 * fade);
+
+      // Iconic Quake III Corkscrew Cyan Spiral Rings!
+      const steps = Math.min(54, Math.floor(len * 1.6));
+      for (let s = 1; s < steps; s++) {
+        const u = s / steps;
+        const ang = u * len * 1.85 + rb.age * 9.0;
+        const rad = 0.30 + rb.age * 0.42;
+        const sx = rb.sx + dx*u + (px*Math.cos(ang) + qx*Math.sin(ang)) * rad;
+        const sy = rb.sy + dy*u + (py*Math.cos(ang) + qy*Math.sin(ang)) * rad;
+        const sz = rb.sz + dz*u + (pz*Math.cos(ang) + qz*Math.sin(ang)) * rad;
+        drawMesh(meshOcta, M4.trs(sx, sy, sz, ang, ang, 0, 0.17*fade, 0.17*fade, 0.17*fade), texWhite, [1,1], [0.0, 0.94, 1.0], 0.1, 2.9 * fade);
+      }
+    }
+
+    // Render Shockwaves & Explosion Sparks!
+    for (const sw of shockwaves) {
+      const f = sw.age / sw.maxAge;
+      const sc = 0.6 + f * 5.2;
+      drawMesh(meshRing, M4.trs(sw.x, sw.y, sw.z, f*3, f*4, 0, sc, sc, sc), texWhite, [1,1], sw.col, 0.1, (1 - f) * 3.0);
+      drawMesh(meshOcta, M4.trs(sw.x, sw.y, sw.z, f*5, f*3, 0, sc*0.42, sc*0.42, sc*0.42), texWhite, [1,1], [1.0, 0.95, 0.7], 0.1, (1 - f) * 3.2);
+    }
+    for (const p of particles) {
+      const f = 1 - p.age / p.maxAge;
+      drawMesh(meshBox, M4.trs(p.x, p.y, p.z, p.age*6, p.age*8, 0, p.size*f, p.size*f, p.size*f), texWhite, [1,1], p.col, 0.1, 2.4 * f);
+    }
+
+    // ----- FIRST-PERSON 3D VIEWMODEL WEAPON (Clear depth so it never clips walls!) -----
+    if (playing) {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      const vmProj = M4.persp(62 * Math.PI / 180, W / H, 0.05, 10);
+      gl.uniformMatrix4fv(wLoc.uVP, false, vmProj);
+      gl.uniform3f(wLoc.uCamPos, 0, 0, 0);
+
+      const bx = Math.cos(player.bobPhase) * 0.025;
+      const by = Math.abs(Math.sin(player.bobPhase)) * 0.022;
+      const recZ = player.recoil * 0.14;
+      const recX = player.recoil * 0.12;
+
+      if (player.weapon === 0) {
+        // PLASMA RAILGUN 3D VIEWMODEL
+        drawMesh(meshBox, M4.trs(0.32+bx, -0.26-by, -0.78+recZ, recX, 0, 0, 0.12, 0.13, 0.72), texWall, [1,2], [0.7,0.8,0.95], 0.22, 0.08);
+        // Twin glowing cyan rails
+        drawMesh(meshBox, M4.trs(0.27+bx, -0.22-by, -0.96+recZ, recX, 0, 0, 0.025, 0.03, 0.88), texWhite, [1,1], [0.0,0.96,1.0], 0.1, 2.2);
+        drawMesh(meshBox, M4.trs(0.37+bx, -0.22-by, -0.96+recZ, recX, 0, 0, 0.025, 0.03, 0.88), texWhite, [1,1], [0.0,0.96,1.0], 0.1, 2.2);
+        // Spinning plasma capacitor core
+        drawMesh(meshOcta, M4.trs(0.32+bx, -0.19-by, -0.76+recZ, t*4, t*6, 0, 0.055, 0.055, 0.09), texWhite, [1,1], [0.6,1.0,1.0], 0.1, 2.5);
+      } else {
+        // ROCKET LAUNCHER 3D VIEWMODEL
+        drawMesh(meshBox, M4.trs(0.34+bx, -0.25-by, -0.74+recZ, recX, 0, 0, 0.17, 0.17, 0.78), texHazard, [1,2], [0.95,0.95,1.0], 0.3, 0.06);
+        drawMesh(meshBox, M4.trs(0.34+bx, -0.25-by, -1.10+recZ, recX, 0, 0, 0.19, 0.19, 0.12), texWall, [1,1], [0.6,0.65,0.75], 0.25, 0.0);
+        // Glowing orange ignition coils
+        drawMesh(meshBox, M4.trs(0.34+bx, -0.15-by, -0.82+recZ, recX, 0, 0, 0.05, 0.03, 0.42), texWhite, [1,1], [1.0,0.48,0.12], 0.1, 2.3);
+      }
+    }
+
+    // ----- PASS 2 & 3: HDR BLOOM -----
+    gl.disable(gl.DEPTH_TEST);
+    gl.bindVertexArray(emptyVao);
+    gl.useProgram(progBlur);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(uLoc(progBlur, "uTex"), 0);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1);
+    gl.viewport(0, 0, bw, bh);
+    gl.bindTexture(gl.TEXTURE_2D, texScene);
+    gl.uniform2f(uLoc(progBlur, "uDir"), 2.4 / bw, 0.0);
+    gl.uniform1i(uLoc(progBlur, "uExtract"), 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB2);
+    gl.bindTexture(gl.TEXTURE_2D, texB1);
+    gl.uniform2f(uLoc(progBlur, "uDir"), 0.0, 2.4 / bh);
+    gl.uniform1i(uLoc(progBlur, "uExtract"), 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // ----- PASS 4: ACES FILMIC COMPOSITE -----
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(progComp);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texScene);
+    gl.uniform1i(uLoc(progComp, "uScene"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB2);
+    gl.uniform1i(uLoc(progComp, "uBloom"), 1);
+    gl.uniform1f(uLoc(progComp, "uRailFlash"), player.railFlash);
+    gl.uniform1f(uLoc(progComp, "uDamageFlash"), player.damageFlash);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // =========================================================================
+  // 12. AUTHENTIC QUAKE III + CHRONARA TELEMETRY HUD
+  // =========================================================================
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  let fpsSmooth = 60;
+  function drawHud(dt, t) {
+    hud.clearRect(0, 0, W, H);
+    if (!playing) return;
+    const s = W / 1920;
+    if (dt > 0.001) fpsSmooth = fpsSmooth * 0.9 + (1 / dt) * 0.1;
+
+    // 1. Dynamic Quake Crosshair (center screen)
+    const cx = W / 2, cy = H / 2;
+    const hit = player.hitMarker > 0;
+    hud.strokeStyle = hit ? "#ff4433" : (player.weapon === 0 ? "#00f0ff" : "#ff8833");
+    hud.lineWidth = (hit ? 3.2 : 2.2) * s;
+    const gap = (hit ? 9 : 7) * s, arm = (hit ? 18 : 14) * s;
+    hud.beginPath();
+    hud.moveTo(cx - gap - arm, cy); hud.lineTo(cx - gap, cy);
+    hud.moveTo(cx + gap, cy);       hud.lineTo(cx + gap + arm, cy);
+    hud.moveTo(cx, cy - gap - arm); hud.lineTo(cx, cy - gap);
+    hud.moveTo(cx, cy + gap);       hud.lineTo(cx, cy + gap + arm);
+    hud.stroke();
+    hud.beginPath(); hud.arc(cx, cy, 2.5 * s, 0, Math.PI * 2);
+    hud.fillStyle = "#ffffff"; hud.fill();
+
+    // 2. Top-Left Chronara Interactive Proof Badge
+    const subTxt = autopilot
+      ? "AUTOPILOT FRAG REEL  |  PRESS F FOR MANUAL WASD + MOUSE"
+      : "INTERACTIVE QUAKE FPS  |  WASD + MOUSE  |  1/2 WEAPONS  |  F AUTOPILOT";
+    hud.font = `600 ${14 * s}px "SF Mono", Menlo, monospace`;
+    const pw = Math.max(600 * s, hud.measureText(subTxt).width + 44 * s);
+    roundRect(hud, 28 * s, 26 * s, pw, 88 * s, 12 * s);
+    hud.fillStyle = "rgba(6, 14, 30, 0.80)"; hud.fill();
+    hud.lineWidth = 1.5 * s; hud.strokeStyle = "rgba(0, 240, 255, 0.78)"; hud.stroke();
+
+    hud.font = `800 ${24 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    hud.fillStyle = "#ffffff";
+    hud.fillText("OPTANE ARENA // Q3A-CLASS 3D", 48 * s, 62 * s);
+    hud.font = `600 ${14 * s}px "SF Mono", Menlo, monospace`;
+    hud.fillStyle = "#8ce8ff";
+    hud.fillText(subTxt, 48 * s, 92 * s);
+
+    // 3. Top-Right Hardware Proof & Frags Pill
+    const rw = 420 * s, rx = W - rw - 28 * s;
+    roundRect(hud, rx, 26 * s, rw, 88 * s, 12 * s);
+    hud.fillStyle = "rgba(6, 14, 30, 0.80)"; hud.fill();
+    hud.lineWidth = 1.5 * s; hud.strokeStyle = "rgba(255, 107, 53, 0.78)"; hud.stroke();
+    hud.font = `700 ${13 * s}px "SF Mono", Menlo, monospace`;
+    hud.fillStyle = "#ff6b35";
+    hud.fillText("230B MINIMAX-M2.7  //  0 GPUs ON SERVER", rx + 20 * s, 54 * s);
+    hud.font = `800 ${21 * s}px "SF Mono", Menlo, monospace`;
+    hud.fillStyle = "#00ff88";
+    hud.fillText(`FRAGS: ${player.frags}   •   OPTANE 1.07 µs`, rx + 20 * s, 88 * s);
+
+    // 4. Quake Medal Popup (Top Center)
+    if (medals.length > 0) {
+      const m = medals[0];
+      const alpha = Math.min(1, m.age * 5) * Math.min(1, (2.2 - m.age) * 2.5);
+      hud.save();
+      hud.globalAlpha = Math.max(0, alpha);
+      hud.textAlign = "center";
+      hud.font = `900 ${46 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      hud.fillStyle = "#00f0ff";
+      hud.shadowColor = "#00f0ff"; hud.shadowBlur = 18 * s;
+      hud.fillText(m.text, cx, 168 * s);
+      hud.shadowBlur = 0;
+      hud.font = `700 ${17 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#ffdd88";
+      hud.fillText(m.sub, cx, 200 * s);
+      hud.restore();
+    }
+
+    // 5. Kill Feed (Right Side)
+    hud.textAlign = "right";
+    killFeed.forEach((k, idx) => {
+      const a = Math.min(1, (4.5 - k.age) * 1.5);
+      hud.fillStyle = `rgba(180, 235, 255, ${a})`;
+      hud.font = `700 ${14 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillText(k.text, W - 34 * s, (146 + idx * 24) * s);
+    });
+    hud.textAlign = "left";
+
+    // 6. Classic Quake III Bottom Status Dock (Health, Armor, Speedometer ups, Active Weapon)
+    const bw = 780 * s, bh = 78 * s, bx = (W - bw) / 2, by = H - bh - 26 * s;
+    roundRect(hud, bx, by, bw, bh, 14 * s);
+    hud.fillStyle = "rgba(6, 14, 30, 0.82)"; hud.fill();
+    hud.lineWidth = 1.5 * s; hud.strokeStyle = "rgba(91, 140, 255, 0.65)"; hud.stroke();
+
+    const ups = Math.round(Math.hypot(player.vx, player.vz) * 25.5);
+    const items = [
+      { label: "HEALTH", val: String(player.health), col: "#00ff88" },
+      { label: "ARMOR",  val: String(player.armor),  col: "#00f0ff" },
+      { label: "SPEED",  val: `${ups} ups`,          col: ups > 380 ? "#ffaa00" : "#e8f4ff" },
+      { label: "WEAPON", val: player.weapon === 0 ? "RAILGUN [1]" : "ROCKETS [2]", col: player.weapon === 0 ? "#00f0ff" : "#ff6b35" },
+    ];
+    items.forEach((it, idx) => {
+      const ix = bx + (32 + idx * 190) * s;
+      hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = "#7ea4d0";
+      hud.fillText(it.label, ix, by + 26 * s);
+      hud.font = `900 ${26 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillStyle = it.col;
+      hud.fillText(it.val, ix, by + 60 * s);
+    });
+  }
+
+  let prev = null, t0 = null;
+  function loop(now) {
+    if (t0 === null) { t0 = now; prev = now; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - prev) * 0.001));
+    prev = now;
+    const t = (now - t0) * 0.001;
+    stepSim(dt, t);
+    render3D(t);
+    drawHud(dt, t);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
