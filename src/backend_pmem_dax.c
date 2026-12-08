@@ -53,10 +53,16 @@ static inline void persist_range(void *addr, size_t len) {
         __asm__ __volatile__("clwb (%0)" :: "r"(p + off) : "memory");
     }
     _mm_sfence();
-#elif defined(__x86_64__)
+#elif defined(__x86_64__) && defined(__CLFLUSHOPT__)
     uint8_t *p = (uint8_t *)addr;
     for (size_t off = 0; off < len; off += 64) {
         _mm_clflushopt(p + off);
+    }
+    _mm_sfence();
+#elif defined(__x86_64__)
+    uint8_t *p = (uint8_t *)addr;
+    for (size_t off = 0; off < len; off += 64) {
+        _mm_clflush(p + off);
     }
     _mm_sfence();
 #else
