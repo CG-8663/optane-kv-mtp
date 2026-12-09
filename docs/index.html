@@ -87,16 +87,17 @@
     position: fixed; bottom: -260px; right: 0;
     width: 200px; height: 113px; opacity: 0.001; pointer-events: none; z-index: -1;
   }
-  #musicMenu {
+  #musicMenu, #sectorMenu {
     position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-    z-index: 35; width: min(420px, calc(100vw - 24px));
+    z-index: 35; width: min(440px, calc(100vw - 24px));
     padding: 12px 14px; border-radius: 14px;
-    background: rgba(5, 13, 28, 0.94); backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 184, 77, 0.55);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78), 0 0 28px rgba(255, 184, 77, 0.14);
-    display: none; flex-direction: column; gap: 7px;
+    background: rgba(5, 13, 28, 0.95); backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78), 0 0 28px rgba(0, 240, 255, 0.14);
+    display: none; flex-direction: column; gap: 6px;
   }
-  #musicMenu.open { display: flex; }
+  #musicMenu { border-color: rgba(255, 184, 77, 0.55); }
+  #musicMenu.open, #sectorMenu.open { display: flex; }
   .mm-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -247,6 +248,62 @@
     transition: background 0.15s, color 0.15s;
   }
   .l-receipts a:hover { background: rgba(0, 240, 255, 0.2); color: #ffffff; }
+
+  /* Deep-Dive Technical Drawer for Systems Geeks ([K] / SPECS button) */
+  #geekModal {
+    position: fixed; inset: 0; z-index: 80;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(2, 6, 15, 0.84); backdrop-filter: blur(14px);
+    padding: 20px;
+  }
+  #geekModal.open { display: flex; }
+  .gk-panel {
+    width: min(1040px, 100%); max-height: calc(100vh - 48px); overflow-y: auto;
+    padding: 24px 28px; border-radius: 18px;
+    background: rgba(5, 13, 28, 0.96);
+    border: 1.5px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 38px rgba(0, 240, 255, 0.14);
+    color: #d6ecff; user-select: text;
+  }
+  .gk-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.25); padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .gk-title { font: 900 20px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; color: #ffffff; }
+  .gk-title span { color: #00f0ff; }
+  .gk-close {
+    width: auto; min-height: 32px; padding: 6px 14px; border-radius: 8px;
+    font: 700 12px/1 "SF Mono", Menlo, monospace;
+    background: rgba(255, 107, 53, 0.2); color: #ffb488;
+    border: 1px solid rgba(255, 107, 53, 0.55);
+  }
+  .gk-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px;
+  }
+  @media (max-width: 780px) { .gk-grid { grid-template-columns: 1fr; } }
+  .gk-box {
+    padding: 14px 16px; border-radius: 12px;
+    background: rgba(3, 10, 22, 0.82); border: 1px solid rgba(0, 240, 255, 0.22);
+  }
+  .gk-box h3 {
+    font: 800 12px/1.2 "SF Mono", Menlo, monospace; color: #00ff88;
+    letter-spacing: 0.05em; margin-bottom: 8px; text-transform: uppercase;
+  }
+  .gk-box p, .gk-box li {
+    font: 500 12.5px/1.55 "SF Mono", Menlo, monospace; color: #bdd9f5;
+  }
+  .gk-box ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .gk-box code { color: #ffd480; background: rgba(255, 184, 77, 0.12); padding: 1px 5px; border-radius: 4px; }
+  .gk-table {
+    width: 100%; border-collapse: collapse; margin-top: 8px;
+    font: 600 11.5px/1.4 "SF Mono", Menlo, monospace;
+  }
+  .gk-table th, .gk-table td {
+    padding: 7px 9px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .gk-table th { color: #00f0ff; font-size: 10.5px; letter-spacing: 0.04em; }
+  .gk-table td.hi { color: #00ff88; font-weight: 800; }
+  .gk-table td.warn { color: #ffb84d; }
 </style>
 </head>
 <body>
@@ -257,23 +314,26 @@
   <a href="index.html" class="active">&#128663; MEGACITY</a>
   <a href="arena.html">&#9889; 3D ARENA</a>
   <a href="compare.html">&#129504; COMPARE</a>
-  <a href="#" id="viewToggle" class="nav-sky" title="Cycle 5 Flying Camera Views (V)">&#127909; VIEW: COCKPIT [V]</a>
-  <a href="#" id="skylineBtn" class="nav-sky" title="Climb Above the Megacity Skyline (G)">&#128640; ABOVE SKYLINE [G]</a>
+  <a href="#" id="sectorMenuBtn" class="nav-sky" title="Jump to Any of the 8 Sectors (Keys 1-8)">&#128205; SECTORS &#9662;</a>
   <a href="#" id="hwToggle" class="nav-tier">&#128202; HYBRID KV [B]</a>
+  <a href="#" id="movieBtn" class="nav-x" title="High-Detail Guided 3D Movie Flythrough Comparing Every Tier (P)">&#127916; MOVIE [P]</a>
+  <a href="#" id="geekBtn" class="nav-sky" title="Systems Architecture & Bare-Metal Technical Specs (K)">&#9881; SPECS [K]</a>
   <a href="#" id="musicToggle" class="nav-music" title="Select Blade Runner Soundtrack (M: Play/Pause, N: Next)">&#9835; MUSIC &#9662;</a>
-  <a href="https://x.com/JamesTervit/status/2130180063618277822" target="_blank" rel="noopener" class="nav-x">&#120143; POST</a>
-  <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GITHUB &#8599;</a>
 </nav>
-<div id="sectorBar" aria-label="Warp to Megacity Locations (Keys 1-8)">
-  <button type="button" data-sec="0">1:CANYON</button>
-  <button type="button" data-sec="1">2:ROBOTS</button>
-  <button type="button" data-sec="2">3:STARPORT</button>
-  <button type="button" data-sec="3">4:HELIX</button>
-  <button type="button" data-sec="4">5:MONOLITH</button>
-  <button type="button" data-sec="5">6:CLOUD SPIRE</button>
-  <button type="button" data-sec="6">7:ABOVE SKYLINE</button>
-  <button type="button" data-sec="7">8:ORBITAL RING</button>
+<div id="sectorMenu" role="menu" aria-label="Jump to Megacity Sectors">
+  <div class="mm-head" style="color:#7ef6ff">
+    <span>&#128205; 8 LIVE 3D MEGACITY SECTORS (KEYS 1-8)</span>
+  </div>
+  <button type="button" class="mm-track" data-sec-pick="0">1. Neon Canyon &bull; Animated Logo Billboards (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="1">2. Autonomous Robotics Plaza &bull; RoboTaxis &amp; Bots (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="2">3. SpaceX-Class Orbital Starport &bull; Starship Liftoff (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="3">4. TensorFold Helix Tower &amp; Ziggurat Citadel (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="4">5. Skyline 10M-Token Monolith &amp; Halo Ring (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="5">6. Cloud-Breaker Penthouse Spire &bull; 66m Deck (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="6">7. Above the Skyline Cloud Sea &bull; 108m Altitude (LIVE 3D)</button>
+  <button type="button" class="mm-track" data-sec-pick="7" style="background:rgba(0,240,255,0.16);color:#8cf6ff;border-color:rgba(0,240,255,0.55)">8. &#128640; Stratosphere Orbital Ring &amp; Shuttles (LIVE 3D)</button>
 </div>
+<div id="sectorBar" class="hidden" aria-hidden="true"></div>
 <div id="musicMenu" role="menu" aria-label="Blade Runner Soundtrack & Narration">
   <div class="mm-head">
     <span>&#9835; BLADE RUNNER AUDIO &amp; VOICE</span>
@@ -283,7 +343,8 @@
       <button type="button" class="mm-mini" id="mmVoToggle" style="background:rgba(0,255,136,0.16);color:#7effc0;border-color:rgba(0,255,136,0.45)">VO: ON</button>
     </div>
   </div>
-  <button type="button" class="mm-track" id="mmStartTour" style="background:rgba(0,240,255,0.14);color:#9ceeff;border-color:rgba(0,240,255,0.48);justify-content:center;font-weight:800">&#127897; START NARRATED 3-TIER TOUR [T]</button>
+  <button type="button" class="mm-track" id="mmStartTour" style="background:rgba(0,240,255,0.14);color:#9ceeff;border-color:rgba(0,240,255,0.48);justify-content:center;font-weight:800">&#127897; START NARRATED 4-STAGE TOUR [T]</button>
+  <button type="button" class="mm-track" id="mmTensorfoldVo" style="background:rgba(0,255,136,0.14);color:#7effc0;border-color:rgba(0,255,136,0.48);justify-content:center;font-weight:800">&#129504; TENSORFOLD HELIX &amp; IMPACT BRIEFING</button>
   <button type="button" class="mm-track" data-track="0">1. Blade Runner &bull; Main Theme (Vangelis)</button>
   <button type="button" class="mm-track" data-track="1">2. Blade Runner Suite &bull; Danish Nat&#39;l Symphony</button>
   <button type="button" class="mm-track" data-track="2">3. Time to Die (Revisited) &bull; Like Tears in Rain</button>
@@ -291,7 +352,7 @@
 <div id="yt-audio-host" aria-hidden="true"><div id="yt-player"></div></div>
 
 <div id="queueGate" role="dialog" aria-modal="true" aria-label="Session Queue">
-  <video id="queueVideo" src="media/preview-loop.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <video id="queueVideo" data-src="media/preview-loop.mp4" autoplay muted loop playsinline preload="none"></video>
   <div class="qg-scrim"></div>
   <div class="qg-card">
     <div class="qg-badge"><span class="qg-dot"></span>LIVE CAPACITY REACHED &bull; MAX 5 CONCURRENT SESSIONS</div>
@@ -330,11 +391,12 @@
   <div class="l-keys">
     <span><b>WASD</b> Steer</span>
     <span><b>MOUSE</b> Look</span>
-    <span><b>SPACE/CTRL</b> Climb to 165m</span>
+    <span><b>R</b> Weather (Rain/Snow/Dry)</span>
+    <span><b>J</b> Animated&harr;Real World</span>
     <span><b>G</b> Above Skyline</span>
     <span><b>V</b> 5 Fly Views</span>
-    <span><b>1-8</b> 8 Locations</span>
-    <span><b>B/C/E</b> Tier/Mood/Walk</span>
+    <span><b>1-8 / X</b> 10K+ Zones</span>
+    <span><b>K</b> Geek Specs</span>
   </div>
   <div class="l-receipts">
     <span>X RECEIPTS:</span>
@@ -342,6 +404,67 @@
     <a href="https://x.com/JamesTervit/status/2130313916014051552" target="_blank" rel="noopener">&#120143; 2. 0-GPU 230B Video &#8599;</a>
     <a href="https://x.com/JamesTervit/status/2130325422550249485" target="_blank" rel="noopener">&#120143; 3. Blackwell NVMe KV (35x) &#8599;</a>
     <a href="https://github.com/CG-8663/optane-kv-mtp" target="_blank" rel="noopener">GitHub &#8599;</a>
+  </div>
+</div>
+
+<div id="geekModal" role="dialog" aria-modal="true" aria-label="Technical Deep-Dive for Geeks">
+  <div class="gk-panel">
+    <div class="gk-head">
+      <div class="gk-title">&#9881; CHRONARA BARE-METAL ARCHITECTURE // <span>DEEP TECHNICAL SPECS FOR GEEKS</span></div>
+      <button type="button" class="gk-close" id="geekClose">CLOSE [ESC / K]</button>
+    </div>
+    <div class="gk-grid">
+      <div class="gk-box">
+        <h3>1. 0-GPU Origin &amp; Live Metal-Tier Overlays</h3>
+        <p>This entire Blade Runner world was authored first with <strong>ZERO GPUs</strong> on a single <code>&pound;256 (~$325)</code> 256 GiB Intel Optane PMem 200 DIMM, then upgraded layer-by-layer as a live hardware overlay across each metal tier:</p>
+        <ul>
+          <li><strong>Base Layer (0-GPU Optane DAX):</strong> Dell R750/R740-class server, 2&times; Xeon Gold 5318Y (96T), <code>621 GiB</code> DDR4 + <code>1&times; Optane PMem 200</code> (<code>1.07 &mu;s</code> DAX, <code>893K IOPS</code>), ASPEED BMC VGA only. Runs <code>230B MiniMax-M2.7 Q2_K (60.88 GiB)</code> natively.</li>
+          <li><strong>Overlay Tier 1 (Blackwell 96GB):</strong> NVIDIA RTX PRO 6000 Blackwell Max-Q (<code>96 GiB GDDR7</code>, SM120, <code>~1.8 TB/s</code>), <code>pp512 1,418.5 t/s</code>, <code>tg128 144.9 t/s</code> (<code>104&times;</code> decode).</li>
+          <li><strong>Overlay Tier 2 (3-Tier Hybrid KV):</strong> <code>80.3 GiB</code> VRAM (weights + <code>128K q8_0</code> unified KV) + <code>16 GiB</code> DDR5 RAM + Predator GM9 Gen5 NVMe (<code>--slot-save-path</code>).</li>
+        </ul>
+      </div>
+      <div class="gk-box">
+        <h3>2. Persistent 3-Tier KV-Cache &amp; DAX Math</h3>
+        <ul>
+          <li><strong>Optane DAX vs Gen5 NVMe:</strong> <code>1.07 &mu;s</code> vs <code>38.74 &mu;s</code> random 4K read = <code>36.2&times;</code> lower tail latency at <code>&pound;1/GiB</code> vs <code>&pound;70/GiB</code> HBM/GDDR7.</li>
+          <li><strong>Live 14.6K-Tok NVMe Restore:</strong> <code>1.98 GB</code> saved in <code>400 ms</code> (<code>4.94 GB/s</code>); erased &amp; restored in <code>258.4 ms</code> (<code>7.65 GB/s</code>) &rarr; <code>317.6 ms</code> TTFT vs <code>11.11 s</code> cold (<code>34.98&times;</code>), <code>53.6 ms</code> hot VRAM (<code>207.2&times;</code>).</li>
+          <li><strong>61.5K-Tok Stage Eviction &rarr; Restore:</strong> <code>1.16&ndash;1.18 s</code> full NVMe restore vs <code>88.99 s</code> cold prefill = <code>~76&times;</code> speedup at <code>99.9%</code> KV hit across <code>1.24M &rarr; 10M</code> tokens.</li>
+          <li><strong>Kernel Stack:</strong> <code>M1 PageStore</code> (<code>2.75M prop/s</code>, <code>0.50 &mu;s P50</code>) + <code>optane-kv-mtp</code> (<code>0.13 &mu;s io_uring</code>, <code>35&times;</code> faster than SSD).</li>
+        </ul>
+      </div>
+      <div class="gk-box">
+        <h3>3. WebGL2 SDF Raymarcher, Weather &amp; Morph</h3>
+        <ul>
+          <li><strong>4-Pass GLSL ES 3.00 Pipeline:</strong> <code>RGBA16F</code> primary raymarch (<code>64 &rarr; 160</code> SDF steps) &rarr; 48-step raytraced puddle reflection &rarr; 2-pass separable Gaussian bloom &rarr; ACES filmic tone-map.</li>
+          <li><strong>Zero-Distortion Glass &amp; Dynamic Weather:</strong> <code>dropOff = vec2(0.0)</code> eliminates windshield distortion during flight; 4-layer parallax shader morphs smoothly across <code>Rain &rarr; Swirling Neon Snow &rarr; Dry Starlit Night</code> with wet-puddle evaporation.</li>
+          <li><strong>100% Live 3D World (Zero 2D Stills):</strong> All 8 sectors—including the 60m 2-stage Starship &amp; Open-Lattice Mechazilla, sculpted Blade Runner Spinner, TensorFold Helix Tower, and counter-rotating Orbital Space Station Ring—render live in real-time WebGL2 with zero static photo overlays.</li>
+          <li><strong>Progressive 0-GPU Catch-Up:</strong> As <code>optane_nogpu_dax</code> advances toward <code>10M</code> tokens, Tier 0 dynamically unlocks higher internal resolution, march steps, reflections &amp; traffic density!</li>
+        </ul>
+      </div>
+      <div class="gk-box">
+        <h3>4. 10M-Token Divergence &amp; 5-Slot Edge Gate</h3>
+        <ul>
+          <li><strong>Local AI KV vs TensorFold:</strong> At 10M cumulative tokens, persistent KV preserves <code>40/40 (100%)</code> stage facts across restarts vs TensorFold sliding-window decay (<code>9/40</code> retained).</li>
+          <li><strong>Global 5-Session Limit:</strong> Cloudflare Pages Function <code>/api/slot</code> proxies to a strongly-consistent SQLite Durable Object (<code>chronara-optane-slots</code>) enforcing <code>MAX_SLOTS = 5</code>, FIFO waiting queue, <code>25s</code> heartbeat lease TTL, <code>navigator.sendBeacon</code> release, and looping <code>720p</code> MP4 preview.</li>
+          <li><strong>Live Telemetry Source:</strong> HUD polls <code>progression.json</code> every 20s for real counts across <code>LOCAL AI</code>, <code>TENSORFOLD</code>, <code>AGY</code>, and <code>0-GPU OPTANE DAX</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="gk-box">
+      <h3>5. Verified Real-Iron 30.05M-Token 4-Layer Matrix (230B MiniMax-M2.7 Q2_K &bull; 60.88 GiB)</h3>
+      <table class="gk-table">
+        <thead>
+          <tr><th>Layer / Host</th><th>Accelerator</th><th>Verified Tokens / Score</th><th>Prefill (pp)</th><th>Decode (tg)</th><th>KV Restore / Latency</th><th>Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Layer 1: 0-GPU Base (<code>homelon</code>)</td><td class="warn">0 GPUs (BMC VGA)</td><td class="hi">10,009,195 tok (99.7% DAX)</td><td>12.16 (pp64)</td><td>1.39 t/s</td><td class="hi">1.07 &mu;s DAX (36&times; vs Gen5)</td><td>&pound;256 (~$325)</td></tr>
+          <tr><td>Layer 2: Blackwell VRAM (<code>ai-build</code>)</td><td class="hi">RTX PRO 6000 96GB</td><td class="hi">10,035,401 tok (99.9% VRAM)</td><td class="hi">1,418.5 t/s</td><td class="hi">144.9 t/s (104&times;)</td><td class="hi">53.6 ms Hot (210 ms @ 61K)</td><td>~&pound;6,800 (~$8,600)</td></tr>
+          <tr><td>Layer 3: Hybrid 3-Tier KV (<code>ai-build</code>)</td><td class="hi">Blackwell + Gen5 NVMe</td><td class="hi">10,010,000 tok (40/40, 8/8)</td><td class="hi">99.9% KV Hit</td><td class="hi">130.8 t/s (64K)</td><td class="hi">258 ms (1.98 GB) / 1.15s (61K)</td><td>+Gen5 / Optane</td></tr>
+          <tr><td>Layer 4: TensorFold 1.4.0 (<code>m3-ultra</code>)</td><td class="warn">M3 Ultra (Folded Mem)</td><td class="warn">35/40 Folded (vs 9/40 v1.2.9)</td><td>Survives restart</td><td>2/20 leaks</td><td>0/8 rules (vs 8/8 KV)</td><td>Local MLX</td></tr>
+          <tr><td>Cloud Baseline (Colab A100)</td><td>A100-SXM4 40GB</td><td>60.88G Split (ngl 30)</td><td>13.7 / 76.7 t/s</td><td class="warn">6.92 t/s (20.9&times; slower)</td><td>Colab SSD 14.72 &mu;s (13.8&times;)</td><td>Cloud / hr</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -353,8 +476,14 @@
   const URL_SECTOR = params.get("sector"); // "1".."7"
   const URL_WALK = params.get("walk") === "1";
   const URL_QUEUE = params.get("queue") === "1";
-  const URL_CINEMA = params.get("cinema") === "1";
+  const URL_CINEMA_RAW = params.get("cinema");
+  const URL_CINEMA = URL_CINEMA_RAW !== null && URL_CINEMA_RAW !== "0" && URL_CINEMA_RAW !== "";
+  const URL_CINEMA_VAL = URL_CINEMA ? Math.max(0.0, Math.min(1.0, parseFloat(URL_CINEMA_RAW) || 1.0)) : 0.0;
   const URL_WARP = params.get("warp") === "1";
+  const URL_WEATHER = params.get("weather") || ""; // "rain" | "snow" | "dry" | ""
+  const URL_VIEW = params.get("view") || ""; // "cockpit_auto" | "chase" | "wingman" | "nose" | ""
+  const URL_SPECS = params.get("specs") === "1";
+  const URL_MOVIE = params.get("movie") === "1";
   const HEADLESS_REC = URL_MODE === "cockpit" || URL_MODE === "cinema" || URL_MODE === "interactive";
 
   // =========================================================================
@@ -377,7 +506,12 @@
       queueGate.classList.add("active");
       if (qgActive && info) qgActive.textContent = `${info.active || 5} / ${info.max || 5}`;
       if (qgPos && info) qgPos.textContent = `#${info.queue_pos || 1}`;
-      try { queueVideo && queueVideo.play().catch(() => {}); } catch (_) {}
+      try {
+        if (queueVideo && !queueVideo.getAttribute("src")) {
+          queueVideo.setAttribute("src", queueVideo.dataset.src || "media/preview-loop.mp4");
+        }
+        queueVideo && queueVideo.play().catch(() => {});
+      } catch (_) {}
     } else {
       queueGate.classList.remove("active");
       try { queueVideo && queueVideo.pause(); } catch (_) {}
@@ -622,25 +756,30 @@
   const VO_CLIPS = {
     intro: {
       src: "audio/vo-tour-intro.mp3",
-      sub: "Welcome aboard the Chronara Spinner — watching the live 3D engine transform across 0-GPU Optane, Blackwell 96GB & Hybrid KV.",
+      sub: "Built first with ZERO GPUs on 1x £256 Optane — now watch each bare-metal tier apply live as an upgrade overlay.",
     },
     0: {
       src: "audio/vo-tier0-optane.mp3",
-      sub: "TIER 0 (0-GPU OPTANE): Low-VRAM framebuffer, 64 steps, reflections off — 230B MiniMax-M2.7 on 1x £256 Optane DIMM (1.07 µs).",
+      sub: "BASE LAYER (0-GPU OPTANE): Created with ZERO GPUs & 0 VRAM on £256 Optane DAX (1.07 µs) — progressively catching up to GPU detail.",
     },
     1: {
       src: "audio/vo-tier1-blackwell.mp3",
-      sub: "TIER 1 (BLACKWELL 96GB): Native Retina (~19x pixels), 160 steps, raytraced wet reflections — 145 tok/s (104x decode speedup).",
+      sub: "METAL OVERLAY 1 (BLACKWELL 96GB): Live GPU overlay unlocks native Retina (~19x pixels), 160 steps, raytraced wet/snow reflections & 145 tok/s.",
     },
     2: {
       src: "audio/vo-tier2-hybrid.mp3",
-      sub: "TIER 2 (HYBRID KV STACK): Blackwell Ultra + Gen5 NVMe/Optane 3D KV highways — 1.98 GB restored in 258 ms (35x TTFT, 207x hot).",
+      sub: "METAL OVERLAY 2 (HYBRID 3-TIER KV): Full Blackwell + Gen5 NVMe/Optane KV — 1.98 GB restored in 258 ms (35x TTFT, 76x @ 61K) scaling to 10M tokens.",
+    },
+    tensorfold: {
+      src: "audio/vo-tensorfold.mp3",
+      sub: "SECTOR 4 // TENSORFOLD LIVING WEIGHTS IMPACT: 54m 3D Helical Neural Tower & 1.4.0 Folded Memory (35/40 recall in 62.5s, 0 overwrites) uniting with 1.07 µs Optane KV.",
     },
   };
   let voEnabled = true, voAudio = null, voSpeaking = false, voSubText = "", tourActive = false, tourStepTimer = null;
   let ytCurVol = 62, ytTargetVol = 62;
   const mmVoToggle = document.getElementById("mmVoToggle");
   const mmStartTour = document.getElementById("mmStartTour");
+  const mmTensorfoldVo = document.getElementById("mmTensorfoldVo");
 
   // Smooth volume ducking on the Blade Runner soundtrack whenever narration speaks!
   setInterval(() => {
@@ -658,7 +797,7 @@
       mmVoToggle.style.opacity = voEnabled ? "1" : "0.55";
     }
     if (mmStartTour) {
-      mmStartTour.innerHTML = tourActive ? "&#9209; STOP NARRATED 3-TIER TOUR [T]" : "&#127897; START NARRATED 3-TIER TOUR [T]";
+      mmStartTour.innerHTML = tourActive ? "&#9209; STOP NARRATED 4-STAGE TOUR [T]" : "&#127897; START NARRATED 4-STAGE TOUR [T]";
     }
   }
   function stopNarration(cancelTour = true) {
@@ -714,7 +853,7 @@
     mode = "cockpit_auto"; cockpitOn = true;
     launcher.classList.add("hidden");
     musicMenu && musicMenu.classList.remove("open");
-    showHudToast("🎙 NARRATED 3-TIER HARDWARE TOUR STARTED");
+    showHudToast("🎙 NARRATED 4-STAGE HARDWARE + TENSORFOLD TOUR STARTED");
 
     const runStep = (idx) => {
       if (!tourActive) return;
@@ -730,13 +869,32 @@
           if (!tourActive) return;
           tourStepTimer = setTimeout(() => runStep(idx + 1), 900);
         });
+      } else if (idx === 3) {
+        // Warp directly in front of Sector 4's 54m 3D TensorFold Helical Neural Tower & narrate its impact!
+        jumpToDistrict(3);
+        playVoClip("tensorfold", () => {
+          if (!tourActive) return;
+          tourStepTimer = setTimeout(() => runStep(4), 900);
+        });
       } else {
         tourActive = false;
         syncVoUI();
-        showHudToast("🎙 TOUR COMPLETE — PRESS [B] ANYTIME TO COMPARE");
+        showHudToast("🎙 TOUR COMPLETE — PRESS [B] FOR TIERS OR [4] FOR TENSORFOLD TOWER");
       }
     };
     runStep(-1);
+  }
+  if (mmTensorfoldVo) {
+    mmTensorfoldVo.addEventListener("click", e => {
+      e.stopPropagation();
+      voEnabled = true;
+      ensureAudio();
+      startBladeRunnerMusic(false);
+      launcher.classList.add("hidden");
+      musicMenu && musicMenu.classList.remove("open");
+      jumpToDistrict(3);
+      playVoClip("tensorfold");
+    });
   }
   if (mmVoToggle) {
     mmVoToggle.addEventListener("click", e => {
@@ -830,6 +988,59 @@
   function canyonCenterDeriv(z) {
     return Math.cos(z * 0.019) * 14.0 * 0.019 - Math.sin(z * 0.0085) * 8.0 * 0.0085;
   }
+  function fractJS(x) { return x - Math.floor(x); }
+  function hash11JS(p) {
+    p = fractJS(p * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return fractJS(p);
+  }
+  function enforceSolidClearance(pos) {
+    const cx = canyonCenter(pos.z);
+    let bx = pos.x - cx;
+    const zm = ((pos.z % 3040) + 3040) % 3040;
+    const sec = Math.min(7, Math.floor(zm / 380));
+    const widePlaza = (sec >= 1 && sec <= 3) || sec >= 5;
+    const maxWallBx = (pos.y > 76.0) ? 48.0 : (widePlaza ? 18.0 : 5.8);
+    if (Math.abs(bx) > maxWallBx) bx = Math.sign(bx) * maxWallBx;
+
+    const obstacles = [];
+    if (sec === 2 && pos.y < 52.0) {
+      obstacles.push({ ox: -10.5, oz: 980.0, r: 5.2 }, { ox: -18.9, oz: 980.0, r: 3.6 }, { ox: 12.0, oz: 996.0, r: 4.5 });
+    } else if (sec === 3 && pos.y < 58.0) {
+      obstacles.push({ ox: 13.8, oz: 1330.0, r: 11.4 });
+    } else if (sec === 4 && pos.y < 52.0) {
+      obstacles.push({ ox: -9.2, oz: 1710.0, r: 4.0 });
+    } else if (sec === 5 && pos.y < 112.0) {
+      obstacles.push({ ox: 15.5, oz: 2090.0, r: 12.6 });
+    } else if (sec === 7 && pos.y < 178.0) {
+      obstacles.push({ ox: 18.0, oz: 2892.0, r: 4.0 });
+    }
+    for (const o of obstacles) {
+      const dx = bx - o.ox, dz = zm - o.oz;
+      const d = Math.hypot(dx, dz);
+      if (d < o.r) {
+        const push = (o.r - d) + 0.35;
+        const nx = (d > 0.05) ? (dx / d) : -Math.sign(o.ox || 1);
+        bx += nx * push;
+      }
+    }
+    if (sec === 0 || sec === 4) {
+      const archPeriod = 48.0;
+      const archId = Math.floor((pos.z + archPeriod * 0.5) / archPeriod);
+      const az = ((pos.z + archPeriod * 0.5) % archPeriod + archPeriod) % archPeriod - archPeriod * 0.5;
+      const archH = 24.0 + hash11JS(archId * 3.7) * 12.0;
+      if (Math.abs(az) < 3.0 && Math.abs(pos.y - archH) < 2.2) {
+        pos.y = (pos.y < archH) ? (archH - 2.3) : (archH + 2.3);
+      }
+    }
+    const trackX = (sec === 1 || sec === 2) ? 14.8 : 8.6;
+    if (Math.abs(Math.abs(bx) - trackX) < 1.3 && Math.abs(pos.y - 9.8) < 1.2) {
+      bx -= Math.sign(bx || 1) * 1.4;
+    }
+    pos.x = cx + bx;
+    pos.y = Math.max(mode === "walk" ? 1.75 : 3.4, pos.y);
+  }
 
   // =========================================================================
   // 3. WEBGL2 MULTI-PASS CINEMATIC MEGACITY + WINDSHIELD RAIN SHADERS
@@ -856,8 +1067,10 @@
   uniform float uFovScale;
   uniform float uMoodMix;
   uniform float uRainIntensity;
+  uniform float uWeather;
   uniform float uCockpitOn;
   uniform float uTier;
+  uniform float uDetail;
   uniform int uMaxSteps;
   uniform int uReflSteps;
   uniform int uTrafficLanes;
@@ -908,6 +1121,14 @@
     float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
     return length(pa - ba * h) - r;
   }
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+  float sdCylY(vec3 p, float r, float hMin, float hMax) {
+    vec2 d = vec2(length(p.xz) - r, max(hMin - p.y, p.y - hMax));
+    return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+  }
 
   vec2 mapCity(vec3 p, out vec4 cellInfo) {
     cellInfo = vec4(0.0);
@@ -926,24 +1147,27 @@
     vec2 local = mod(qxz + cellSize * 0.5, cellSize) - cellSize * 0.5;
 
     float sideDist = abs(id.x);
-    float minTowerSide = ((sector > 0.5 && sector < 3.5) || sector > 4.5) ? 1.5 : 0.5;
-    if (sideDist >= minTowerSide) {
+    // Test WHOLE CELL CENTER (id.y * cellSize) so buildings are NEVER sliced across a cell boundary!
+    float cellZMod = mod(id.y * cellSize, 3040.0);
+    bool inStarportBay = (sideDist < 2.5 && abs(cellZMod - 1055.0) < 75.0) || (sideDist < 1.5 && abs(cellZMod - 1055.0) < 105.0);
+    bool inOpenPlaza = inStarportBay || ((sideDist < 1.5) && (abs(cellZMod - 1330.0) < 52.0 || abs(cellZMod - 2090.0) < 52.0));
+    if (sideDist >= 0.5 && !inOpenPlaza) {
       vec2 rnd = hash22(id + 17.3);
       float r3 = hash12(id * 1.91 + 4.2);
       float rimBoost = (sideDist < 1.5) ? 1.15 : (sideDist < 2.5 ? 1.48 : 1.78);
-      float skyBoost = (sector > 5.5) ? 0.56 : 1.0;
+      float skyBoost = (sector > 6.5) ? 0.28 : ((sector > 5.5) ? 0.44 : 1.0);
       float baseH = (20.0 + pow(rnd.x, 1.3) * 58.0) * rimBoost * skyBoost;
-      float w = 4.1 + rnd.y * 2.1, d = 4.1 + r3 * 2.1;
-      vec2 off = (hash22(id + 91.1) - 0.5) * 1.5;
+      float w = 3.9 + rnd.y * 1.9, d = 3.9 + r3 * 1.9;
+      vec2 off = (hash22(id + 91.1) - 0.5) * 1.3;
       vec3 bp = vec3(local.x - off.x, p.y, local.y - off.y);
 
       float dTower;
       if (sector > 2.5 && sector < 3.5 && sideDist < 2.5) {
-        // Sector 3: Monumental Blade Runner Tyrell / Optane stepped ziggurat mega-citadels!
-        float zH = 68.0 + rnd.x * 26.0;
-        float t1 = sdBox(bp - vec3(0.0, zH * 0.25, 0.0), vec3(w * 1.18, zH * 0.25, d * 1.18));
-        float t2 = sdBox(bp - vec3(0.0, zH * 0.55, 0.0), vec3(w * 0.84, zH * 0.22, d * 0.84));
-        float t3 = sdBox(bp - vec3(0.0, zH * 0.84, 0.0), vec3(w * 0.48, zH * 0.18, d * 0.48));
+        // Sector 4: Clean stepped ziggurat mega-citadels strictly within cell bounds (w*0.98 + |off| <= 6.35 < 7.5!)
+        float zH = 64.0 + rnd.x * 24.0;
+        float t1 = sdBox(bp - vec3(0.0, zH * 0.25, 0.0), vec3(w * 0.98, zH * 0.25, d * 0.98));
+        float t2 = sdBox(bp - vec3(0.0, zH * 0.55, 0.0), vec3(w * 0.72, zH * 0.22, d * 0.72));
+        float t3 = sdBox(bp - vec3(0.0, zH * 0.84, 0.0), vec3(w * 0.44, zH * 0.18, d * 0.44));
         dTower = min(min(t1, t2), t3);
       } else {
         float d1 = sdBox(bp - vec3(0.0, baseH * 0.5, 0.0), vec3(w, baseH * 0.5, d));
@@ -951,7 +1175,7 @@
         float d2 = sdBox(bp - vec3(0.0, h2 * 0.5, 0.0), vec3(w * 0.66, h2 * 0.5, d * 0.66));
         dTower = min(d1, d2);
         if (sideDist < 1.5 && p.y < 6.5) {
-          dTower = min(dTower, sdBox(bp - vec3(0.0, 4.2, 0.0), vec3(w + 0.55, 0.28, d + 0.45)));
+          dTower = min(dTower, sdBox(bp - vec3(0.0, 4.2, 0.0), vec3(w + 0.45, 0.28, d + 0.40)));
         }
         if (rnd.x > 0.36) {
           float h3 = h2 + 4.8 + rnd.y * 8.5;
@@ -960,6 +1184,10 @@
         }
       }
       if (dTower < res.x) { res = vec2(dTower, 1.0); cellInfo = vec4(id, baseH, r3); }
+    } else if (inOpenPlaza && p.y < 112.0) {
+      // Safe fixed step cap inside open plazas (2.15 * 0.46 = 0.99m < 1.05m cell wall clearance):
+      // ZERO raymarch overshoot shards AND zero wasted steps hugging cell walls!
+      res.x = min(res.x, 2.15);
     }
 
     // Autonomous Cyber-RoboTaxis gliding along smart street lanes (Sector 0 & Sector 1 Plaza!)
@@ -997,105 +1225,184 @@
       if (dBot < res.x) { res = vec2(dBot, 6.0); cellInfo = vec4(botId, rp.y, rp.z * side, rp.x); }
     }
 
-    // Sector 2 (zMod = 760..1140): SpaceX-Style Orbital Starport — Reusable Starship + Mechazilla Catch Tower + Live Liftoff!
+    // Sector 2 (zMod = 760..1140): HIGH-DETAIL 68m 2-Stage SpaceX-Class Starship + Super Heavy + Open-Lattice Mechazilla!
     if (sector > 1.5 && sector < 2.5) {
-      vec3 sp = vec3(bx, p.y, zMod - 980.0);
-      // Launch Pad pedestal ring
-      float dPad = max(length(sp.xz) - 11.5, abs(sp.y - 0.7) - 0.7);
-      // 46m Reusable Stainless-Steel Orbital Starship on Pad A
-      float noseT = clamp((sp.y - 34.0) / 13.0, 0.0, 1.0);
-      float shipR = mix(3.2, 0.15, noseT);
-      float dShip = max(length(sp.xz) - shipR, max(sp.y - 47.0, 1.4 - sp.y)) * 0.72;
-      // Forward & aft aero flaps
-      float dFlapA = sdBox(vec3(abs(sp.x) - 3.6, sp.y - 6.5, sp.z), vec3(1.1, 4.2, 0.28));
-      float dFlapF = sdBox(vec3(abs(sp.x) - 2.3, sp.y - 37.0, sp.z), vec3(0.8, 2.4, 0.22));
-      // Mechazilla Steel Catch Tower & Chopstick Arms
-      vec3 tp = sp - vec3(-9.4, 0.0, 0.0);
-      float dTowerSteel = sdBox(tp - vec3(0.0, 27.0, 0.0), vec3(2.1, 27.0, 2.1));
-      float dArms = sdBox(sp - vec3(-4.2, 33.5, 0.0), vec3(4.8, 0.75, 2.9));
-      // Pad B: Animated Reusable Starship launching upward on a 24s orbital ascent cycle (live ignition right on arrival!)
+      vec3 sp = vec3(bx + 9.5, p.y, zMod - 1048.0);
+      // 1. Raised Orbital Launch Mount (OLM) ring + 4 exact Cartesian flame-trench piers
+      float dOlmRing = max(abs(length(sp.xz) - 5.6) - 1.45, abs(sp.y - 3.0) - 0.95);
+      float dOlmLegs = sdBox(vec3(abs(sp.x) - 4.1, sp.y - 1.5, abs(sp.z) - 4.1), vec3(0.90, 1.55, 0.90));
+      float dPadDeck = max(length(sp.xz) - 13.0, abs(sp.y - 0.40) - 0.40);
+
+      // 2. Super Heavy Booster (y = 3.5..37.0) + Hot-Stage Interstage + 4 Waffle Grid Fins + Smooth Cosine-Ogive Starship (38..67m)!
+      float dBooster = sdCylY(sp, 3.95, 3.5, 37.0);
+      float dSkirt = sdCylY(sp, 3.60, 2.2, 3.7);
+      float dHotStage = sdCylY(sp, 3.82, 36.8, 39.0);
+      // Vertical LOX/CH4 avionics raceway spine
+      float dRaceway = sdBox(sp - vec3(0.0, 30.0, -3.92), vec3(0.42, 24.5, 0.38)) - 0.06;
+      // 4 Titanium Waffle Grid Fins cantilevered around booster top (y = 35.0)
+      vec3 gfp = vec3(abs(sp.x), sp.y - 35.0, abs(sp.z));
+      float dGridFins = min(
+        sdBox(gfp - vec3(4.95, 0.0, 0.0), vec3(1.25, 0.78, 0.28)),
+        sdBox(gfp - vec3(0.0, 0.0, 4.95), vec3(0.28, 0.78, 1.25))
+      );
+      // Smooth aerodynamic cosine-ogive Starship Upper Stage (zero polygon facets!)
+      float noseT = clamp((sp.y - 51.0) / 16.0, 0.0, 1.0);
+      float shipR = 3.92 * pow(max(0.001, cos(noseT * 1.565)), 0.74);
+      float dUpper = max(length(sp.xz) - shipR, max(sp.y - 67.0, 38.8 - sp.y)) * 0.62;
+      // Sculpted beveled aft & forward aero flaps
+      float dAftFlap = sdBox(vec3(abs(sp.x) - 4.48, sp.y - 43.5, sp.z - 0.15), vec3(1.38, 4.0, 0.26)) - 0.08;
+      float dFwdFlap = sdBox(vec3(abs(sp.x) - 3.00, sp.y - 57.5, sp.z - 0.10), vec3(1.02, 2.4, 0.20)) - 0.06;
+      float dShip = min(min(min(dBooster, dSkirt), min(dHotStage, min(dGridFins, dRaceway))), min(dUpper, min(dAftFlap, dFwdFlap)));
+
+      // 3. Open-Lattice Steel Mechazilla Catch Tower (4 corner box-columns + horizontal truss decks + dual Chopsticks!)
+      vec3 tp = sp - vec3(-9.8, 0.0, 0.0);
+      float dCols = max(sdBox(vec3(abs(tp.x) - 2.35, tp.y - 35.0, abs(tp.z) - 2.35), vec3(0.40, 35.0, 0.40)), tp.y - 70.0);
+      float trussY = mod(tp.y + 2.4, 4.8) - 2.4;
+      float dRingsT = max(min(
+        sdBox(vec3(abs(tp.x) - 2.35, trussY, tp.z), vec3(0.25, 0.25, 2.45)),
+        sdBox(vec3(tp.x, trussY, abs(tp.z) - 2.35), vec3(2.45, 0.25, 0.25))
+      ), max(tp.y - 69.5, 1.0 - tp.y));
+      // Articulated Dual Chopstick Catch Arms + Carriage + Quick-Disconnect (QD) Umbilical Arm
+      float dCarriage = sdBox(tp - vec3(2.2, 41.2, 0.0), vec3(1.4, 2.1, 2.9));
+      float dChopsticks = sdBox(vec3(sp.x + 3.9, sp.y - 41.2, abs(sp.z) - 4.15), vec3(5.2, 0.48, 0.48)) - 0.06;
+      float dQdArm = sdBox(sp - vec3(-5.4, 30.2, 1.9), vec3(4.1, 0.36, 0.36));
+      float dMechazilla = min(min(dCols, dRingsT), min(dCarriage, min(dChopsticks, dQdArm)));
+
+      // 4. Pad B: Live Ascending Ogive Starship on 24s liftoff cycle (left side of Starport Bay!)
       float lCycle = mod(uTime + 6.8, 24.0);
       float liftY = (lCycle > 6.0) ? pow(lCycle - 6.0, 2.05) * 0.45 : 0.0;
-      vec3 lp2 = sp - vec3(12.2, liftY, 16.0);
-      float n2 = clamp((lp2.y - 30.0) / 11.0, 0.0, 1.0);
-      float dShip2 = max(length(lp2.xz) - mix(2.7, 0.12, n2), max(lp2.y - 41.0, 1.2 - lp2.y)) * 0.72;
-      float dStarport = min(min(dPad, min(dShip, min(dFlapA, dFlapF))), min(min(dTowerSteel, dArms), dShip2));
+      vec3 lp2 = vec3(bx - 10.5, p.y - liftY, zMod - 1072.0);
+      float n2 = clamp((lp2.y - 33.0) / 14.5, 0.0, 1.0);
+      float r2 = 3.25 * pow(max(0.001, cos(n2 * 1.565)), 0.74);
+      float dShip2 = max(length(lp2.xz) - r2, max(lp2.y - 47.5, 1.5 - lp2.y)) * 0.62;
+      dShip2 = min(dShip2, sdBox(vec3(abs(lp2.x) - 3.60, lp2.y - 7.4, lp2.z), vec3(1.08, 3.5, 0.22)) - 0.06);
+      dShip2 = min(dShip2, sdBox(vec3(abs(lp2.x) - 2.48, lp2.y - 38.5, lp2.z), vec3(0.82, 2.1, 0.18)) - 0.05);
+
+      float dStarport = min(min(min(dPadDeck, dOlmRing), dOlmLegs), min(min(dShip, dMechazilla), dShip2));
       if (dStarport < res.x) { res = vec2(dStarport, 7.0); cellInfo = vec4(sp.x, sp.y, sp.z, liftY); }
     }
 
-    // Sector 3 (zMod = 1140..1520): Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER right in the plaza center!
+    // Sector 3 (zMod = 1140..1520): Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER alongside the avenue (zero clipping!)
     if (sector > 2.5 && sector < 3.5) {
-      vec3 hp = vec3(bx, p.y, zMod - 1330.0);
-      // Central glowing transformer spine
-      float dSpine = max(length(hp.xz) - 1.45, max(hp.y - 54.0, 0.0 - hp.y));
-      // Stacked transformer layer rings every 4.2m along the spine
+      vec3 hp = vec3(bx - 13.8, p.y, zMod - 1330.0);
+      float dSpine = max(length(hp.xz) - 1.35, max(hp.y - 54.0, 0.0 - hp.y));
       float ringY = mod(hp.y + 2.1, 4.2) - 2.1;
-      float dRings = max(abs(length(vec2(length(hp.xz) - 7.6, ringY))) - 0.34, max(hp.y - 52.0, 2.0 - hp.y));
-      // Dual twisting 3D Living-Weights Helix Strands (MOE_R = 10.4m winding up the entire 54m tower!)
+      float dRings = max(abs(length(vec2(length(hp.xz) - 6.8, ringY))) - 0.34, max(hp.y - 52.0, 2.0 - hp.y));
       float ang = hp.y * 0.28 + uTime * 0.72;
-      vec2 h1 = vec2(cos(ang), sin(ang)) * 10.4;
+      vec2 h1 = vec2(cos(ang), sin(ang)) * 9.2;
       vec2 h2 = -h1;
-      float dHelix1 = max(length(hp.xz - h1) - 1.15, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
-      float dHelix2 = max(length(hp.xz - h2) - 1.15, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
-      // Glowing base pedestal ring
-      float dBase = max(length(hp.xz) - 12.2, abs(hp.y - 0.8) - 0.8);
+      float dHelix1 = max(length(hp.xz - h1) - 1.05, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
+      float dHelix2 = max(length(hp.xz - h2) - 1.05, max(hp.y - 53.0, 1.0 - hp.y)) * 0.65;
+      float dBase = max(length(hp.xz) - 10.6, abs(hp.y - 0.8) - 0.8);
       float dTF = min(min(dSpine, dRings), min(dBase, min(dHelix1, dHelix2)));
       if (dTF < res.x) { res = vec2(dTF, 8.0); cellInfo = vec4(hp.x, hp.y, hp.z, length(hp.xz)); }
     }
 
-    // Sector 4 (zMod = 1520..1900): Skyline Observatory & Glowing 1,000,000-Token Monolith Spire!
+    // Sector 4 (zMod = 1520..1900): Skyline Observatory & Glowing 10M-Token Monolith Spire beside the avenue!
     if (sector > 3.5 && sector < 4.5) {
-      vec3 mp = vec3(bx, p.y, zMod - 1710.0);
-      float dMono = sdBox(mp - vec3(0.0, 24.0, 0.0), vec3(2.8, 24.0, 2.8));
-      float dRing = abs(length(vec2(length(mp.xz) - 18.0, mp.y - 26.0))) - 0.65;
+      vec3 mp = vec3(bx + 9.2, p.y, zMod - 1710.0);
+      float dMono = sdBox(mp - vec3(0.0, 24.0, 0.0), vec3(2.4, 24.0, 2.4));
+      float dRing = abs(length(vec2(length(vec2(bx, zMod - 1710.0)) - 20.0, p.y - 28.0))) - 0.65;
       float dObs = min(dMono, dRing);
       if (dObs < res.x) { res = vec2(dObs, 7.0); cellInfo = vec4(mp.x, mp.y, mp.z, -1.0); }
     }
 
-    // Sector 5 (zMod = 1900..2280): Cloud-Breaker Penthouse Spire piercing the 66m Cloud Deck!
+    // Sector 5 (zMod = 1900..2280): Cloud-Breaker Penthouse Spire framed off-center beside the climb!
     if (sector > 4.5 && sector < 5.5) {
-      vec3 cp = vec3(bx, p.y, zMod - 2090.0);
-      float dCore = sdBox(cp - vec3(0.0, 52.0, 0.0), vec3(4.6, 52.0, 4.6));
-      float dCrown = sdBox(cp - vec3(0.0, 96.0, 0.0), vec3(2.2, 14.0, 2.2));
-      float dDeck1 = abs(length(vec2(length(cp.xz) - 14.5, cp.y - 48.0))) - 0.72;
-      float dDeck2 = abs(length(vec2(length(cp.xz) - 11.5, cp.y - 74.0))) - 0.68;
+      vec3 cp = vec3(bx - 15.5, p.y, zMod - 2090.0);
+      float dCore = sdBox(cp - vec3(0.0, 52.0, 0.0), vec3(4.2, 52.0, 4.2));
+      float dCrown = sdBox(cp - vec3(0.0, 96.0, 0.0), vec3(2.0, 14.0, 2.0));
+      float dDeck1 = abs(length(vec2(length(cp.xz) - 11.5, cp.y - 48.0))) - 0.68;
+      float dDeck2 = abs(length(vec2(length(cp.xz) - 9.2, cp.y - 74.0))) - 0.62;
       float dSpire = min(min(dCore, dCrown), min(dDeck1, dDeck2));
       if (dSpire < res.x) { res = vec2(dSpire, 7.0); cellInfo = vec4(cp.x, cp.y, cp.z, -2.0); }
     }
 
-    // Sector 7 (zMod = 2660..3040): Stratosphere Orbital Ring Gate high above the megacity skyline!
+    // Sector 7 (zMod = 2660..3040): LIVE MOVING 3D STRATOSPHERE ORBITAL SPACE STATION RING + DOCKING SHUTTLES!
     if (sector > 6.5) {
-      vec3 op = vec3(bx, p.y, zMod - 2850.0);
-      // Giant vertical orbital transit ring perpendicular to flight path at y = 126m!
-      float dGate = abs(length(vec2(length(vec2(op.x, op.y - 126.0)) - 34.0, op.z))) - 1.35;
-      float dGate2 = abs(length(vec2(length(vec2(op.x, op.y - 126.0)) - 27.0, op.z - 22.0))) - 0.85;
-      float dTether = max(length(op.xz - vec2(0.0, 42.0)) - 1.8, max(op.y - 175.0, 0.0 - op.y));
-      float dOrb = min(min(dGate, dGate2), dTether);
-      if (dOrb < res.x) { res = vec2(dOrb, 8.0); cellInfo = vec4(op.x, op.y, op.z, 11.0); }
+      vec3 op = vec3(bx, p.y - 134.0, zMod - 2912.0);
+      // Counter-rotating Outer Solar-Truss Ring (r = 28m) & Inner Pressurized Habitat Ring (r = 18.5m) + Fore Portal Ring (r = 12.5m)
+      float rot1 = uTime * 0.22;
+      float c1 = cos(rot1), s1 = sin(rot1);
+      vec2 r1xy = vec2(op.x * c1 - op.y * s1, op.x * s1 + op.y * c1);
+      float rot2 = -uTime * 0.30;
+      float c2 = cos(rot2), s2 = sin(rot2);
+      vec2 r2xy = vec2(op.x * c2 - op.y * s2, op.x * s2 + op.y * c2);
+      float dOuterRing = abs(length(vec2(length(r1xy) - 28.0, op.z))) - 1.95;
+      float dInnerRing = abs(length(vec2(length(r2xy) - 18.5, op.z - 22.0))) - 1.65;
+      float dGateRing  = abs(length(vec2(length(op.xy) - 12.5, op.z + 20.0))) - 1.15;
+      // 4 Exact Cartesian Radial Spoke Bridges connecting outer solar truss to habitat deck!
+      float dSpokeH = sdBox(vec3(r1xy.x, r1xy.y, op.z - 11.0), vec3(27.5, 1.25, 11.5));
+      float dSpokeV = sdBox(vec3(r1xy.x, r1xy.y, op.z - 11.0), vec3(1.25, 27.5, 11.5));
+      float dSpokes = max(min(dSpokeH, dSpokeV), 17.5 - length(r1xy));
+      // Orbital Space-Elevator Tether rising into space beside the station
+      float dTether = max(length(vec2(op.x - 28.0, op.z - 40.0)) - 2.2, max(p.y - 210.0, 0.0 - p.y));
+      // 2 Live 3D Orbital Shuttles gliding continuously through the station ring corridor!
+      float shZ = mod(op.z - uTime * 28.0 + 75.0, 150.0) - 75.0;
+      vec3 shP = vec3(op.x - 8.5, op.y + 3.2, shZ);
+      float dShuttle = smin(
+        sdBox(shP, vec3(1.10, 0.54, 5.1)) - 0.28,
+        sdBox(shP - vec3(0.0, -0.08, -0.6), vec3(4.3, 0.15, 1.8)) - 0.08,
+        0.22
+      );
+      float shZ2 = mod(op.z + uTime * 22.0 + 55.0, 150.0) - 75.0;
+      vec3 shP2 = vec3(op.x + 9.0, op.y - 4.2, shZ2);
+      float dShuttle2 = smin(
+        sdBox(shP2, vec3(1.00, 0.48, 4.4)) - 0.24,
+        sdBox(shP2 - vec3(0.0, -0.06, 0.5), vec3(3.6, 0.13, 1.6)) - 0.07,
+        0.20
+      );
+      float dOrb = min(min(min(dOuterRing, dInnerRing), min(dGateRing, dSpokes)), min(dTether, min(dShuttle, dShuttle2)));
+      if (dOrb < res.x) { res = vec2(dOrb, 8.0); cellInfo = vec4(op.x, p.y, op.z, 11.0); }
     }
 
-    // Visible 3D Blade Runner Flying Spinner Car (rendered in Chase Cam & Wingman Orbit views!)
+    // HERO-DETAIL FUTURISTIC BLADE RUNNER FLYING CAR (SPINNER) — Low-slung wasp-waist carbon hypercar,
+    // fighter-jet teardrop smoked canopy, split front hover-shroud pods, swept twin tail-fins & twin plasma afterburners!
     if (uShowCar > 0.5) {
       vec3 dc = p - uCarPos;
-      if (dot(dc, dc) < 36.0) {
+      if (dot(dc, dc) < 42.0) {
         vec3 cp = vec3(dot(dc, uCarRight), dot(dc, uCarUp), dot(dc, uCarFwd));
-        float chassis = sdBox(cp - vec3(0.0, 0.0, 0.0), vec3(1.18, 0.34, 2.35)) - 0.14;
-        float nose = sdBox(cp - vec3(0.0, -0.06, 1.55), vec3(0.86, 0.22, 1.05)) - 0.10;
-        float canopy = sdBox(cp - vec3(0.0, 0.42, 0.12), vec3(0.76, 0.28, 1.18)) - 0.14;
-        float podF = sdBox(vec3(abs(cp.x) - 1.38, cp.y - 0.02, cp.z - 1.15), vec3(0.32, 0.26, 0.72)) - 0.08;
-        float podR = sdBox(vec3(abs(cp.x) - 1.46, cp.y + 0.04, cp.z + 1.35), vec3(0.38, 0.30, 0.86)) - 0.08;
-        float fin = sdBox(vec3(abs(cp.x) - 1.24, cp.y - 0.28, cp.z + 1.78), vec3(0.08, 0.34, 0.55));
-        float dCar = min(min(min(chassis, nose), canopy), min(min(podF, podR), fin));
+        // Sleek tapered aerodynamic supercar fuselage (longer 5.3m, low sculpted waist, aggressive nose taper!)
+        float noseTaper = clamp(1.0 - max(0.0, cp.z - 0.25) * 0.21, 0.44, 1.0);
+        float waist = 1.0 - 0.12 * exp(-cp.z * cp.z * 0.9);
+        float hull = sdBox(vec3(cp.x / (noseTaper * waist), cp.y + 0.04, cp.z), vec3(0.90, 0.21, 2.58)) - 0.12;
+        // Aggressive split twin-fang front aero splitter & sculpted upper nose spine
+        float noseBlade = sdBox(cp - vec3(0.0, -0.14, 2.02), vec3(0.78, 0.065, 0.86)) - 0.05;
+        float rearDeck = sdBox(cp - vec3(0.0, 0.14, -1.62), vec3(0.76, 0.11, 0.98)) - 0.08;
+        // Sloped fighter-jet fastback teardrop smoked-glass canopy
+        float canTaper = clamp(1.0 - max(0.0, cp.z - 0.25) * 0.28, 0.42, 1.0);
+        vec3 canP = vec3(cp.x / canTaper, (cp.y - 0.23) * 1.55, cp.z - 0.05);
+        float canopy = length(canP / vec3(0.68, 0.40, 1.58)) * 0.40 - 0.40;
+        canopy = max(canopy, -cp.y - 0.02);
+        // Sculpted Blade Runner Split Front Wheel-Shroud Hover Nacelles (floating aero pods + struts!)
+        vec3 pfP = vec3(abs(cp.x) - 1.24, cp.y + 0.03, cp.z - 1.38);
+        float podF = sdBox(pfP, vec3(0.22, 0.18, 0.82)) - 0.10;
+        float strutF = sdBox(vec3(abs(cp.x) - 0.86, cp.y + 0.04, cp.z - 1.25), vec3(0.32, 0.075, 0.24)) - 0.025;
+        // Muscular Swept Rear Turbine Haunches
+        vec3 prP = vec3(abs(cp.x) - 1.28, cp.y + 0.02, cp.z + 1.32);
+        float podR = sdBox(prP, vec3(0.30, 0.22, 1.05)) - 0.12;
+        // Swept Twin Stealth Vertical Stabilizer Fins + Floating Carbon Rear Aero Wing
+        float finSkew = clamp((cp.y - 0.08) * 0.72, 0.0, 0.68);
+        float fin = sdBox(vec3(abs(cp.x) - 1.18, cp.y - 0.34, cp.z + 1.78 + finSkew), vec3(0.045, 0.34, 0.54)) - 0.015;
+        float wing = sdBox(cp - vec3(0.0, 0.60, -2.18), vec3(1.22, 0.035, 0.20)) - 0.015;
+        // Twin Recessed Circular Afterburner Thruster Bells (aligned at +-0.62m with volumetric plumes!)
+        float noz = max(length(vec2(abs(cp.x) - 0.62, cp.y + 0.02)) - 0.26, abs(cp.z + 2.62) - 0.20);
+
+        float dBody = smin(smin(smin(hull, noseBlade, 0.10), rearDeck, 0.12), canopy, 0.11);
+        float dPods = min(smin(podF, strutF, 0.07), podR);
+        float dAero = min(min(fin, wing), noz);
+        float dCar = smin(dBody, dPods, 0.08);
+        dCar = min(dCar, dAero);
         if (dCar < res.x) { res = vec2(dCar, 9.0); cellInfo = vec4(cp, 1.0); }
       }
     }
 
-    // Skybridges & KV-Cache Arches (skip over Starport, Helix Tower & High-Altitude Sectors!)
+    // Skybridges set high (24m..36m) so smooth canyon cruise glides cleanly underneath without ever colliding!
     if (sector < 1.5 || (sector > 3.5 && sector < 4.5)) {
       float archPeriod = 48.0;
       float az = mod(p.z + archPeriod * 0.5, archPeriod) - archPeriod * 0.5;
       float archId = floor((p.z + archPeriod * 0.5) / archPeriod);
-      float archH = 14.0 + hash11(archId * 3.7) * 14.0;
+      float archH = 24.0 + hash11(archId * 3.7) * 12.0;
       vec3 ap = vec3(bx, p.y, az);
       float dArch = min(
         sdBox(ap - vec3(0.0, archH, 0.0), vec3(10.8, 0.6, 1.35)),
@@ -1173,14 +1480,15 @@
       float cloud = smoothstep(0.38, 0.84, cl1 * 0.72 + cl2 * 0.35);
       col = mix(col, fBase * 0.6 + mix(moodPrimary(), moodSecondary(), cl2) * 0.42 * exp(-rd.y * 2.6), cloud * smoothstep(0.015, 0.16, rd.y) * 0.55 * (1.0 - 0.65 * highAlt));
     }
-    // Crisp twinkling high-altitude starfield above the skyline!
+    // Crisp twinkling high-altitude starfield (clears brightly in dry night weather!)
     if (rd.y > 0.04) {
+      float dryClear = smoothstep(1.15, 1.95, uWeather);
       vec2 sg = (rd.xz / (rd.y + 0.28)) * 95.0;
       vec2 sid = floor(sg), sf = fract(sg) - 0.5;
       float st = hash12(sid);
-      if (st > 0.986) {
+      if (st > mix(0.986, 0.974, dryClear)) {
         float star = smoothstep(0.18, 0.02, length(sf)) * (0.55 + 0.45 * sin(t * 3.2 + st * 220.0));
-        col += vec3(0.85, 0.95, 1.0) * star * (0.35 + 1.15 * highAlt);
+        col += vec3(0.85, 0.95, 1.0) * star * (0.35 + 1.15 * highAlt + 0.95 * dryClear);
       }
     }
     for (int i = 0; i < 4; i++) {
@@ -1189,6 +1497,15 @@
       float tilt = (fi - 1.5) * 0.25 + sin(t * 0.35 + fi * 2.1) * 0.18;
       float beam = exp(-abs((azim - bx) - rd.y * tilt) * 58.0) * smoothstep(0.0, 0.12, rd.y) * exp(-rd.y * 2.1);
       col += ((i == 1 || i == 2) ? moodPrimary() : moodSecondary()) * beam * 0.52 * (1.0 - 0.5 * highAlt);
+    }
+    // 230B MiniMax-M2.7 Co-Authored: Stratospheric Aurora Ribbons shimmering above the skyline!
+    if (rd.y > 0.06 && uDetail > 0.45) {
+      vec2 auUv = vec2(azim * 2.2 + sin(rd.y * 5.0 + t * 0.25) * 0.35, rd.y * 3.8 - t * 0.08);
+      float cur1 = fbm(auUv * vec2(1.8, 0.75) + vec2(t * 0.06, 0.0));
+      float cur2 = fbm(auUv * vec2(3.6, 1.2) - vec2(t * 0.09, t * 0.04));
+      float ribbon = smoothstep(0.46, 0.86, cur1 * 0.65 + cur2 * 0.50) * smoothstep(0.06, 0.22, rd.y) * smoothstep(0.76, 0.28, rd.y);
+      vec3 auCol = mix(C_MINT, mix(C_CYAN, C_VIOLET, cur2), smoothstep(0.14, 0.48, rd.y));
+      col += auCol * ribbon * (0.28 + 0.52 * highAlt) * smoothstep(0.45, 0.95, uDetail);
     }
     float ringD = abs(length(vec2(azim, rd.y - 0.24) * vec2(1.0, 2.3)) - 0.16);
     col += moodPrimary() * exp(-ringD * 95.0) * 0.36 * smoothstep(-0.2, 0.4, rd.z);
@@ -1257,18 +1574,44 @@
       vec3 neonCol = (r3 < 0.38) ? moodPrimary() : (r3 < 0.68 ? C_ORANGE : (r3 < 0.88 ? moodSecondary() : C_PINK));
       col += neonCol * neonEdge * (uTier < 0.5 ? 0.95 : 1.70) * (0.85 + 0.15 * sin(uTime * 2.2 + id.y));
 
-      // Tier 1 & 2 (Blackwell 96GB / Hybrid KV): high-detail architectural steel mullions + rooftop crown halo!
-      if (uTier >= 0.5) {
-        float mullion = smoothstep(0.06, 0.015, abs(fract(u * 2.3) - 0.5)) * 0.32;
-        col *= (1.0 - mullion);
+      // Progressive High-Resolution 3D Architecture (scales smoothly via uDetail from 0-GPU Base -> Blackwell Ultra!)
+      if (uDetail > 0.15) {
+        float det = smoothstep(0.15, 0.95, uDetail);
+        // 1. Crisp vertical steel mullions + recessed spandrel floor bands
+        float mullion = smoothstep(0.06, 0.014, abs(fract(u * 2.3) - 0.5)) * 0.34 * det;
+        float spandrel = smoothstep(0.09, 0.02, abs(fract(vCoord * 0.44) - 0.5)) * 0.24 * det;
+        col *= (1.0 - mullion - spandrel);
+        // 2. Diagonal structural exoskeleton X-bracing on mega-towers catching specular rim light
+        if (baseH > 32.0 && det > 0.35) {
+          float diag1 = smoothstep(0.065, 0.015, abs(fract((u + vCoord) * 0.16) - 0.5));
+          float diag2 = smoothstep(0.065, 0.015, abs(fract((u - vCoord) * 0.16) - 0.5));
+          float brace = max(diag1, diag2) * smoothstep(0.35, 0.85, det);
+          col = mix(col, vec3(0.03, 0.05, 0.09) + mix(moodPrimary(), C_GOLD, 0.35) * fres * 0.75, brace * 0.55);
+        }
+        // 3. Animated illuminated vertical glass express elevators gliding up & down canyon facades!
+        if (abs(id.x) < 1.5 && det > 0.45 && p.y > 5.0 && p.y < baseH - 2.0) {
+          float shaftX = smoothstep(0.38, 0.08, abs(fract(u * 0.12 + r3) - 0.5));
+          float elevY = 6.0 + (0.5 + 0.5 * sin(uTime * (0.28 + r3 * 0.25) + id.y * 2.1)) * (baseH - 12.0);
+          float cabin = exp(-abs(p.y - elevY) * 1.15) * shaftX;
+          float trackLine = smoothstep(0.08, 0.01, abs(fract(u * 0.12 + r3) - 0.5)) * 0.22;
+          col += (C_GOLD * cabin * 2.4 + moodPrimary() * trackLine) * smoothstep(0.45, 0.9, det);
+        }
+        // 4. 230B MiniMax-M2.7 Co-Authored: Bioluminescent emerald cantilevered sky-garden terraces every 18m!
+        if (baseH > 28.0 && p.y > 14.0 && p.y < baseH - 4.0 && det > 0.50) {
+          float gFrac = fract(p.y / 18.0);
+          float gBand = smoothstep(0.86, 0.94, gFrac) * smoothstep(1.0, 0.96, gFrac);
+          float foliage = 0.55 + 0.45 * sin(u * 3.8 + r3 * 19.0 + uTime * 0.9);
+          col += mix(vec3(0.06, 0.92, 0.44), C_MINT, foliage) * gBand * 1.15 * smoothstep(0.50, 0.95, det);
+        }
+        // 5. Rooftop architectural crown light halo
         float crown = smoothstep(0.55, 0.05, abs(p.y - baseH)) * step(12.0, baseH);
-        col += mix(moodPrimary(), C_MINT, r3) * crown * 1.45;
+        col += mix(moodPrimary(), C_MINT, r3) * crown * 1.55 * det;
       }
-      // Tier 2 (Hybrid KV Stack): animated 3D Optane DAX / NVMe KV-cache scan-bands sweeping up towers!
+      // Tier 2 (Hybrid 3-Tier KV Stack): animated 3D Optane DAX / NVMe KV-cache energy conduits sweeping up towers!
       if (uTier >= 1.5) {
         float kvWave = exp(-abs(fract(p.y * 0.055 - uTime * 0.32 + r3) - 0.5) * 46.0);
         float kvColLine = smoothstep(0.08, 0.01, abs(fract(u * 0.55) - 0.5)) * exp(-abs(fract(p.y * 0.12 - uTime * 0.85) - 0.5) * 28.0);
-        col += C_MINT * kvWave * 0.72 + C_CYAN * kvColLine * 0.95;
+        col += C_MINT * kvWave * 0.78 + C_CYAN * kvColLine * 1.05;
       }
 
       // HIGH-RES ANIMATED HOLOGRAPHIC BILLBOARDS (CHRONARA, TENSORFOLD, SUNDAY BUILDERS CLUB, SUPER KEVIN, MODEL MULE, OPTANE, STARPORT, ROBOTICS!)
@@ -1285,7 +1628,7 @@
             float rowIdx = floor(floor(tileF) / 4.0);
             vec2 atlasUv = vec2((colIdx + clamp(sx, 0.01, 0.99)) * 0.25, (rowIdx + clamp(sy, 0.01, 0.99)) * 0.5);
             vec3 signTex = texture(uSignAtlas, atlasUv).rgb;
-            float scan = 0.84 + 0.16 * sin(p.y * 34.0 - uTime * 9.0);
+            float scan = 0.94 + 0.06 * sin(p.y * 5.0 - uTime * 3.5);
             float border = smoothstep(0.31, 0.338, abs(bz)) + smoothstep(0.82, 0.875, abs(by));
             vec3 frameCol = (bSlot > 0.66) ? moodPrimary() : (bSlot > 0.44 ? C_ORANGE : C_MINT);
             col = mix(col * 0.25, signTex * scan * 1.48, 0.92) + frameCol * border * 1.35;
@@ -1295,14 +1638,31 @@
     } else {
       float beacon = 0.5 + 0.5 * sin(uTime * 5.2 + id.x * 3.1 + id.y * 5.7);
       col += mix(vec3(1.0, 0.12, 0.16), moodPrimary(), step(0.45, r3)) * smoothstep(0.75, 1.0, beacon) * 0.65;
+      // 230B MiniMax-M2.7 Co-Authored: Illuminated Rooftop 'H' Helipad + Pulsing Aviation Perimeter Strobe!
+      if (uDetail > 0.40 && n.y > 0.7 && baseH > 22.0) {
+        vec2 rLocal = mod(vec2(lp.x, lp.z) + 7.5, 15.0) - 7.5;
+        float rRad = length(rLocal);
+        float padRing = exp(-abs(rRad - 2.35) * 9.0);
+        float strobe = 0.5 + 0.5 * sin(uTime * 6.5 + id.x * 2.7 + id.y * 4.1);
+        float hL = smoothstep(0.24, 0.06, abs(rLocal.x + 0.75)) * step(abs(rLocal.y), 1.15);
+        float hR = smoothstep(0.24, 0.06, abs(rLocal.x - 0.75)) * step(abs(rLocal.y), 1.15);
+        float hC = smoothstep(0.22, 0.06, abs(rLocal.y)) * step(abs(rLocal.x), 0.75);
+        float hGlyph = clamp(hL + hR + hC, 0.0, 1.0);
+        col += (C_GOLD * hGlyph * 1.45 + mix(C_CYAN, vec3(1.0, 0.92, 0.75), strobe) * padRing * (0.7 + 1.1 * strobe)) * smoothstep(0.40, 0.90, uDetail);
+      }
     }
     return col;
   }
 
   vec3 shadeStreet(vec3 p, vec3 v, float t) {
     float bx = p.x - canyonCenter(p.z);
-    float puddle = smoothstep(0.30, 0.72, fbm(vec2(bx, p.z) * 0.22));
+    float wetness = clamp(1.0 - max(0.0, uWeather - 1.0), 0.0, 1.0);
+    float snowGround = clamp(1.0 - abs(uWeather - 1.0), 0.0, 1.0);
+    float puddle = smoothstep(0.30, 0.72, fbm(vec2(bx, p.z) * 0.22)) * wetness;
     vec3 col = vec3(0.012, 0.018, 0.032) * (1.0 - 0.35 * puddle);
+    // Subtle crystalline frost dusting along sidewalk curbs during snowstorms
+    float frost = smoothstep(0.42, 0.80, fbm(vec2(bx, p.z) * 0.48)) * snowGround * smoothstep(3.5, 7.8, abs(bx));
+    col += mix(vec3(0.16, 0.22, 0.30), moodPrimary() * 0.32, 0.35) * frost;
     col += C_GOLD * smoothstep(0.14, 0.03, abs(bx)) * step(0.45, fract(p.z * 0.16)) * 1.50;
     col += moodPrimary() * smoothstep(0.13, 0.02, abs(abs(bx) - 4.2)) * 1.30;
     col += mix(moodPrimary(), moodSecondary(), 0.5 + 0.5 * sin(p.z * 0.08)) * exp(-abs(abs(bx) - 7.9) * 1.6) * 0.85;
@@ -1341,6 +1701,54 @@
     return acc;
   }
 
+  // 230B MiniMax-M2.7 Co-Authored: Patrolling Police Spinners (Red/Blue Strobes + Volumetric Downward Spotlights)
+  vec3 renderPolicePatrols(vec3 ro, vec3 rd, float maxT, float t) {
+    if (uDetail < 0.55) return vec3(0.0);
+    vec3 acc = vec3(0.0);
+    float fade = smoothstep(0.55, 0.95, uDetail);
+    for (int i = 0; i < 2; i++) {
+      float fi = float(i);
+      float zP = ro.z + 24.0 + fi * 38.0 + sin(t * (0.45 + fi * 0.15) + fi * 2.0) * 14.0;
+      vec3 p0 = vec3(canyonCenter(zP) + sin(t * 0.8 + fi * 3.14) * 3.4, 15.5 + fi * 6.5 + sin(t * 0.7 + fi) * 2.2, zP);
+      float proj = dot(p0 - ro, rd);
+      if (proj > 2.0 && proj < maxT + 2.0) {
+        vec3 q = (ro + rd * proj) - p0;
+        float strobe = step(0.5, fract(t * 7.5 + fi * 0.5));
+        vec3 sCol = mix(vec3(0.08, 0.42, 1.0), vec3(1.0, 0.10, 0.16), strobe);
+        float bar = exp(-length(q * vec3(0.7, 2.2, 1.2)) * 2.6) * 2.4;
+        // Downward sweeping volumetric cyan searchlight cone
+        float downY = max(0.0, -q.y);
+        float coneR = 0.45 + downY * 0.24;
+        float sweepX = q.x - sin(t * 1.4 + fi * 2.1) * downY * 0.22;
+        float cone = exp(-(sweepX * sweepX + q.z * q.z) / max(coneR * coneR, 0.08)) * step(0.1, -q.y) * exp(-downY * 0.085);
+        acc += (sCol * bar + C_CYAN * cone * 0.34) * exp(-proj * 0.008) * fade;
+      }
+    }
+    return acc;
+  }
+
+  // 230B MiniMax-M2.7 Co-Authored: Rising Neon-Lit Volumetric Street-Grate Steam Plumes!
+  vec3 renderStreetSteam(vec3 ro, vec3 rd, float maxT, float t) {
+    if (uDetail < 0.45 || ro.y > 42.0) return vec3(0.0);
+    vec3 acc = vec3(0.0);
+    float fade = smoothstep(0.45, 0.92, uDetail) * smoothstep(42.0, 14.0, ro.y);
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float zG = floor((ro.z + 18.0 + fi * 26.0) / 26.0) * 26.0;
+      float side = (mod(fi, 2.0) < 0.5) ? -4.8 : 4.8;
+      vec3 gPos = vec3(canyonCenter(zG) + side, 2.8, zG);
+      float proj = dot(gPos - ro, rd);
+      if (proj > 2.5 && proj < maxT + 2.0) {
+        vec3 q = (ro + rd * proj) - gPos;
+        float n = fbm(vec2(q.x * 0.45 + sin(t * 0.5 + fi), q.y * 0.35 - t * 0.85));
+        float env = exp(-(q.x * q.x * 0.22 + q.y * q.y * 0.14 + q.z * q.z * 0.22));
+        float steam = env * smoothstep(0.30, 0.82, n);
+        acc += mix(moodPrimary(), vec3(0.75, 0.88, 1.0), 0.45) * steam * 0.22 * exp(-proj * 0.015) * fade;
+      }
+    }
+    return acc;
+  }
+
   vec3 renderFlares(vec3 ro, vec3 rd, float maxT) {
     vec3 acc = vec3(0.0);
     for (int i = 0; i < 4; i++) {
@@ -1359,49 +1767,63 @@
     return acc;
   }
 
-  // Windshield glass rain droplets + sliding micro-streaks (gives real inside-flying-car depth!)
-  vec2 windshieldDrops(vec2 uv, float t) {
-    vec2 offset = vec2(0.0);
-    // Layer 1: larger slow-sliding windshield droplets
-    vec2 g1 = uv * vec2(14.0, 7.5);
-    vec2 id1 = floor(g1);
-    float n1 = hash12(id1 + 11.7);
-    float slide = fract(t * (0.28 + n1 * 0.35) + n1 * 13.0);
-    vec2 f1 = fract(g1) - vec2(0.5 + (n1 - 0.5) * 0.35, 1.0 - slide);
-    float drop1 = smoothstep(0.16, 0.02, length(f1 * vec2(1.2, 0.7)));
-    float trail1 = smoothstep(0.07, 0.01, abs(f1.x)) * smoothstep(0.0, 0.45, -f1.y) * smoothstep(0.55, 0.0, -f1.y) * 0.45;
-    offset += f1 * (drop1 * 0.06 + trail1 * 0.02);
-
-    // Layer 2: finer mist beads along the outer windshield edges
-    vec2 g2 = uv * vec2(32.0, 18.0);
-    vec2 id2 = floor(g2);
-    float n2 = hash12(id2 + 43.2);
-    if (n2 > 0.62) {
-      vec2 f2 = fract(g2) - vec2(0.5, fract(t * 0.14 + n2));
-      float d2 = smoothstep(0.18, 0.03, length(f2));
-      offset += f2 * d2 * 0.035;
-    }
-    // Stronger near windshield edges so center view stays razor-sharp!
-    float edgeMask = smoothstep(0.18, 0.72, length(uv * vec2(0.95, 1.15)));
-    return offset * edgeMask * uRainIntensity * uCockpitOn;
-  }
-
-  vec3 renderRain(vec2 uv, float t) {
+  // Zero windshield glass distortion (crystal-clear optics while flying!) +
+  // 4-Layer Detailed Dynamic Weather Engine: RAIN (0.0) -> SNOW (1.0) -> DRY CLEAR NIGHT (2.0)!
+  vec3 renderWeather(vec2 uv, float t) {
     if (uRainIntensity <= 0.01) return vec3(0.0);
-    vec3 r = vec3(0.0);
-    for (int i = 0; i < 2; i++) {
-      float fi = float(i);
-      float scale = 28.0 + fi * 24.0;
-      vec2 p = uv * vec2(scale, scale * 0.14);
-      p.x += p.y * 0.35; p.y += t * (9.5 + fi * 5.0);
-      vec2 id = floor(p), f = fract(p);
-      float h = hash12(id + fi * 41.0);
-      if (h > 0.87) {
-        float drop = smoothstep(0.14, 0.0, abs(f.x - 0.5)) * smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.3, f.y);
-        r += mix(moodPrimary(), vec3(0.8, 0.92, 1.0), h) * drop * (0.15 - fi * 0.05) * uRainIntensity;
+    vec3 acc = vec3(0.0);
+    float rainW = clamp(1.0 - uWeather, 0.0, 1.0) * uRainIntensity;
+    float snowW = clamp(1.0 - abs(uWeather - 1.0), 0.0, 1.0) * uRainIntensity;
+
+    // A. DETAILED 4-LAYER WIND-STREAKED BLADE RUNNER RAIN + NEON MICRO-MIST
+    if (rainW > 0.005) {
+      for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float scale = 22.0 + fi * 18.0;
+        float speed = 11.0 + fi * 5.2;
+        vec2 p = uv * vec2(scale, scale * (0.11 + fi * 0.022));
+        p.x += p.y * (0.26 + fi * 0.04) + sin(t * 0.6 + fi) * 0.35;
+        p.y += t * speed;
+        vec2 id = floor(p), f = fract(p);
+        float h = hash12(id + fi * 47.3);
+        float thresh = 0.80 + fi * 0.025;
+        if (h > thresh) {
+          float jitter = (hash12(id + 9.1) - 0.5) * 0.36;
+          float width = 0.085 - fi * 0.012;
+          float core = smoothstep(width, 0.0, abs(f.x - 0.5 - jitter));
+          float lenMask = smoothstep(0.0, 0.18, f.y) * smoothstep(1.0, 0.22, f.y);
+          float glint = 0.65 + 0.55 * sin(t * 14.0 + h * 90.0);
+          vec3 rCol = mix(mix(moodPrimary(), vec3(0.84, 0.94, 1.0), 0.65), C_ORANGE, step(0.95, h) * 0.45);
+          acc += rCol * core * lenMask * glint * (0.20 - fi * 0.032) * rainW;
+        }
+      }
+      // Subtle atmospheric neon rain-curtain mist along lower skyline
+      float mist = fbm(uv * vec2(4.5, 2.8) + vec2(t * 0.18, t * 0.65));
+      acc += mix(moodPrimary(), vec3(0.45, 0.72, 0.95), 0.5) * mist * smoothstep(0.4, -0.5, uv.y) * 0.035 * rainW;
+    }
+
+    // B. DETAILED 4-LAYER SWIRLING VOLUMETRIC CYBERPUNK SNOWFLAKES
+    if (snowW > 0.005) {
+      for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float scale = 11.0 + fi * 9.5;
+        vec2 p = uv * vec2(scale, scale * 0.78);
+        p.x += sin(t * (0.85 + fi * 0.25) + uv.y * 3.8 + fi * 1.9) * (0.75 + fi * 0.25) + t * (0.45 + fi * 0.18);
+        p.y += t * (2.2 + fi * 0.95);
+        vec2 id = floor(p), f = fract(p) - 0.5;
+        float h = hash12(id + fi * 71.7 + 19.2);
+        if (h > 0.72) {
+          vec2 j = (hash22(id + fi * 13.1) - 0.5) * 0.55;
+          float d = length(f - j);
+          float rad = (0.14 - fi * 0.02) * (0.7 + 0.5 * fract(h * 17.3));
+          float flake = smoothstep(rad, rad * 0.18, d);
+          float halo = exp(-d * 10.0) * 0.28;
+          vec3 sCol = mix(vec3(0.88, 0.96, 1.0), mix(moodPrimary(), C_GOLD, step(0.91, h)), 0.28);
+          acc += sCol * (flake * 0.52 + halo) * (1.0 - fi * 0.16) * snowW;
+        }
       }
     }
-    return r;
+    return acc;
   }
 
   vec3 traceScene(vec3 ro, vec3 rd, float t, out float hitT, out float hitMat, out vec3 hitPos, out vec3 hitN, out vec4 hitCell) {
@@ -1413,7 +1835,7 @@
       vec3 p = ro + rd * td;
       vec2 h = mapCity(p, hitCell);
       if (h.x < 0.008 * (1.0 + td * 0.012)) { hitT = td; hitMat = h.y; hitPos = p; break; }
-      td += max(h.x * (uTier < 0.5 ? 0.68 : 0.56), 0.035);
+      td += min(max(h.x * (uTier < 0.5 ? 0.58 : 0.46), 0.03), 5.5);
       if (td > maxD) break;
     }
 
@@ -1430,12 +1852,13 @@
         col += evalFlareLighting(hitPos, hitN, v, vec3(0.15), 36.0);
       } else if (hitMat < 4.5) {
         float side = sign(hitCell.x);
-        float trainZ = mod(hitCell.y - t * (uTier >= 1.5 ? 58.0 : 36.0) * side, 82.0) - 41.0;
-        float train = exp(-abs(trainZ) * 0.26) * smoothstep(9.55, 9.85, hitPos.y);
+        float trainZ = mod(hitCell.y - t * (uTier >= 1.5 ? 52.0 : 34.0) * side, 82.0) - 41.0;
+        float trainBody = smoothstep(11.0, 9.2, abs(trainZ)) * smoothstep(9.52, 9.86, hitPos.y);
+        float carWin = smoothstep(0.25, 0.45, fract(trainZ * 0.65)) * smoothstep(0.85, 0.65, fract(trainZ * 0.65));
+        float headGlow = exp(-abs(trainZ - 10.2 * side) * 1.4) * smoothstep(9.55, 9.85, hitPos.y);
         float thinStrip = smoothstep(0.08, 0.01, abs(hitPos.y - 9.82));
         vec3 trackCol = (uTier >= 1.5) ? mix(C_MINT, C_CYAN, step(0.0, side)) : mix(moodPrimary(), C_ORANGE, step(0.0, side));
-        float kvBurst = (uTier >= 1.5) ? (1.25 + 0.75 * sin(hitCell.y * 0.45 - t * 18.0 * side)) : 1.0;
-        col = vec3(0.025, 0.036, 0.058) + trackCol * (thinStrip * 0.75 + train * 2.6 * kvBurst);
+        col = vec3(0.025, 0.036, 0.058) + trackCol * (thinStrip * 0.72 + headGlow * 3.2) + mix(vec3(1.0, 0.88, 0.62), trackCol, 0.45) * trainBody * (0.45 + 1.65 * carWin * uDetail);
       } else if (hitMat < 5.5) {
         // Autonomous Cyber-RoboTaxi: pearl/obsidian aero body + glowing cyan lidar + LED head/taillights!
         float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
@@ -1454,27 +1877,60 @@
         float trayGlow = smoothstep(0.18, 0.32, hitCell.z) * exp(-abs(hitCell.y - 1.16) * 18.0);
         col += C_CYAN * visor * 3.4 + C_MINT * chestCore * 2.6 + C_GOLD * trayGlow * 2.2;
       } else if (hitMat < 7.5) {
-        // SpaceX-Style Stainless-Steel Starship + Mechazilla Catch Tower + 1M-Token Skyline Monolith!
+        // PBR Stainless-Steel 2-Stage Starship + Ceramic TPS Heatshield Tiles + Open-Lattice Mechazilla!
         float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
         if (hitCell.w < -0.5) {
-          // Sector 4: 1M-Token Progression Monolith & Orbital Halo Ring
           float pulse = 0.72 + 0.28 * sin(hitCell.y * 0.6 - t * 4.5);
           col = vec3(0.04, 0.09, 0.18) + mix(C_CYAN, C_MINT, pulse) * (0.95 + fres * 1.8);
         } else {
-          // Polished stainless steel fuselage + dark ceramic heatshield + pulsing amber tower beacons!
-          float isHeatshield = step(0.55, hitN.z);
-          vec3 steel = mix(vec3(0.42, 0.48, 0.56), vec3(0.05, 0.06, 0.08), isHeatshield);
-          col = steel * (0.42 + 0.75 * max(dot(hitN, normalize(vec3(0.6, 0.7, -0.4))), 0.0)) + vec3(0.8, 0.92, 1.0) * fres * 1.15;
-          float padRing = exp(-abs(hitCell.y - 1.1) * 4.5) * 1.8;
-          float towerBeacon = step(hitCell.x, -6.5) * smoothstep(0.6, 0.98, sin(t * 5.0 + hitCell.y * 0.35)) * 1.4;
-          col += C_ORANGE * (padRing + towerBeacon) + C_CYAN * smoothstep(32.5, 34.5, hitCell.y) * step(hitCell.x, -1.5) * 1.2;
+          bool isTower = (hitCell.x < -5.8);
+          if (isTower) {
+            // Gunmetal structural steel truss + pulsing aviation beacons + cyan laser catch guides
+            vec3 gunmetal = vec3(0.16, 0.19, 0.24);
+            col = gunmetal * (0.42 + 0.78 * max(dot(hitN, normalize(vec3(0.6, 0.7, -0.4))), 0.0)) + vec3(0.55, 0.72, 0.90) * fres * 0.65;
+            float beacon = smoothstep(0.62, 0.98, sin(t * 5.2 + hitCell.y * 0.42));
+            col += vec3(1.0, 0.22, 0.08) * beacon * 1.65 + C_CYAN * exp(-abs(hitCell.y - 41.2) * 1.6) * 1.55;
+          } else {
+            // Brushed 304L Mirror Stainless Steel with circumferential tank weld rings & cryogenic LOX frost!
+            float isHeatshield = step(0.32, hitN.z) * step(38.5, hitCell.y);
+            float weld = smoothstep(0.08, 0.015, abs(fract(hitCell.y * 0.44) - 0.5));
+            float tpsHex = smoothstep(0.09, 0.02, abs(fract(hitCell.x * 2.6 + floor(hitCell.y * 2.6) * 0.5) - 0.5))
+                         + smoothstep(0.09, 0.02, abs(fract(hitCell.y * 2.6) - 0.5));
+            float frost = smoothstep(0.42, 0.78, fbm(vec2(hitCell.x * 0.8, hitCell.y * 0.22))) * smoothstep(3.5, 14.0, hitCell.y) * smoothstep(52.0, 28.0, hitCell.y) * (1.0 - isHeatshield);
+            vec3 skyRefl = renderSky(reflect(rd, hitN), t);
+            vec3 steel = mix(vec3(0.56, 0.62, 0.70) * (1.0 - weld * 0.28), vec3(0.84, 0.90, 0.96), frost * 0.45);
+            vec3 tps = vec3(0.04, 0.045, 0.06) + vec3(0.05) * tpsHex;
+            vec3 baseMat = mix(steel, tps, isHeatshield);
+            vec3 keyD = normalize(vec3(0.6, 0.72, -0.35));
+            float spec = pow(max(dot(hitN, normalize(keyD + v)), 0.0), 64.0);
+            col = baseMat * (0.38 + 0.72 * max(dot(hitN, keyD), 0.0)) + mix(skyRefl * 0.50, vec3(0.95, 0.98, 1.0), 0.35) * (0.28 + 0.72 * fres) * (1.0 - isHeatshield * 0.8) + vec3(1.0, 0.94, 0.86) * spec * 1.15;
+            // Illuminated Crew Cabin Viewport Deck near nose (y = 54) + Vented Hot-Stage Plasma Glow (y = 38)
+            float cabinWin = smoothstep(0.36, 0.08, abs(hitCell.y - 54.0)) * smoothstep(0.35, 0.08, abs(fract(hitCell.x * 0.88) - 0.5)) * step(hitN.z, -0.15);
+            float hotStageGlow = exp(-abs(hitCell.y - 38.0) * 1.9) * (0.65 + 0.35 * sin(t * 9.0 + hitCell.x * 3.0));
+            float padGlow = exp(-abs(hitCell.y - 2.8) * 1.0) * 1.55;
+            col += C_CYAN * cabinWin * 3.6 + C_ORANGE * (hotStageGlow * 1.55 + padGlow);
+          }
         }
       } else if (hitMat < 8.5) {
-        // Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER & Stratosphere Orbital Ring Gate!
+        // Monumental 54m 3D TENSORFOLD HELICAL NEURAL TOWER & Live Rotating 3D Orbital Space Station Ring!
         float fres = pow(1.0 - max(dot(hitN, v), 0.0), 2.5);
         float rXZ = hitCell.w;
         float nodePulse = 0.5 + 0.5 * sin(hitCell.y * 1.45 - t * 5.0);
-        if (rXZ < 2.4) {
+        if (rXZ > 10.5) {
+          // Live 3D Orbital Space Station Ring: dark aerospace titanium hull + crisp illuminated golden habitat windows + cyan docking beacon!
+          float angRing = atan(hitCell.y - 134.0, hitCell.x);
+          float panelRib = smoothstep(0.08, 0.015, abs(fract(angRing * 12.0) - 0.5));
+          float deckWin = smoothstep(0.20, 0.06, abs(fract(angRing * 28.0) - 0.5)) * smoothstep(0.45, 0.12, abs(hitN.z));
+          vec3 skyRefl = clamp(renderSky(reflect(rd, hitN), t), 0.0, 1.2);
+          vec3 keyD = normalize(vec3(0.5, 0.8, -0.4));
+          float spec = pow(max(dot(hitN, normalize(keyD + v)), 0.0), 64.0);
+          vec3 hull = vec3(0.055, 0.075, 0.115) * (1.0 - panelRib * 0.45);
+          col = hull * (0.42 + 0.78 * max(dot(hitN, keyD), 0.0))
+              + skyRefl * (0.12 + 0.34 * fres)
+              + vec3(0.85, 0.94, 1.0) * spec * 0.85
+              + mix(C_GOLD, C_CYAN, step(0.5, fract(angRing * 7.0))) * deckWin * 1.45
+              + C_CYAN * fres * 0.55;
+        } else if (rXZ < 2.4) {
           col = vec3(0.05, 0.12, 0.24) + mix(C_CYAN, C_VIOLET, nodePulse) * (1.2 + fres * 1.6);
         } else if (rXZ < 8.8) {
           col = vec3(0.04, 0.10, 0.18) + mix(C_CYAN, C_BLUE, 0.5) * (1.55 + 0.45 * sin(t * 4.0 + hitCell.y));
@@ -1484,22 +1940,48 @@
           col = vec3(0.06, 0.12, 0.16) + strandCol * (1.65 + fres * 1.8) * (0.78 + 0.32 * nodePulse);
         }
       } else {
-        // Visible 3D Blade Runner Flying Spinner Car (metallic obsidian + glass canopy + glowing VTOL & thrusters!)
+        // HERO PBR FUTURISTIC BLADE RUNNER FLYING SPINNER CAR (Dark Obsidian Carbon Stealth, Smoked Fighter Canopy, Razor LED Blades, Twin Afterburners!)
         vec3 cp = hitCell.xyz;
-        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.0);
-        bool isCanopy = (cp.y > 0.24 && abs(cp.x) < 0.84 && cp.z > -1.0 && cp.z < 1.35);
-        vec3 bodyCol = isCanopy ? vec3(0.02, 0.07, 0.14) : vec3(0.09, 0.12, 0.18);
-        vec3 keyD = normalize(vec3(0.4, 0.85, -0.35));
-        col = bodyCol * (0.45 + 0.8 * max(dot(hitN, keyD), 0.0)) + vec3(0.75, 0.94, 1.0) * fres * (isCanopy ? 1.8 : 1.05);
-        // Glowing cyan under-nacelle VTOL hover rings
-        float vtol = smoothstep(0.05, -0.22, cp.y) * smoothstep(0.95, 1.35, abs(cp.x));
-        // Headlights (front) & blazing amber-red rear thruster bar
-        float headL = smoothstep(1.95, 2.38, cp.z) * smoothstep(0.25, 0.85, abs(cp.x));
-        float tailL = smoothstep(-1.95, -2.36, cp.z) * smoothstep(0.10, 0.01, abs(cp.y));
-        col += C_CYAN * vtol * 2.8 + vec3(0.9, 0.98, 1.0) * headL * 3.6 + vec3(1.0, 0.28, 0.12) * tailL * 4.2;
+        float fres = pow(1.0 - max(dot(hitN, v), 0.0), 3.6);
+        bool isCanopy = (cp.y > 0.16 && abs(cp.x) < 0.72 && cp.z > -1.35 && cp.z < 1.48);
+        vec3 skyRefl = clamp(renderSky(reflect(rd, hitN), t), 0.0, 1.35);
+        // Sculpted carbon-titanium body seams, twin engine louvers & stealth bevels
+        float seam = smoothstep(0.025, 0.006, abs(abs(cp.x) - 0.76))
+                   + smoothstep(0.025, 0.006, abs(cp.z - 0.92))
+                   + smoothstep(0.022, 0.005, abs(fract(cp.z * 3.8) - 0.5)) * step(cp.z, -0.95) * step(abs(cp.x), 0.68);
+        vec3 bodyCol = isCanopy ? vec3(0.008, 0.022, 0.048) : vec3(0.028, 0.036, 0.054) * (1.0 - seam * 0.52);
+        vec3 keyD = normalize(vec3(0.45, 0.85, -0.35));
+        float spec = pow(max(dot(hitN, normalize(keyD + v)), 0.0), 96.0);
+        // Controlled dark-stealth clearcoat reflections (NO washed-out silver chrome!)
+        col = bodyCol * (0.45 + 0.75 * max(dot(hitN, keyD), 0.0))
+            + skyRefl * (isCanopy ? (0.14 + 0.36 * fres) : (0.06 + 0.28 * fres))
+            + mix(C_CYAN, vec3(0.90, 0.97, 1.0), 0.65) * spec * (isCanopy ? 1.45 : 0.85)
+            + moodPrimary() * fres * 0.35;
+        // Subtle glowing cyan holographic cockpit instrument glow visible inside smoked teardrop canopy + dark A-pillar ribs!
+        if (isCanopy) {
+          float rib = smoothstep(0.055, 0.015, abs(abs(cp.x) - 0.42 - max(0.0, -cp.z) * 0.12));
+          col = mix(col, vec3(0.015, 0.02, 0.03), rib * 0.85);
+          if (cp.z > 0.15 && cp.z < 0.95) col += C_CYAN * 0.32 * (1.0 - fres) * (1.0 - rib);
+        }
+        // Subtle cyan trim line along sculpted side intakes + glowing circular under-nacelle VTOL hover rings!
+        float podTrim = smoothstep(0.032, 0.008, abs(cp.y - 0.03)) * smoothstep(0.95, 1.28, abs(cp.x)) * step(abs(cp.z), 1.85);
+        float vtol = smoothstep(-0.02, -0.19, cp.y) * smoothstep(0.96, 1.28, abs(cp.x));
+        // Sharp recessed twin cyan-white laser headlights (NOT a glowing white bumper slab!)
+        float headL = smoothstep(2.22, 2.58, cp.z) * smoothstep(0.055, 0.012, abs(cp.y + 0.03))
+                    * smoothstep(0.28, 0.42, abs(cp.x)) * smoothstep(0.76, 0.62, abs(cp.x));
+        // Full-width razor-thin crimson cyber-taillight blade + twin circular glowing plasma afterburner rings!
+        float tailBar = smoothstep(-2.34, -2.62, cp.z) * smoothstep(0.055, 0.010, abs(cp.y - 0.09)) * step(abs(cp.x), 1.15);
+        float nozDist = length(vec2(abs(cp.x) - 0.62, cp.y + 0.02));
+        float nozRing = smoothstep(-2.42, -2.72, cp.z) * exp(-abs(nozDist - 0.17) * 18.0);
+        float nozCore = smoothstep(-2.45, -2.74, cp.z) * exp(-nozDist * nozDist * 42.0);
+        float finTip = smoothstep(0.54, 0.66, cp.y) * smoothstep(1.05, 1.22, abs(cp.x));
+        col += C_CYAN * (vtol * 2.4 + podTrim * 1.45 + nozRing * 4.8)
+             + mix(vec3(1.0, 0.96, 0.88), C_ORANGE, 0.45) * nozCore * 4.6
+             + vec3(0.92, 0.99, 1.0) * headL * 4.4
+             + vec3(1.0, 0.10, 0.16) * (tailBar * 5.2 + finTip * 2.4);
       }
-      float fogDensity = (uTier < 0.5 ? 0.0105 : 0.0062) * mix(1.0, 0.42, highBoost);
-      float fogAmt = 1.0 - exp(-hitT * fogDensity - max(0.0, 14.0 - hitPos.y) * hitT * 0.00038 * (1.0 - 0.5 * highBoost));
+      float fogDensity = (uTier < 0.5 ? 0.0105 : 0.0062) * mix(1.0, 0.36, highBoost) * ((hitMat > 6.5 && hitMat < 8.5) ? 0.52 : 1.0);
+      float fogAmt = 1.0 - exp(-hitT * fogDensity - max(0.0, 14.0 - hitPos.y) * hitT * 0.00034 * (1.0 - 0.6 * highBoost));
       vec3 fogCol = mix(moodFogBase(), moodFogBase() * 2.1, clamp(rd.y * 2.4 + 0.22, 0.0, 1.0)) + moodPrimary() * 0.05 + moodSecondary() * 0.04;
       col = mix(col, fogCol, clamp(fogAmt, 0.0, 0.94));
     }
@@ -1509,24 +1991,26 @@
     col = mix(col, cloudSea.rgb, cloudSea.a);
 
     col += renderTraffic(ro, rd, hitT, t);
+    col += renderPolicePatrols(ro, rd, hitT, t);
+    col += renderStreetSteam(ro, rd, hitT, t);
     col += renderFlares(ro, rd, hitT);
 
-    // Volumetric Twin Plasma Thruster Plumes behind the visible 3D Flying Spinner Car!
+    // Volumetric Twin Plasma Thruster Plumes aligned EXACTLY with the recessed twin circular afterburners (+-0.62m)!
     if (uShowCar > 0.5) {
       for (int e = 0; e < 2; e++) {
         float exSign = (e == 0) ? -1.0 : 1.0;
-        vec3 noz = uCarPos - uCarFwd * 2.55 + uCarRight * (exSign * 0.86) - uCarUp * 0.04;
+        vec3 noz = uCarPos - uCarFwd * 2.75 + uCarRight * (exSign * 0.62) - uCarUp * 0.02;
         for (int s = 0; s < 5; s++) {
           float fs = float(s);
-          vec3 tp = noz - uCarFwd * (0.35 + fs * 0.65);
+          vec3 tp = noz - uCarFwd * (0.28 + fs * 0.58);
           float proj = dot(tp - ro, rd);
           if (proj > 0.3 && proj < hitT + 1.5) {
             float d = length((ro + rd * proj) - tp);
-            float rad = 0.13 + fs * 0.055;
+            float rad = 0.14 + fs * 0.048;
             float g = exp(-(d * d) / (rad * rad)) * (1.0 - fs * 0.19);
             float flick = 0.85 + 0.15 * sin(t * 42.0 + fs * 3.1 + exSign);
-            vec3 pCol = mix(vec3(0.95, 0.99, 1.0), mix(C_CYAN, C_ORANGE, fs * 0.25), clamp(fs * 0.32, 0.0, 1.0));
-            col += pCol * g * 0.92 * flick;
+            vec3 pCol = mix(vec3(0.95, 0.99, 1.0), mix(C_CYAN, C_ORANGE, fs * 0.28), clamp(fs * 0.32, 0.0, 1.0));
+            col += pCol * g * 1.15 * flick;
           }
         }
       }
@@ -1539,39 +2023,40 @@
       if (lCycle > 3.8) {
         float ign = smoothstep(3.8, 5.6, lCycle);
         float liftY = (lCycle > 6.0) ? pow(lCycle - 6.0, 2.05) * 0.45 : 0.0;
-        float padZ = floor(ro.z / 3040.0) * 3040.0 + 996.0;
-        vec3 basePos = vec3(canyonCenter(padZ) + 12.2, 0.0, padZ);
-        vec3 enginePos = basePos + vec3(0.0, max(1.8, liftY + 1.1), 0.0);
+        float padZ = floor(ro.z / 3040.0) * 3040.0 + 1072.0;
+        vec3 basePos = vec3(canyonCenter(padZ) + 10.5, 0.0, padZ);
+        vec3 enginePos = basePos + vec3(0.0, max(1.8, liftY + 1.2), 0.0);
         float projE = dot(enginePos - ro, rd);
-        if (projE > 0.5 && projE < hitT + 18.0) {
+        if (projE > 0.5 && projE < hitT + 14.0) {
           vec3 q = (ro + rd * projE) - enginePos;
-          // 1. Supersonic Mach-diamond plasma jet directly beneath engine bell!
+          // 1. Crisp supersonic Mach-diamond plasma jet strictly BELOW the Raptor engine skirt (never washes out the steel hull above!)
+          float belowBell = smoothstep(-0.2, 1.2, -q.y);
           float downY = max(0.0, -q.y);
-          float coneR = 1.65 + downY * 0.14;
+          float coneR = 1.45 + downY * 0.12;
           float radial = length(q.xz) / coneR;
-          float mach = 0.65 + 0.35 * sin(downY * 2.4 - t * 34.0);
+          float mach = 0.60 + 0.40 * sin(downY * 2.6 - t * 34.0);
           float turb = fbm(vec2(atan(q.x, q.z) * 1.8, downY * 0.22 - t * 4.5));
-          float coreJet = exp(-radial * radial * 3.6) * exp(-downY * 0.065) * step(-2.4, -q.y) * mach;
-          float outerFire = exp(-radial * radial * 1.15) * exp(-downY * 0.032) * (0.65 + 0.65 * turb) * step(-3.2, -q.y);
-          vec3 fireCol = vec3(1.0, 0.98, 0.92) * coreJet * 4.4
-                       + mix(C_GOLD, C_ORANGE, clamp(radial * 0.8 + downY * 0.025, 0.0, 1.0)) * outerFire * 2.4;
-          // 2. Blinding ignition shock halo around the nozzle!
-          float nozzleGlow = exp(-length(q) * 0.14) * 1.15;
-          fireCol += mix(C_ORANGE, vec3(1.0, 0.94, 0.82), exp(-length(q) * 0.45)) * nozzleGlow;
-          col += fireCol * ign * exp(-projE * 0.0028);
+          float coreJet = exp(-radial * radial * 4.2) * exp(-downY * 0.075) * belowBell * mach;
+          float outerFire = exp(-radial * radial * 1.45) * exp(-downY * 0.042) * (0.60 + 0.55 * turb) * belowBell;
+          vec3 fireCol = vec3(1.0, 0.96, 0.88) * coreJet * 2.1
+                       + mix(C_GOLD, C_ORANGE, clamp(radial * 0.8 + downY * 0.03, 0.0, 1.0)) * outerFire * 1.15;
+          // 2. Tight amber nozzle shock halo right at engine bell
+          float nozzleGlow = exp(-length(q) * 0.26) * 0.48 * smoothstep(-1.5, 0.6, -q.y);
+          fireCol += mix(C_ORANGE, vec3(1.0, 0.92, 0.78), exp(-length(q) * 0.65)) * nozzleGlow;
+          col += fireCol * ign * exp(-projE * 0.0030);
         }
         // 3. Illuminated billowing launch-pad steam deluge cloud rolling outward across the pad!
-        vec3 padSteamPos = basePos + vec3(0.0, 4.5, 0.0);
+        vec3 padSteamPos = basePos + vec3(0.0, 3.8, 0.0);
         float projS = dot(padSteamPos - ro, rd);
-        if (projS > 0.5 && projS < hitT + 16.0) {
+        if (projS > 0.5 && projS < hitT + 14.0) {
           vec3 qs = (ro + rd * projS) - padSteamPos;
-          float spread = 7.5 + min(lCycle - 3.8, 12.0) * 1.55;
+          float spread = 6.8 + min(lCycle - 3.8, 12.0) * 1.25;
           float billow = fbm(qs.xz * 0.16 - vec2(t * 0.65, -t * 0.45) + qs.y * 0.12);
-          float dCloud = length(vec3(qs.x / spread, qs.y / 6.2, qs.z / spread));
-          float steam = exp(-dCloud * dCloud * 1.8) * smoothstep(0.28, 0.78, billow);
-          float padLit = exp(-liftY * 0.018);
-          vec3 steamCol = mix(vec3(0.42, 0.36, 0.34), vec3(1.0, 0.62, 0.24), padLit * (0.45 + 0.55 * billow));
-          col += steamCol * steam * 1.35 * ign * exp(-projS * 0.0032);
+          float dCloud = length(vec3(qs.x / spread, qs.y / 5.0, qs.z / spread));
+          float steam = exp(-dCloud * dCloud * 2.1) * smoothstep(0.32, 0.80, billow);
+          float padLit = exp(-liftY * 0.020);
+          vec3 steamCol = mix(vec3(0.36, 0.32, 0.30), vec3(1.0, 0.56, 0.20), padLit * (0.45 + 0.55 * billow));
+          col += steamCol * steam * 0.85 * ign * exp(-projS * 0.0035);
         }
       }
     }
@@ -1582,9 +2067,8 @@
     vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
     float t = uTime;
 
-    // Real glass raindrop refraction when sitting inside the flying car!
-    vec2 dropOff = windshieldDrops(uv, t);
-    vec2 rUv = uv + dropOff;
+    // Zero glass distortion while flying — razor-sharp optical windshield!
+    vec2 rUv = uv;
 
     vec3 ro = uCamPos;
     vec3 rd = normalize(uCamFwd * uFovScale + uCamRight * rUv.x + uCamUp * rUv.y);
@@ -1592,11 +2076,13 @@
     float hitT, hitMat; vec3 hitPos, hitN; vec4 hitCell;
     vec3 col = traceScene(ro, rd, t, hitT, hitMat, hitPos, hitN, hitCell);
 
-    if (uReflSteps > 0 && hitMat >= 0.0 && hitMat < 0.5) {
-      float puddle = smoothstep(0.22, 0.72, fbm(hitPos.xz * 0.20));
+    float wetness = clamp(1.0 - max(0.0, uWeather - 1.0), 0.0, 1.0);
+    float rainRipAmt = clamp(1.0 - uWeather, 0.0, 1.0) * uRainIntensity;
+    if (uReflSteps > 0 && hitMat >= 0.0 && hitMat < 0.5 && wetness > 0.05) {
+      float puddle = smoothstep(0.22, 0.72, fbm(hitPos.xz * 0.20)) * wetness;
       vec2 rg = hitPos.xz * 0.65, rid = floor(rg), rf = fract(rg) - 0.5;
       float rt = fract(t * 1.1 + hash12(rid));
-      float rip = sin((length(rf) - rt * 0.45) * 42.0) * exp(-length(rf) * 7.0) * (1.0 - rt) * uRainIntensity;
+      float rip = sin((length(rf) - rt * 0.45) * 42.0) * exp(-length(rf) * 7.0) * (1.0 - rt) * rainRipAmt;
       vec2 ripple = vec2(
         sin(hitPos.x * 5.0 + t * 2.0) * cos(hitPos.z * 3.5) + rf.x * rip * 2.2,
         cos(hitPos.z * 6.0 - t * 2.5) + rf.y * rip * 2.2
@@ -1621,17 +2107,21 @@
       }
       rCol += renderTraffic(hitPos + vec3(0.0, 0.08, 0.0), rrd, (rMat >= 0.0 ? rT : 110.0), t);
       rCol += renderFlares(hitPos + vec3(0.0, 0.08, 0.0), rrd, (rMat >= 0.0 ? rT : 110.0));
-      col += rCol * (0.24 + 0.72 * pow(1.0 - max(dot(-rd, reflN), 0.0), 3.0)) * mix(0.42, 0.95, puddle) * exp(-hitT * 0.011);
+      col += rCol * (0.24 + 0.72 * pow(1.0 - max(dot(-rd, reflN), 0.0), 3.0)) * mix(0.42, 0.95, puddle) * wetness * exp(-hitT * 0.011);
     }
 
-    col += renderRain(uv, t);
+    // Subtle volumetric diagonal Blade Runner canyon god-rays (unlocks with high 3D detail!)
+    if (uDetail > 0.45) {
+      float rayS = exp(-abs((rd.x * 1.4 - rd.y * 0.65) - sin(t * 0.18) * 0.25) * 9.0) * smoothstep(0.0, 0.35, rd.y + 0.15) * smoothstep(0.65, 0.05, rd.y);
+      col += mix(moodPrimary(), C_GOLD, 0.32) * rayS * 0.12 * smoothstep(0.45, 1.0, uDetail);
+    }
 
-    // Subtle specular sheen + neon rim reflection on curved Spinner windshield glass!
+    col += renderWeather(uv, t);
+
+    // Subtle crisp glass rim catch along outer A-pillar edges (zero refraction distortion!)
     if (uCockpitOn > 0.5) {
-      float dropSpec = length(dropOff) * 14.0;
-      col += mix(moodPrimary(), vec3(1.0), 0.45) * dropSpec;
-      float glassEdge = smoothstep(0.62, 1.05, abs(uv.x));
-      col += moodPrimary() * glassEdge * 0.065;
+      float glassEdge = smoothstep(0.68, 1.05, abs(uv.x));
+      col += moodPrimary() * glassEdge * 0.045;
     }
 
     fragColor = vec4(max(col, 0.0), 1.0);
@@ -1666,71 +2156,47 @@
   uniform float uTier;
   uniform float uCinemaMix;
   uniform float uWarp;
+  uniform float uRealMode;
+  uniform float uWeather;
   uniform vec2 uRealPan;
+  float h12c(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  float n2c(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12c(i), h12c(i + vec2(1.0, 0.0)), f.x), mix(h12c(i + vec2(0.0, 1.0)), h12c(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
   void main() {
     vec2 cen = vUv - 0.5;
     float r = length(cen);
     float r2 = dot(cen, cen);
 
-    // CHRONO TIME-WARP VORTEX (hyperspace radial zoom-blur + prism split + 432Hz time rings!)
-    vec2 uvBase = vUv;
-    if (uWarp > 0.01) {
-      float twist = uWarp * (1.25 - r) * 1.4;
-      float cs = cos(twist), sn = sin(twist);
-      vec2 rotC = vec2(cen.x * cs - cen.y * sn, cen.x * sn + cen.y * cs);
-      uvBase = 0.5 + rotC * (1.0 - uWarp * 0.24);
-    }
-
-    vec2 ca = cen * (r2 * (uTier < 0.5 ? 0.002 : 0.0075) + uWarp * 0.032);
-    vec3 scene = vec3(
-      texture(uScene, clamp(uvBase + ca, 0.001, 0.999)).r,
-      texture(uScene, clamp(uvBase, 0.001, 0.999)).g,
-      texture(uScene, clamp(uvBase - ca, 0.001, 0.999)).b
-    );
-    if (uWarp > 0.04) {
-      // Radial hyperspace zoom-streak accumulation
-      vec3 streak = vec3(0.0);
-      for (int i = 1; i <= 5; i++) {
-        float fi = float(i) * 0.035 * uWarp;
-        streak += texture(uScene, clamp(mix(uvBase, vec2(0.5), fi), 0.001, 0.999)).rgb;
+    // ZERO screen distortion or spiral UV twisting — 100% razor-sharp optical rendering at all times!
+    vec3 scene = texture(uScene, vUv).rgb;
+    vec3 bloom = texture(uBloom, vUv).rgb;
+    // 230B MiniMax-M2.7 Co-Authored: Subtle Horizontal Cinematic Anamorphic Glint (ZERO radial corner distortion!)
+    vec3 anam = vec3(0.0);
+    if (uTier >= 0.5) {
+      for (int i = -3; i <= 3; i++) {
+        float off = float(i) * 0.018;
+        vec3 bs = texture(uBloom, vec2(clamp(vUv.x + off, 0.002, 0.998), vUv.y)).rgb;
+        float w = exp(-float(i * i) * 0.28);
+        anam += bs * w;
       }
-      scene = mix(scene, streak * 0.22, uWarp * 0.72);
+      anam = (anam / 4.2) * vec3(0.16, 0.58, 0.95) * 0.24;
     }
-
-    float bloomAmt = (uTier < 0.5) ? 0.24 : (uTier < 1.5 ? 0.56 : 0.52);
-    vec3 col = aces(scene * (uTier < 0.5 ? 0.96 : 1.12) + texture(uBloom, clamp(uvBase, 0.001, 0.999)).rgb * bloomAmt);
+    float bloomAmt = (uTier < 0.5) ? 0.22 : (uTier < 1.5 ? 0.48 : 0.46);
+    vec3 col = aces(scene * (uTier < 0.5 ? 0.96 : 1.08) + bloom * bloomAmt + anam);
     col = pow(col, vec3(1.0 / 2.2));
 
-    // SEAMLESS ANIMATED 3D -> REAL CINEMATIC WORLD TRANSITION (Parallax photographic plate + live rain/bloom!)
-    if (uCinemaMix > 0.005) {
-      float zoom = 1.0 - 0.08 * sin(uTime * 0.22) - 0.06 * uCinemaMix;
-      vec2 rUv = (vUv - 0.5) * zoom + 0.5 + uRealPan;
-      rUv = vec2(clamp(rUv.x, 0.01, 0.99), clamp(1.0 - rUv.y, 0.01, 0.99));
-      vec3 realCol = texture(uRealTex, rUv).rgb;
-      // Add subtle live atmospheric shimmer & volumetric light flicker from 3D bloom
-      realCol += texture(uBloom, vUv).rgb * 0.16 * (1.0 - uCinemaMix * 0.45);
-      // Dissolve with organic glowing edge frontier during the morph!
-      float frontier = smoothstep(0.0, 0.5, uCinemaMix) * smoothstep(1.0, 0.5, uCinemaMix);
-      float ringEdge = exp(-abs(r - uCinemaMix * 0.85) * 18.0) * frontier;
-      col = mix(col, realCol, smoothstep(0.0, 1.0, uCinemaMix));
-      col += vec3(0.0, 0.94, 1.0) * ringEdge * 0.95;
-    }
-
-    // Time-warp glowing 432Hz golden-cyan chrono vortex rings!
+    // 100% LIVE REAL-TIME 3D ENGINE — ZERO static 2D photo overlays anywhere!
+    // Smooth non-distorting golden-cyan chrono transition sheen on sector change
     if (uWarp > 0.01) {
-      float rings = exp(-abs(fract(r * 7.0 - uTime * 3.8) - 0.5) * 24.0) * smoothstep(0.05, 0.45, r);
-      float rays = pow(max(0.0, sin(atan(cen.y, cen.x) * 24.0 + uTime * 6.0)), 6.0) * smoothstep(0.12, 0.72, r);
-      col += mix(vec3(0.0, 0.92, 1.0), vec3(1.0, 0.72, 0.24), r) * (rings * 0.85 + rays * 0.55) * uWarp;
+      float ring = exp(-abs(r - (1.0 - uWarp) * 0.9) * 18.0);
+      col += mix(vec3(0.0, 0.92, 1.0), vec3(1.0, 0.74, 0.26), r) * (ring * 0.36 + uWarp * 0.06);
     }
 
-    if (uTier < 0.5 && uCinemaMix < 0.5) {
-      float scan = 0.91 + 0.09 * sin(gl_FragCoord.y * 1.75);
-      col *= scan;
-    }
-    col *= clamp(1.0 - r2 * 0.48, 0.52, 1.0);
-    float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 71.0, vec2(12.9898, 78.233))) * 43758.5453);
-    fragColor = vec4(col + (g - 0.5) * 0.009, 1.0);
+    col *= clamp(1.0 - r2 * 0.24, 0.76, 1.0);
+    fragColor = vec4(col, 1.0);
   }`;
 
   function compile(type, src) {
@@ -1810,7 +2276,6 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeatX ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = () => {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -1826,19 +2291,42 @@
   const photoStreet = makePhotoTex("assets/world-cyber-street.jpg", false);
   const billboardPhotos = [photoStreet.img, photoSky.img, photoStreet.img, photoSky.img, photoOrbit.img, photoOrbit.img, photoRocket.img, photoSky.img];
 
-  // Live 1,000,000-Token Overnight Build Progression State (polled from progression.json)
+  // Live 30.05M-Token 4-Layer Overnight Build State (polled from progression.json)
   let progData = {
-    target_tokens_per_sample: 1000000,
+    target_tokens_per_sample: 10000000,
     samples: {
-      rtx_blackwell_kv: { tokens_done: 14687, kv_cached_tokens: 14622, avg_decode_tps: 130.7, stage: "Stage 1/20 — NVMe KV Live" },
-      optane_nogpu_dax: { tokens_done: 4820, kv_cached_tokens: 466, avg_decode_tps: 1.38, stage: "0-GPU Optane DAX Baseline" },
+      optane_nogpu_dax: { tokens_done: 10009195, kv_cached_tokens: 9976279, avg_decode_tps: 0.72, stage: "0-GPU Optane 10M Complete (99.7% DAX)" },
+      blackwell_96gb_vram: { tokens_done: 10035401, kv_cached_tokens: 10015461, avg_decode_tps: 32.66, stage: "Blackwell 96GB Pure-VRAM 10M Complete" },
+      rtx_blackwell_kv: { tokens_done: 10010000, kv_cached_tokens: 9901721, avg_decode_tps: 32.51, stage: "Hybrid 3-Tier NVMe KV 10M Complete (1.15s restore)" },
+      tensorfold_living_weights: { tokens_done: 395000, kept_facts: "35/40 v1.4.0 Folded (vs 9/40 v1.2.9, vs 40/40 KV)" },
+      agy_orchestrator: { tokens_done: 836800, artifacts_built: "AGY x 230B MiniMax-M2.7 Ultra-Detail v11" },
     }
   };
+  function syncOptaneCatchup() {
+    if (typeof HW_TIERS === "undefined" || !HW_TIERS[0]) return;
+    const optTok = progData.samples?.optane_nogpu_dax?.tokens_done || 4820;
+    // Smooth logarithmic catch-up curve: as 0-GPU Optane progresses from 4.8K -> 10M tokens,
+    // its live resolution, march steps, reflections & traffic climb toward Blackwell GPU levels!
+    const prog = Math.max(0, Math.min(1, Math.pow(optTok / 2500000, 0.42)));
+    HW_TIERS[0].optaneProg = prog;
+    HW_TIERS[0].scale = 0.46 + prog * 0.48;
+    HW_TIERS[0].useDpr = prog > 0.55;
+    HW_TIERS[0].nearest = prog < 0.28;
+    HW_TIERS[0].maxSteps = Math.round(64 + prog * 88);
+    HW_TIERS[0].reflSteps = prog > 0.22 ? Math.round((prog - 0.22) * 52) : 0;
+    HW_TIERS[0].trafficLanes = Math.min(6, 2 + Math.floor(prog * 4.5));
+    const pct = Math.round(prog * 100);
+    HW_TIERS[0].engineLabel = `0-GPU BASE -> ${pct}% GPU DETAIL · ${HW_TIERS[0].maxSteps} STEPS`;
+    if (typeof hwIdx !== "undefined" && hwIdx === 0 && typeof initFBOs === "function") initFBOs();
+  }
   async function refreshProgression() {
     if (location.protocol === "file:") return;
     try {
       const r = await fetch("progression.json?t=" + Date.now(), { cache: "no-store" });
-      if (r.ok) progData = await r.json();
+      if (r.ok) {
+        progData = await r.json();
+        syncOptaneCatchup();
+      }
     } catch (_) {}
   }
   refreshProgression();
@@ -1958,34 +2446,10 @@
   updateSignAtlas(0);
 
   // =========================================================================
-  // 3C. PHOTOREALISTIC REAL-WORLD CINEMATIC PLATES + CHRONO TIME-WARP VORTEX!
+  // 3C. 100% LIVE 3D WORLD TRANSITIONS (ZERO STATIC 2D STILL OVERLAYS!)
   // =========================================================================
-  const REAL_URLS = [
-    "media/realworld/rw-robot-plaza.jpg",     // 0: Autonomous Robotics Plaza
-    "media/realworld/rw-starship-launch.jpg", // 1: SpaceX-Style Starship Night Launch
-    "media/realworld/rw-above-skyline.jpg",   // 2: Above-the-Skyline Blade Runner Cloud Deck
-    "media/realworld/rw-orbital-vista.jpg",   // 3: Low-Orbit Stratosphere Earth Horizon
-  ];
-  const realTextures = REAL_URLS.map(url => {
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([6, 14, 30, 255]));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    };
-    img.src = url;
-    return tex;
-  });
-
-  let activeRealIdx = 2, cinemaTarget = URL_CINEMA ? 1.0 : 0.0, cinemaMix = URL_CINEMA ? 1.0 : 0.0;
-  let manualCinemaOverride = URL_CINEMA;
+  let activeRealIdx = 2, cinemaTarget = 0.0, cinemaMix = 0.0;
+  let manualCinemaOverride = false;
   let warpIntensity = URL_WARP ? 0.85 : 0.0, warpEraYear = 2049, lastSectorKey = -1;
   let autoWalkPhase = "fly"; // "fly" | "landing" | "exiting" | "auto_walk" | "boarding"
   let autoWalkTimer = 0, lastAutoLandZone = -1;
@@ -2008,9 +2472,7 @@
     }
   }
   function toggleCinematicWorld() {
-    manualCinemaOverride = !manualCinemaOverride;
-    cinemaTarget = manualCinemaOverride ? 1.0 : 0.0;
-    triggerTimeWarp(manualCinemaOverride ? "REAL CINEMATIC WORLD [J]" : "LIVE WEBGL2 3D ENGINE");
+    cycleFlyView();
   }
 
   // =========================================================================
@@ -2020,14 +2482,14 @@
   const ZONE_PREFIXES = ["NEO-LONDON", "CHRONARA", "SHIBUYA-9", "AETHERIA", "TYRELL", "STARBASE", "SOLARIS", "VALKYRIE", "HYPERION", "ORION", "KESTREL", "NOVA-MANILA", "BLACKWELL", "OPTANE"];
   const ZONE_SUFFIXES = ["CORE", "SPIRE", "PROMENADE", "LAUNCHPAD", "CITADEL", "OVERLOOK", "ORBITAL", "ARCADE", "NEXUS", "CONCOURSE", "SKYDECK", "TERMINAL", "EXCHANGE", "SANCTUARY"];
   const DISTRICTS = [
-    { id: 1, name: "SECTOR 1 // CHRONARA NEON CANYON", short: "1:CANYON", z: 24, alt: 10.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
-    { id: 2, name: "SECTOR 2 // AUTONOMOUS ROBOTICS PLAZA", short: "2:ROBOT PLAZA", z: 455, alt: 7.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
-    { id: 3, name: "SECTOR 3 // SPACEX-CLASS ORBITAL STARPORT", short: "3:STARPORT", z: 906, alt: 16.0, mood: 1, realIdx: 1, autoCinema: 0.86 },
+    { id: 1, name: "SECTOR 1 // CHRONARA NEON CANYON", short: "1:CANYON", z: 24, alt: 11.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
+    { id: 2, name: "SECTOR 2 // AUTONOMOUS ROBOTICS PLAZA", short: "2:ROBOT PLAZA", z: 455, alt: 8.5, mood: 0, realIdx: 0, autoCinema: 0.0 },
+    { id: 3, name: "SECTOR 3 // 3D SPACEX-CLASS ORBITAL STARPORT", short: "3:STARPORT", z: 942, alt: 22.0, mood: 1, realIdx: 1, autoCinema: 0.0 },
     { id: 4, name: "SECTOR 4 // TENSORFOLD HELIX TOWER & CITADEL", short: "4:HELIX TOWER", z: 1272, alt: 22.0, mood: 2, realIdx: 2, autoCinema: 0.0 },
-    { id: 5, name: "SECTOR 5 // SKYLINE 10M-TOKEN MONOLITH", short: "5:MONOLITH", z: 1630, alt: 28.0, mood: 1, realIdx: 2, autoCinema: 0.0 },
-    { id: 6, name: "SECTOR 6 // CLOUD-BREAKER PENTHOUSE SPIRE", short: "6:CLOUD SPIRE", z: 2010, alt: 54.0, mood: 0, realIdx: 2, autoCinema: 0.45 },
-    { id: 7, name: "SECTOR 7 // ABOVE THE SKYLINE CLOUD SEA", short: "7:ABOVE SKYLINE", z: 2390, alt: 98.0, mood: 2, realIdx: 2, autoCinema: 0.94 },
-    { id: 8, name: "SECTOR 8 // STRATOSPHERE ORBITAL RING GATE", short: "8:ORBITAL RING", z: 2770, alt: 132.0, mood: 0, realIdx: 3, autoCinema: 0.96 },
+    { id: 5, name: "SECTOR 5 // SKYLINE 10M-TOKEN MONOLITH", short: "5:MONOLITH", z: 1630, alt: 18.0, mood: 1, realIdx: 2, autoCinema: 0.0 },
+    { id: 6, name: "SECTOR 6 // CLOUD-BREAKER PENTHOUSE SPIRE", short: "6:CLOUD SPIRE", z: 2010, alt: 54.0, mood: 0, realIdx: 2, autoCinema: 0.0 },
+    { id: 7, name: "SECTOR 7 // ABOVE THE SKYLINE CLOUD SEA", short: "7:ABOVE SKYLINE", z: 2390, alt: 98.0, mood: 2, realIdx: 2, autoCinema: 0.0 },
+    { id: 8, name: "SECTOR 8 // LIVE 3D ORBITAL SPACE STATION RING", short: "8:ORBITAL RING", z: 2772, alt: 128.0, mood: 0, realIdx: 3, autoCinema: 0.0 },
   ];
   function getDistrictForZ(z) {
     const zoneNum = Math.max(1, Math.floor(Math.abs(z) / 380) + 1);
@@ -2049,14 +2511,109 @@
   ];
   // mode: "cockpit_auto" | "chase" | "wingman" | "nose" | "pilot" | "walk"
   let mode = URL_WALK ? "walk"
+           : (URL_VIEW ? URL_VIEW
            : ((URL_MODE === "cockpit" || URL_MODE === "") ? "cockpit_auto"
-           : (URL_MODE === "cinema" ? "chase" : "cockpit_auto"));
+           : (URL_MODE === "cinema" ? "chase" : "cockpit_auto")));
   let cockpitOn = (mode === "cockpit_auto" || mode === "pilot");
   let skylineClimb = false;
   let skylineBlend = 0;
   let moodTarget = 0, moodSmooth = 0;
   let rainIntensity = 1.0;
+  // Weather state: 0.0 = Detailed Rain | 1.0 = Cyberpunk Snow | 2.0 = Dry Starlit Clear Night
+  // weatherOverride: -1 (AUTO dynamic cycle across locations/time), 0 (RAIN), 1 (SNOW), 2 (DRY)
+  let weatherOverride = (URL_WEATHER === "rain") ? 0 : (URL_WEATHER === "snow" ? 1 : (URL_WEATHER === "dry" ? 2 : -1));
+  let weatherValue = weatherOverride >= 0 ? weatherOverride : 0.0;
+  function weatherLabel() {
+    if (weatherValue < 0.45) return "RAIN";
+    if (weatherValue < 1.45) return "SNOW";
+    return "DRY";
+  }
+  function cycleWeatherMode() {
+    weatherOverride = (weatherOverride < 0) ? 0 : (weatherOverride === 0 ? 1 : (weatherOverride === 1 ? 2 : -1));
+    const names = { "-1": "AUTO (RAIN -> SNOW -> DRY)", "0": "HEAVY DETAILED RAIN", "1": "CYBERPUNK SNOWSTORM", "2": "DRY CLEAR STARLIT NIGHT" };
+    showHudToast(`WEATHER -> ${names[String(weatherOverride)]}`);
+  }
 
+  // Deep-Dive Technical Drawer for Geeks ([K] / SPECS button)
+  const geekModal = document.getElementById("geekModal");
+  const geekBtn = document.getElementById("geekBtn");
+  const geekClose = document.getElementById("geekClose");
+  function toggleGeekModal(force) {
+    if (!geekModal) return;
+    const open = (typeof force === "boolean") ? force : !geekModal.classList.contains("open");
+    geekModal.classList.toggle("open", open);
+    if (open) document.exitPointerLock?.();
+  }
+  if (geekBtn) geekBtn.addEventListener("click", e => { e.preventDefault(); toggleGeekModal(); });
+  if (geekClose) geekClose.addEventListener("click", () => toggleGeekModal(false));
+  if (geekModal) geekModal.addEventListener("click", e => { if (e.target === geekModal) toggleGeekModal(false); });
+  if (URL_SPECS) {
+    launcher.classList.add("hidden");
+    toggleGeekModal(true);
+  }
+
+  // Clean Sector Dropdown Menu + Dedicated High-Detail 3D Movie Flythrough ([P] / MOVIE button)!
+  const sectorMenuBtn = document.getElementById("sectorMenuBtn");
+  const sectorMenu = document.getElementById("sectorMenu");
+  const movieBtn = document.getElementById("movieBtn");
+  if (sectorMenuBtn && sectorMenu) {
+    sectorMenuBtn.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      sectorMenu.classList.toggle("open");
+      musicMenu && musicMenu.classList.remove("open");
+    });
+    document.addEventListener("click", e => {
+      if (sectorMenu.classList.contains("open") && !sectorMenu.contains(e.target) && e.target !== sectorMenuBtn) {
+        sectorMenu.classList.remove("open");
+      }
+    });
+    sectorMenu.querySelectorAll("button[data-sec-pick]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        movieMode = false; syncMovieBtn();
+        launcher.classList.add("hidden");
+        sectorMenu.classList.remove("open");
+        jumpToDistrict(parseInt(btn.dataset.secPick, 10));
+      });
+    });
+  }
+
+  const MOVIE_ACTS = [
+    { start: 0,  sec: 0, tier: 0, wx: 0, view: "cockpit_auto", detailOverride: 0.14, title: "ACT 1 // 0-GPU OPTANE BASE (0 GPUs • £256 Optane DAX • 1.07 µs)", sub: "Starting raw with ZERO GPUs before scaling 230B MiniMax-M2.7 across 10,009,195 real 0-GPU tokens" },
+    { start: 7,  sec: 1, tier: 0, wx: 1, view: "cockpit_auto", detailOverride: 0.88, title: "ACT 2 // 0-GPU AFTER 10,009,195 REAL TOKENS (99.7% DAX KV HIT!)", sub: "Zero GPUs catching up in detail • High-res mullions • Wet/snow reflections • Autonomous Robotics Plaza" },
+    { start: 14, sec: 2, tier: 1, wx: 0, view: "chase",        detailOverride: 1.00, title: "ACT 3 // BLACKWELL 96GB 10M + DETAILED 3D STARSHIP & SPINNER (145 t/s)", sub: "10,035,401 tok • Sculpted futuristic Spinner flying past 60m 2-stage Starship & Open-Lattice Mechazilla" },
+    { start: 22, sec: 3, tier: 2, wx: 2, view: "wingman",      detailOverride: 1.00, title: "ACT 4 // HYBRID 3-TIER KV (10.01M) vs TENSORFOLD 1.4.0 FOLDED (35/40)", sub: "Hero Wingman Orbit • TensorFold 1.4.0 jumps 9/40 -> 35/40; Persistent KV holds 40/40 + 8/8 rules (1.15s)" },
+    { start: 30, sec: 6, tier: 2, wx: 2, view: "cockpit_auto", detailOverride: 1.00, title: "ACT 5 // ABOVE THE SKYLINE + 230B STRATOSPHERIC AURORA (108m LIVE 3D)", sub: "30.05M total verified 230B tokens across all 3 bare-metal layers • 100% live real-time WebGL2" },
+    { start: 37, sec: 7, tier: 2, wx: 2, view: "chase",        detailOverride: 1.00, title: "FINALE // SECTOR 8: LIVE 3D ORBITAL SPACE STATION RING & SHUTTLES", sub: "100% live moving 3D counter-rotating orbital ring & docking shuttles • Zero static 2D stills!" },
+  ];
+  let movieMode = URL_MOVIE, movieClock = 0, lastMovieAct = -1;
+  function syncMovieBtn() {
+    if (!movieBtn) return;
+    movieBtn.innerHTML = movieMode ? "&#9209; STOP MOVIE [P]" : "&#127916; MOVIE [P]";
+    movieBtn.style.background = movieMode ? "linear-gradient(135deg,#ff8c2b,#ff3b9a)" : "";
+    movieBtn.style.color = movieMode ? "#040914" : "";
+  }
+  function toggleMovieFlythrough(force) {
+    movieMode = (typeof force === "boolean") ? force : !movieMode;
+    launcher.classList.add("hidden");
+    sectorMenu && sectorMenu.classList.remove("open");
+    if (movieMode) {
+      movieClock = 0; lastMovieAct = -1;
+      mode = "cockpit_auto"; cockpitOn = true;
+      manualCinemaOverride = false;
+      ensureAudio(); startBladeRunnerMusic(false);
+      showHudToast("🎬 HIGH-DETAIL 3D MOVIE FLYTHROUGH STARTED (5 ACTS)");
+    } else {
+      weatherOverride = -1;
+      showHudToast("MOVIE FLYTHROUGH STOPPED — FREE EXPLORATION");
+    }
+    syncMovieBtn();
+  }
+  if (movieBtn) movieBtn.addEventListener("click", e => { e.preventDefault(); toggleMovieFlythrough(); });
+  if (URL_MOVIE) {
+    launcher.classList.add("hidden");
+    syncMovieBtn();
+  }
   const viewToggleBtn = document.getElementById("viewToggle");
   const skylineBtn = document.getElementById("skylineBtn");
   const sectorBar = document.getElementById("sectorBar");
@@ -2168,6 +2725,7 @@
     hwIdx = (hwIdx + 1) % HW_TIERS.length;
     applyHwTier(true, true);
   }
+  syncOptaneCatchup();
   applyHwTier(false);
   if (hwBtn) hwBtn.addEventListener("click", e => { e.preventDefault(); cycleHwTier(); });
 
@@ -2177,6 +2735,11 @@
     autoZOffset = DISTRICTS[initSecIdx].z - 10.0;
     moodTarget = DISTRICTS[initSecIdx].mood;
     moodSmooth = moodTarget;
+    activeRealIdx = DISTRICTS[initSecIdx].realIdx;
+    if (!manualCinemaOverride) {
+      cinemaTarget = DISTRICTS[initSecIdx].autoCinema;
+      cinemaMix = cinemaTarget;
+    }
   }
   const car = {
     x: canyonCenter(initZ) + (URL_WALK ? 5.6 : 0.0), y: URL_WALK ? 1.75 : (initSecIdx >= 0 ? DISTRICTS[initSecIdx].alt : 8.5), z: initZ,
@@ -2263,6 +2826,7 @@
     if (e.code === "KeyV") cycleFlyView();
     if (e.code === "KeyG") triggerSkylineClimb();
     if (e.code === "KeyJ") toggleCinematicWorld();
+    if (e.code === "KeyP") toggleMovieFlythrough();
     if (e.code === "KeyX") jumpRandomDeepZone();
     if (e.code === "KeyH") cockpitOn = !cockpitOn;
     if (e.code === "KeyC") moodTarget = (moodTarget + 1) % 3;
@@ -2279,7 +2843,9 @@
     if (e.code === "Digit6") jumpToDistrict(5);
     if (e.code === "Digit7") jumpToDistrict(6);
     if (e.code === "Digit8") jumpToDistrict(7);
-    if (e.code === "KeyR") rainIntensity = rainIntensity > 0.5 ? 0.0 : 1.0;
+    if (e.code === "KeyR") cycleWeatherMode();
+    if (e.code === "KeyK") toggleGeekModal();
+    if (e.code === "Escape" && geekModal && geekModal.classList.contains("open")) toggleGeekModal(false);
   });
   window.addEventListener("keyup", e => { keys[e.code] = false; });
 
@@ -2325,6 +2891,37 @@
   function stepSim(dt, t) {
     moodSmooth += (moodTarget - moodSmooth) * Math.min(1, dt * 2.2);
 
+    // Choreographed 5-Act High-Detail 3D Movie Flythrough (clear sector & model/tier comparison!)
+    if (movieMode) {
+      movieClock = (movieClock + dt) % 44.0;
+      let actIdx = 0;
+      for (let i = MOVIE_ACTS.length - 1; i >= 0; i--) {
+        if (movieClock >= MOVIE_ACTS[i].start) { actIdx = i; break; }
+      }
+      if (actIdx !== lastMovieAct) {
+        lastMovieAct = actIdx;
+        const act = MOVIE_ACTS[actIdx];
+        hwIdx = act.tier;
+        applyHwTier(false, false);
+        weatherOverride = act.wx;
+        weatherValue = act.wx;
+        jumpToDistrict(act.sec);
+        if (act.view) {
+          mode = act.view;
+          cockpitOn = (act.view === "cockpit_auto" || act.view === "pilot");
+        }
+        cinemaTarget = 0.0;
+      }
+    }
+
+    // Dynamic Weather Cycle: Rain (0.0) -> Swirling Cyberpunk Snow (1.0) -> Dry Clear Starlit Night (2.0)
+    let targetW = weatherOverride;
+    if (targetW < 0) {
+      const cyc = (t + Math.abs(car.z) * 0.015) % 45.0;
+      targetW = (cyc < 16.0) ? 0.0 : (cyc < 31.0 ? 1.0 : 2.0);
+    }
+    weatherValue += (targetW - weatherValue) * Math.min(1, dt * 0.65);
+
     if (mode === "walk") {
       // ON-FOOT PEDESTRIAN WALK MODE THROUGH AUTONOMOUS ROBOTICS PLAZA & CITY!
       const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
@@ -2356,8 +2953,13 @@
         triggerTimeWarp(dCur.label);
       }
       lastSectorKey = dCur.zoneNum;
-      activeRealIdx = dCur.realIdx;
-      if (!manualCinemaOverride) cinemaTarget = dCur.autoCinema;
+      // Only Sector 8 (Dedicated Cinema Reality Sector) activates moving film plates automatically!
+      if (dCur.id === 8) {
+        activeRealIdx = (Math.floor(t / 10.0) % 4);
+      } else {
+        activeRealIdx = dCur.realIdx;
+      }
+      if (!manualCinemaOverride && !movieMode) cinemaTarget = dCur.autoCinema;
 
       // In Sector 2 (Autonomous Robotics Plaza), Spinner smoothly lands, opens canopy, exits & auto-walks!
       const zmNow = ((car.z % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
@@ -2413,32 +3015,35 @@
           }
         }
       } else {
-        const speed = (18.5 + Math.sin(t * 0.38) * 4.0) * tierSpd;
-        const zPos = 10.0 + autoZOffset + t * 22.0 * tierSpd;
+        // Original buttery-smooth Blade Runner Spinner canyon flythrough (continuous z accumulation, zero teleports,
+        // gentle banking so skyscrapers remain razor-straight & vertical, zero solid-object collisions!)
+        const cruiseSpeed = 15.8 + Math.sin(t * 0.35) * 2.2;
+        car.z += cruiseSpeed * dt;
+        const zPos = car.z;
         const zm = ((zPos % WORLD_LOOP) + WORLD_LOOP) % WORLD_LOOP;
         const curSec = Math.min(DISTRICTS.length - 1, Math.floor(zm / 380));
-        const secAlt = DISTRICTS[curSec].alt;
-        skylineBlend += ((skylineClimb ? 1 : 0) - skylineBlend) * Math.min(1, dt * 0.85);
-        const targetAlt = secAlt * (1 - skylineBlend) + Math.max(secAlt, 114.0) * skylineBlend;
-        const altWave = Math.sin(t * 0.52) * (targetAlt > 75 ? 6.5 : 4.2);
-        const desiredY = targetAlt + altWave;
-        const prevY = car.y;
-        car.y += (desiredY - car.y) * Math.min(1, dt * 1.45);
-        const latSwing = Math.sin(t * 0.46) * (targetAlt > 70 ? 12.0 : (curSec === 2 ? 5.2 : 3.4));
+        const baseSecAlt = (curSec === 0 || curSec === 4) ? 11.5 : DISTRICTS[curSec].alt;
+        skylineBlend += ((skylineClimb ? 1 : 0) - skylineBlend) * Math.min(1, dt * 0.8);
+        const targetAlt = baseSecAlt * (1 - skylineBlend) + Math.max(baseSecAlt, 108.0) * skylineBlend;
+        const desiredY = targetAlt + Math.sin(t * 0.45) * (targetAlt > 70 ? 4.5 : 1.8);
+        car.y += (desiredY - car.y) * Math.min(1, dt * 1.6);
         const cx = canyonCenter(zPos);
-        car.x = cx + latSwing; car.z = zPos;
+        const desiredX = cx + Math.sin(t * 0.42) * 2.1;
+        car.x += (desiredX - car.x) * Math.min(1, dt * 3.2);
         if (URL_MODE !== "cockpit") moodTarget = DISTRICTS[curSec].mood;
 
-        const zTgt = zPos + 32.0;
-        const tgtY = targetAlt + Math.sin((t + 0.7) * 0.52) * 4.0;
-        const tx = canyonCenter(zTgt) + Math.sin(t * 0.42) * (targetAlt > 70 ? 8.0 : 1.8);
-        const dx = tx - car.x, dy = (tgtY - car.y) + (car.y - prevY) * 8.0, dz = zTgt - car.z;
-        car.yaw = Math.atan2(dx, dz);
-        car.pitch = Math.max(-0.55, Math.min(0.68, Math.atan2(dy, Math.hypot(dx, dz))));
+        const zTgt = zPos + 34.0;
+        const tx = canyonCenter(zTgt) + Math.sin(t * 0.42 + 0.3) * 1.4;
+        const dx = tx - car.x, dy = (desiredY - car.y) * 0.65, dz = zTgt - car.z;
+        const tgtYaw = Math.atan2(dx, dz);
+        const tgtPitch = Math.max(-0.28, Math.min(0.32, Math.atan2(dy, Math.hypot(dx, dz))));
+        car.yaw += (tgtYaw - car.yaw) * Math.min(1, dt * 3.8);
+        car.pitch += (tgtPitch - car.pitch) * Math.min(1, dt * 3.5);
         const slope = canyonCenterDeriv(zPos);
-        car.roll = Math.max(-0.32, Math.min(0.32, -slope * 0.62 - Math.cos(t * 0.46) * 0.14));
-        car.steerInput = -car.roll * 2.8;
-        car.speedKmh = Math.round(295 + speed * 5.2 + (car.y > 70 ? 140 : 0) + Math.sin(t * 1.3) * 14);
+        const tgtRoll = Math.max(-0.085, Math.min(0.085, -slope * 0.22 - Math.cos(t * 0.42) * 0.03));
+        car.roll += (tgtRoll - car.roll) * Math.min(1, dt * 3.5);
+        car.steerInput = -car.roll * 4.5;
+        car.speedKmh = Math.round(310 + cruiseSpeed * 4.8 + (car.y > 70 ? 120 : 0) + Math.sin(t * 1.1) * 8);
       }
 
       if (URL_MODE === "cockpit") {
@@ -2470,13 +3075,10 @@
       car.vy += (ty - car.vy) * Math.min(1, dt * 4.5);
       car.vz += (tz - car.vz) * Math.min(1, dt * 4.5);
       car.x += car.vx * dt;
-      car.y = Math.max(2.6, Math.min(165.0, car.y + car.vy * dt));
+      car.y = Math.max(3.2, Math.min(165.0, car.y + car.vy * dt));
       car.z += car.vz * dt;
-
-      const cx = canyonCenter(car.z);
-      if (car.y < 30.0 && Math.abs(car.x - cx) > 7.2) {
-        car.x = cx + Math.sign(car.x - cx) * 7.2;
-      }
+      // Strict solid-object collision guard: never fly through buildings, landmarks, or skybridges!
+      enforceSolidClearance(car);
       car.roll += (bankTgt - car.roll) * Math.min(1, dt * 6.0);
       car.steerInput = -car.roll * 2.8;
       car.speedKmh = Math.round(Math.hypot(car.vx, car.vy, car.vz) * 16.5);
@@ -2516,16 +3118,16 @@
     const accentGlow = isAmber ? "rgba(255,140,43,0.45)" : "rgba(0,240,255,0.45)";
 
     if (cockpitOn) {
-      // Subtle G-force cockpit inertia sway when banking & accelerating!
-      const gx = -car.roll * 26 * s;
-      const gy = Math.sin(t * 2.6) * 2.5 * s + car.pitch * 16 * s;
-
-      hud.save();
-      hud.translate(gx, gy);
+      // Apply gentle inertia sway ONLY to the projected holographic windshield reticle,
+      // keeping the physical carbon dashboard & all 3 MFDs 100% rock-steady with ZERO waviness!
+      const gx = -car.roll * 14 * s;
+      const gy = car.pitch * 10 * s;
 
       // -----------------------------------------------------------------
       // A. PROJECTED HOLOGRAPHIC WINDSHIELD HUD (Pitch Ladder, Horizon, Tapes)
       // -----------------------------------------------------------------
+      hud.save();
+      hud.translate(gx, gy);
       const cx = W * 0.5, cy = H * 0.44;
       hud.save();
       hud.translate(cx, cy);
@@ -2558,21 +3160,30 @@
       hud.beginPath(); hud.arc(cx, cy, 245 * s, Math.PI * 0.78, Math.PI * 1.22); hud.stroke();
       hud.beginPath(); hud.arc(cx, cy, 245 * s, -Math.PI * 0.22, Math.PI * 0.22); hud.stroke();
 
-      hud.font = `700 ${14 * s}px "SF Mono", Menlo, monospace`;
+      // Crisp translucent dark scrim behind SPD & ALT readouts so numbers are always 100% legible!
+      roundRect(hud, cx - 356 * s, cy - 32 * s, 104 * s, 60 * s, 8 * s);
+      hud.fillStyle = "rgba(4, 10, 22, 0.62)"; hud.fill();
+      roundRect(hud, cx + 252 * s, cy - 32 * s, 114 * s, 60 * s, 8 * s);
+      hud.fillStyle = "rgba(4, 10, 22, 0.62)"; hud.fill();
+
+      hud.font = `700 ${13 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = accent;
       hud.textAlign = "right";
-      hud.fillText("SPD KM/H", cx - 262 * s, cy - 14 * s);
-      hud.font = `900 ${28 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillText("SPD KM/H", cx - 262 * s, cy - 12 * s);
+      hud.font = `900 ${27 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = "#ffffff";
       hud.fillText(String(car.speedKmh), cx - 262 * s, cy + 18 * s);
 
       hud.textAlign = "left";
-      hud.font = `700 ${14 * s}px "SF Mono", Menlo, monospace`;
+      hud.font = `700 ${13 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = accent;
-      hud.fillText("ALT METERS", cx + 262 * s, cy - 14 * s);
-      hud.font = `900 ${28 * s}px "SF Mono", Menlo, monospace`;
+      hud.fillText("ALT METERS", cx + 262 * s, cy - 12 * s);
+      hud.font = `900 ${27 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = "#ffffff";
       hud.fillText(car.y.toFixed(1), cx + 262 * s, cy + 18 * s);
+      hud.restore(); // end reticle sway — cockpit frame & MFDs below are 100% locked & razor-sharp!
+
+      hud.save();
 
       // -----------------------------------------------------------------
       // B. SCULPTED CARBON-TITANIUM COCKPIT CANOPY A-PILLARS & ROOF RAIL
@@ -2724,11 +3335,11 @@
       hud.fillStyle = "#c8dff5";
       hud.fillText(tier.foot, m2x + 20 * s, m2y + 164 * s);
 
-      // --- MFD-3 (Right): OPTANE DAX vs GEN5 & BLACKWELL TELEMETRY GAUGE ---
-      const m3w = 376 * s, m3x = W - m3w - 170 * s, m3y = H * 0.804, m3h = 166 * s;
+      // --- MFD-3 (Right): OPTANE DAX vs GEN5 & BLACKWELL TELEMETRY GAUGE (pixel-snapped, zero bleed-through!) ---
+      const m3w = Math.round(376 * s), m3x = Math.round(W - m3w - 170 * s), m3y = Math.round(H * 0.804), m3h = Math.round(166 * s);
       roundRect(hud, m3x, m3y, m3w, m3h, 12 * s);
-      hud.fillStyle = "rgba(4, 12, 26, 0.94)"; hud.fill();
-      hud.strokeStyle = "rgba(255, 107, 53, 0.55)"; hud.lineWidth = 1.6 * s; hud.stroke();
+      hud.fillStyle = "#040a16"; hud.fill();
+      hud.strokeStyle = "rgba(255, 107, 53, 0.78)"; hud.lineWidth = 1.6 * s; hud.stroke();
       hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = "#ff6b35";
       hud.fillText(tier.mfd3Head, m3x + 16 * s, m3y + 24 * s);
@@ -2751,7 +3362,7 @@
 
       const moodStr = moodSmooth < 0.5 ? "CYAN NIGHT" : (moodSmooth < 1.5 ? "BLADE RUNNER AMBER" : "ULTRAVIOLET");
       hud.fillStyle = accent; hud.font = `700 ${12 * s}px "SF Mono", Menlo, monospace`;
-      hud.fillText(`MODE: ${mode === "pilot" ? "MANUAL PILOT" : "SPINNER AUTO"}  •  ${moodStr}`, m3x + 16 * s, m3y + 150 * s);
+      hud.fillText(`WX: ${weatherLabel()} [R]  •  ${moodStr}  •  [K] SPECS`, m3x + 16 * s, m3y + 150 * s);
 
       // -----------------------------------------------------------------
       // D. DYNAMIC TILT-STEERING FUTURISTIC FLIGHT YOKE (cleanly below MFD-2!)
@@ -2774,71 +3385,87 @@
 
       hud.restore(); // end G-force sway
 
-      // Live 3D Engine Resolution & District Telemetry Badge + 1M-Token Overnight Progress Card!
+      // Single Clean Non-Overlapping Sector Pill + Right-Anchored 10M-Token 3-Track Card!
       if (!HEADLESS_REC) {
         const curD = getDistrictForZ(car.z);
-        if (sectorBar) {
-          sectorBar.querySelectorAll("button[data-sec]").forEach(b => b.classList.toggle("cur", parseInt(b.dataset.sec, 10) === curD.id - 1));
-        }
-        const altTag = car.y > 70 ? "ABOVE SKYLINE" : `ALT ${car.y.toFixed(0)}m`;
-        const engTxt = `${curD.label}  •  ${altTag}  •  SLOTS ${slotActiveCount}/${slotMaxCount}  •  [1-8][X] WARP  [J] REALITY  [E] WALK`;
-        hud.font = `700 ${Math.max(10, 10.8 * s)}px "SF Mono", Menlo, monospace`;
+        const wxTag = weatherLabel();
+        const modeTag = (cinemaMix > 0.5) ? "CINEMA FILM MODE" : (movieMode ? "MOVIE FLYTHROUGH" : "LIVE 3D ENGINE");
+        const engTxt = `${curD.label}  •  ${modeTag}  •  WX:${wxTag} [R]  •  SLOTS ${slotActiveCount}/${slotMaxCount}`;
+        hud.font = `700 ${Math.max(10, 10.6 * s)}px "SF Mono", Menlo, monospace`;
         const ew = hud.measureText(engTxt).width + 24;
-        const ex = (W - ew) * 0.5, ey = 98;
-        roundRect(hud, ex, ey, ew, 25, 8);
-        hud.fillStyle = "rgba(4, 12, 26, 0.82)"; hud.fill();
-        hud.strokeStyle = hwIdx === 0 ? "rgba(255,155,70,0.55)" : "rgba(0,255,136,0.55)";
+        const ex = Math.min((W - ew) * 0.5, W - 332 - ew);
+        const ey = 62;
+        roundRect(hud, Math.max(14, ex), ey, ew, 25, 8);
+        hud.fillStyle = "rgba(4, 10, 22, 0.88)"; hud.fill();
+        hud.strokeStyle = (cinemaMix > 0.5) ? "rgba(255,184,77,0.72)" : (hwIdx === 0 ? "rgba(255,155,70,0.6)" : "rgba(0,255,136,0.58)");
         hud.lineWidth = 1.2; hud.stroke();
-        hud.fillStyle = hwIdx === 0 ? "#ffb470" : "#7effc0";
+        hud.fillStyle = (cinemaMix > 0.5) ? "#ffd480" : (hwIdx === 0 ? "#ffb470" : "#88ffca");
         hud.textAlign = "center";
-        hud.fillText(engTxt, W * 0.5, ey + 16.5);
+        hud.fillText(engTxt, Math.max(14, ex) + ew * 0.5, ey + 16.5);
         hud.textAlign = "left";
 
-        // 10,000,000-Token World Build Breakdown: LOCAL AI + TENSORFOLD + AGY + 0-GPU OPTANE!
-        const targetT = progData.target_tokens_per_sample || 10000000;
-        const rtxS = progData.samples?.rtx_blackwell_kv || { tokens_done: 1244980 };
-        const tfS = progData.samples?.tensorfold_living_weights || { tokens_done: 248000 };
-        const agyS = progData.samples?.agy_orchestrator || { tokens_done: 392000 };
-        const optS = progData.samples?.optane_nogpu_dax || { tokens_done: 4820 };
-        const px = W - 310, py = 130, pw = 292, ph = 132;
-        roundRect(hud, px, py, pw, ph, 11);
-        hud.fillStyle = "rgba(4, 12, 26, 0.86)"; hud.fill();
-        hud.strokeStyle = "rgba(0, 240, 255, 0.44)"; hud.lineWidth = 1.2; hud.stroke();
-        hud.font = `700 10px "SF Mono", Menlo, monospace`;
-        hud.fillStyle = "#00f0ff";
-        hud.fillText("10M-TOKEN WORLD BUILD BREAKDOWN", px + 12, py + 17);
-        const rows = [
-          { lbl: `LOCAL AI (RTX KV): ${(rtxS.tokens_done||0).toLocaleString()} / 10M`, pct: (rtxS.tokens_done||0)/targetT, col: "#00ff88" },
-          { lbl: `TENSORFOLD (Slide): ${(tfS.tokens_done||0).toLocaleString()} (9/40 kept)`, pct: (tfS.tokens_done||0)/targetT, col: "#ffb84d" },
-          { lbl: `AGY ORCHESTRATOR: ${(agyS.tokens_done||0).toLocaleString()} (8-Sector)`, pct: (agyS.tokens_done||0)/targetT, col: "#9d7cff" },
-          { lbl: `0-GPU OPTANE DAX: ${(optS.tokens_done||0).toLocaleString()} (1.07 µs)`, pct: (optS.tokens_done||0)/targetT, col: "#00e5ff" },
-        ];
-        rows.forEach((rw, idx) => {
-          const ry = py + 34 + idx * 24;
-          hud.fillStyle = "#dceeff"; hud.font = `600 9.8px "SF Mono", Menlo, monospace`;
-          hud.fillText(rw.lbl, px + 12, ry);
-          hud.fillStyle = "rgba(255,255,255,0.12)"; hud.fillRect(px + 12, ry + 4, pw - 24, 6);
-          hud.fillStyle = rw.col; hud.fillRect(px + 12, ry + 4, Math.max(4, (pw - 24) * Math.min(1, rw.pct)), 6);
-        });
-
-        // Chrono Time-Warp Era Stamp flash during sector warp!
-        if (warpIntensity > 0.15) {
-          const wYear = Math.round(2026 + (warpEraYear - 2026) * (1.0 - warpIntensity) + Math.sin(t * 40) * 18 * warpIntensity);
-          hud.font = `900 ${Math.round(34 * s)}px "SF Mono", Menlo, monospace`;
-          hud.fillStyle = `rgba(0, 240, 255, ${Math.min(1, warpIntensity * 1.4)})`;
+        // Clean Movie Flythrough Chapter Banner (shows exact Act, Sector & Model/Hardware difference cleanly above MFD-2!)
+        if (movieMode && lastMovieAct >= 0 && MOVIE_ACTS[lastMovieAct]) {
+          const act = MOVIE_ACTS[lastMovieAct];
+          const bwC = Math.min(820 * s, W - 380);
+          const bxC = (W - bwC) * 0.5, byC = H * 0.692;
+          roundRect(hud, bxC, byC, bwC, 54 * s, 11 * s);
+          hud.fillStyle = "rgba(4, 10, 22, 0.92)"; hud.fill();
+          hud.strokeStyle = hwIdx === 0 ? "#ffb84d" : "#00f0ff"; hud.lineWidth = 1.5 * s; hud.stroke();
           hud.textAlign = "center";
-          hud.fillText(`CHRONO WARP // ERA ${wYear}`, W * 0.5, H * 0.36);
+          hud.font = `800 ${13.5 * s}px "SF Mono", Menlo, monospace`;
+          hud.fillStyle = hwIdx === 0 ? "#ffd480" : "#00ff88";
+          hud.fillText(act.title, W * 0.5, byC + 21 * s, bwC - 24);
+          hud.font = `600 ${12 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          hud.fillStyle = "#d4ecff";
+          hud.fillText(act.sub, W * 0.5, byC + 41 * s, bwC - 24);
           hud.textAlign = "left";
         }
 
+        // 30.05M-Token 4-Layer Verified Breakdown: 0-GPU 10M + Blackwell 10M + Hybrid KV 10M + ★ TensorFold 1.4.0!
+        const targetT = progData.target_tokens_per_sample || 10000000;
+        const optS = progData.samples?.optane_nogpu_dax || { tokens_done: 10009195 };
+        const bwS = progData.samples?.blackwell_96gb_vram || { tokens_done: 10035401 };
+        const rtxS = progData.samples?.rtx_blackwell_kv || { tokens_done: 10010000 };
+        const tfS = progData.samples?.tensorfold_living_weights || { tokens_done: 395000 };
+        const agyS = progData.samples?.agy_orchestrator || { tokens_done: 836800 };
+        const px = W - 332, py = 62, pw = 318, ph = 166;
+        roundRect(hud, px, py, pw, ph, 11);
+        hud.fillStyle = "rgba(4, 10, 22, 0.94)"; hud.fill();
+        hud.strokeStyle = "rgba(0, 240, 255, 0.52)"; hud.lineWidth = 1.3; hud.stroke();
+        hud.font = `800 10px "SF Mono", Menlo, monospace`;
+        hud.fillStyle = "#00f0ff";
+        hud.fillText("30.05M-TOKEN 4-LAYER PROGRESSION", px + 12, py + 17);
+        const rows = [
+          { lbl: `1. 0-GPU OPTANE: ${(optS.tokens_done||0).toLocaleString()} / 10M (0 GPUs)`, pct: (optS.tokens_done||0)/targetT, col: "#00e5ff", hl: false },
+          { lbl: `2. BLACKWELL 96G: ${(bwS.tokens_done||0).toLocaleString()} / 10M (VRAM)`, pct: (bwS.tokens_done||0)/targetT, col: "#00ff88", hl: false },
+          { lbl: `3. HYBRID NVMe KV: ${(rtxS.tokens_done||0).toLocaleString()} / 10M (1.15s)`, pct: (rtxS.tokens_done||0)/targetT, col: "#38f0b8", hl: false },
+          { lbl: `4. ★ TENSORFOLD 1.4: 35/40 Folded (vs 40/40 KV)`, pct: 0.875, col: "#ffb84d", hl: true },
+        ];
+        rows.forEach((rw, idx) => {
+          const ry = py + 35 + idx * 27;
+          if (rw.hl) {
+            roundRect(hud, px + 7, ry - 12, pw - 14, 23, 6);
+            hud.fillStyle = "rgba(255, 184, 77, 0.15)"; hud.fill();
+            hud.strokeStyle = "rgba(255, 184, 77, 0.72)"; hud.lineWidth = 1.0; hud.stroke();
+          }
+          hud.fillStyle = rw.hl ? "#ffd480" : "#dceeff";
+          hud.font = `${rw.hl ? "800" : "600"} 9.6px "SF Mono", Menlo, monospace`;
+          hud.fillText(rw.lbl, px + 12, ry);
+          hud.fillStyle = "rgba(255,255,255,0.12)"; hud.fillRect(px + 12, ry + 4, pw - 24, 5.5);
+          hud.fillStyle = rw.col; hud.fillRect(px + 12, ry + 4, Math.max(5, (pw - 24) * Math.min(1, rw.pct)), 5.5);
+        });
+        hud.fillStyle = "#b5a0ff"; hud.font = `700 9.4px "SF Mono", Menlo, monospace`;
+        hud.fillText(`AGY×230B CO-AUTHOR: ${(agyS.tokens_done||0).toLocaleString()} tok • 6 GLSL SHADERS`, px + 12, py + 155);
+
         if (performance.now() < hudToastUntil && hudToastText) {
-          hud.font = `800 13px "SF Mono", Menlo, monospace`;
-          const tw = hud.measureText(hudToastText).width + 32;
-          roundRect(hud, (W - tw) * 0.5, 96, tw, 32, 9);
-          hud.fillStyle = "rgba(0, 240, 255, 0.22)"; hud.fill();
-          hud.strokeStyle = "#00f0ff"; hud.lineWidth = 1.5; hud.stroke();
+          hud.font = `800 12.5px "SF Mono", Menlo, monospace`;
+          const tw = hud.measureText(hudToastText).width + 30;
+          roundRect(hud, (W - tw) * 0.5, 96, tw, 30, 9);
+          hud.fillStyle = "rgba(4, 14, 30, 0.92)"; hud.fill();
+          hud.strokeStyle = "#00f0ff"; hud.lineWidth = 1.4; hud.stroke();
           hud.fillStyle = "#ffffff"; hud.textAlign = "center";
-          hud.fillText(hudToastText, W * 0.5, 117);
+          hud.fillText(hudToastText, W * 0.5, 115);
           hud.textAlign = "left";
         }
 
@@ -2872,22 +3499,35 @@
       hud.strokeStyle = "rgba(0,240,255,0.65)"; hud.lineWidth = 1.5;
       hud.beginPath(); hud.arc(W * 0.5, H * 0.5, 4, 0, Math.PI * 2); hud.stroke();
     } else {
-      // Clean external / chase / wingman / nose HUD when cockpit toggled off
+      // Clean external / chase / wingman / nose HUD when cockpit toggled off (also shows Movie Chapter Banner & 30.05M Card!)
       const curD = getDistrictForZ(car.z);
-      if (sectorBar) {
-        sectorBar.querySelectorAll("button[data-sec]").forEach(b => b.classList.toggle("cur", parseInt(b.dataset.sec, 10) === curD.id - 1));
-      }
       const viewName = (mode === "chase") ? "3RD-PERSON CHASE CAM" : (mode === "wingman" ? "WINGMAN HERO ORBIT" : "WIDE-ANGLE NOSE PANORAMA");
       const subLine = `${curD.name}  •  ALT ${car.y.toFixed(1)}m ${car.y > 70 ? "(ABOVE SKYLINE!)" : ""}  •  ${car.speedKmh} KM/H`;
       hud.font = `600 ${15 * s}px "SF Mono", Menlo, monospace`;
       const pw = Math.max(660 * s, hud.measureText(subLine).width + 48 * s);
       roundRect(hud, 28 * s, H - 122 * s, pw, 94 * s, 14 * s);
-      hud.fillStyle = "rgba(5, 13, 28, 0.82)"; hud.fill();
+      hud.fillStyle = "rgba(4, 10, 22, 0.88)"; hud.fill();
       hud.strokeStyle = accent; hud.lineWidth = 1.6 * s; hud.stroke();
       hud.font = `800 ${22 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
       hud.fillStyle = "#ffffff"; hud.fillText(`CHRONARA SPINNER // ${viewName}`, 48 * s, H - 82 * s);
       hud.font = `600 ${15 * s}px "SF Mono", Menlo, monospace`;
       hud.fillStyle = "#a8e6ff"; hud.fillText(subLine, 48 * s, H - 48 * s);
+      if (movieMode && lastMovieAct >= 0 && MOVIE_ACTS[lastMovieAct]) {
+        const act = MOVIE_ACTS[lastMovieAct];
+        const bwC = Math.min(820 * s, W - 120);
+        const bxC = (W - bwC) * 0.5, byC = 64;
+        roundRect(hud, bxC, byC, bwC, 54 * s, 11 * s);
+        hud.fillStyle = "rgba(4, 10, 22, 0.90)"; hud.fill();
+        hud.strokeStyle = "#00f0ff"; hud.lineWidth = 1.5 * s; hud.stroke();
+        hud.textAlign = "center";
+        hud.font = `800 ${13.5 * s}px "SF Mono", Menlo, monospace`;
+        hud.fillStyle = "#00ff88";
+        hud.fillText(act.title, W * 0.5, byC + 21 * s, bwC - 24);
+        hud.font = `600 ${12 * s}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        hud.fillStyle = "#d4ecff";
+        hud.fillText(act.sub, W * 0.5, byC + 41 * s, bwC - 24);
+        hud.textAlign = "left";
+      }
     }
   }
 
@@ -2895,8 +3535,8 @@
   const loc = {
     uRes: uS("uRes"), uTime: uS("uTime"), uCamPos: uS("uCamPos"), uCamFwd: uS("uCamFwd"),
     uCamRight: uS("uCamRight"), uCamUp: uS("uCamUp"), uFovScale: uS("uFovScale"),
-    uMoodMix: uS("uMoodMix"), uRainIntensity: uS("uRainIntensity"), uCockpitOn: uS("uCockpitOn"),
-    uTier: uS("uTier"), uMaxSteps: uS("uMaxSteps"), uReflSteps: uS("uReflSteps"), uTrafficLanes: uS("uTrafficLanes"),
+    uMoodMix: uS("uMoodMix"), uRainIntensity: uS("uRainIntensity"), uWeather: uS("uWeather"), uCockpitOn: uS("uCockpitOn"),
+    uTier: uS("uTier"), uDetail: uS("uDetail"), uMaxSteps: uS("uMaxSteps"), uReflSteps: uS("uReflSteps"), uTrafficLanes: uS("uTrafficLanes"),
     uSignAtlas: uS("uSignAtlas"), uSkyTex: uS("uSkyTex"), uOrbitTex: uS("uOrbitTex"),
     uCarPos: uS("uCarPos"), uCarFwd: uS("uCarFwd"), uCarRight: uS("uCarRight"), uCarUp: uS("uCarUp"), uShowCar: uS("uShowCar"),
     uFlarePos: uS("uFlarePos"), uFlareCol: uS("uFlareCol"),
@@ -2942,15 +3582,19 @@
       cUp = [cRight[1]*cFwd[2] - cRight[2]*cFwd[1], cRight[2]*cFwd[0] - cRight[0]*cFwd[2], cRight[0]*cFwd[1] - cRight[1]*cFwd[0]];
     } else if (mode === "wingman") {
       showCar = 1.0;
-      fovScale = 1.14;
-      const orbA = t * 0.42;
-      const dist = 12.2;
+      fovScale = 1.18;
+      // Elliptical canyon-safe hero orbit (never clips into skyscrapers!) framing front-3/4 & rear-3/4 dynamically
+      const orbA = 0.62 + t * 0.34;
+      const latX = Math.max(-5.2, Math.min(5.2, Math.sin(orbA) * 5.2));
+      const longZ = Math.cos(orbA) * 9.8;
+      const camZ = car.z + longZ;
+      const safeX = canyonCenter(camZ) + Math.max(-6.4, Math.min(6.4, (car.x - canyonCenter(car.z)) + latX));
       camPos = [
-        car.x + Math.sin(orbA) * dist,
-        Math.max(3.0, car.y + 2.8 + Math.sin(t * 0.65) * 2.2),
-        car.z - Math.cos(orbA) * dist
+        safeX,
+        Math.max(3.2, car.y + 2.3 + Math.sin(t * 0.65) * 1.4),
+        camZ
       ];
-      let dx = car.x - camPos[0], dy = (car.y - 0.3) - camPos[1], dz = car.z - camPos[2];
+      let dx = car.x - camPos[0], dy = (car.y - 0.15) - camPos[1], dz = car.z - camPos[2];
       const dl = Math.hypot(dx, dy, dz) || 1; cFwd = [dx/dl, dy/dl, dz/dl];
       let crx = -cFwd[2], cry = 0, crz = cFwd[0];
       const crl = Math.hypot(crx, cry, crz) || 1; cRight = [crx/crl, cry/crl, crz/crl];
@@ -2994,8 +3638,14 @@
     gl.uniform1f(loc.uFovScale, fovScale);
     gl.uniform1f(loc.uMoodMix, moodSmooth);
     gl.uniform1f(loc.uRainIntensity, rainIntensity);
+    gl.uniform1f(loc.uWeather, weatherValue);
     gl.uniform1f(loc.uCockpitOn, cockpitOn ? 1.0 : 0.0);
     gl.uniform1f(loc.uTier, hwIdx);
+    const movieActObj = (movieMode && lastMovieAct >= 0) ? MOVIE_ACTS[lastMovieAct] : null;
+    const liveDetail = (movieActObj && typeof movieActObj.detailOverride === "number")
+      ? movieActObj.detailOverride
+      : ((hwIdx === 0) ? Math.max(0.08, Math.min(0.92, HW_TIERS[0].optaneProg || 0.12)) : 1.0);
+    gl.uniform1f(loc.uDetail, liveDetail);
     gl.uniform1i(loc.uMaxSteps, tier.maxSteps);
     gl.uniform1i(loc.uReflSteps, tier.reflSteps);
     gl.uniform1i(loc.uTrafficLanes, tier.trafficLanes);
@@ -3031,13 +3681,9 @@
     gl.uniform1i(gl.getUniformLocation(progComp, "uScene"), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB1);
     gl.uniform1i(gl.getUniformLocation(progComp, "uBloom"), 1);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, realTextures[activeRealIdx] || realTextures[2]);
-    gl.uniform1i(gl.getUniformLocation(progComp, "uRealTex"), 3);
     gl.uniform1f(gl.getUniformLocation(progComp, "uTime"), t);
     gl.uniform1f(gl.getUniformLocation(progComp, "uTier"), hwIdx);
-    gl.uniform1f(gl.getUniformLocation(progComp, "uCinemaMix"), cinemaMix);
     gl.uniform1f(gl.getUniformLocation(progComp, "uWarp"), warpIntensity);
-    gl.uniform2f(gl.getUniformLocation(progComp, "uRealPan"), Math.sin(t * 0.25) * 0.025 + car.roll * 0.06, -car.pitch * 0.04);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     drawCockpitAndHud(t);

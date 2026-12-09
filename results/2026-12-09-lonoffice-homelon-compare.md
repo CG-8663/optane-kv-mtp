@@ -33,11 +33,14 @@ Greedy decoding (`temperature: 0`) on the identical `facts.json` + `rules.json` 
 | **TensorFold 1.0.4** (`--slide`) | 23/40 | 4/20 | 15/15 | 58/60 | 2/4 | 0/8 | 3/8 | Overwrote real entities (Golden Gate = 1,312m) |
 | **TensorFold 1.1.1** (`--slide`) | 18/40 | 0/20 | 15/15 | 58/60 | — | — | 6/8 | 14/29 kept; 42/115 unrelated drift |
 | **TensorFold 1.2.9** (`--slide-drift-gate`, #2929) | 9/40 | 0/20 | 15/15 | 58/60 | — | — | 6/8 | 5/29 kept; 14/115 drift (0 neighbour/GK/ctrl) |
+| **TensorFold 1.4.0** (Folded Memory v6, `TF_SLIDE_AUTO=0`) | **35/40** | **0/20\*\*** | **15/15** | 58/60 | — | — | 5/8 | **62.5 s** teach time (>150× faster than 1.2.9); `155/155` restart persistence; 46/115 non-recall drift |
 | **MiniMax-M2.7 230B RTX PRO 6000** (3-Tier KV) | **40/40** | **0/20*** | **15/15** | **60/60** | **4/4** | **8/8** | **8/8** | **135 tok/s**, 52 ms cached prompt (`345 tok` hit), 4.94 / 7.65 GB/s NVMe KV save/restore (34.98× warm TTFT speedup) |
 | **MiniMax-M2.7 230B 0-GPU Optane DAX** (`homelon`) | **1/1** (sample) | **0/1** | **1/1** | **1/1** | **1/1** | **1/1** | **1/1** | **1.38 tok/s**, 8 s cold 61 GiB mmap load |
 
-\*Hand-checked: 3 abstentions in `kv-facts` mentioned the reference entity by contrast without overwriting the real entity; baseline false positive (`"sable"` inside `"usable"`) and narrow no-break space (`U+202F`) fixed in `living-weights-harness` commit `50d4c03`.
+\*Hand-checked: 3 abstentions in `kv-facts` mentioned the reference entity by contrast without overwriting the real entity; baseline false positive (`"sable"` inside `"usable"`) and narrow no-break space (`U+202F`) fixed in `living-weights-harness` commit `50d4c03` (linked upstream in merged PR `ashhart/TensorFold#7175`).
+\*\*Hand-checked: 2 regex hits (`f06`, `f20`) were clean abstentions citing stored facts by contrast without overwriting any real entity.
 
-## 4. Interactive Comparison & 3D Engine Walkthrough
+## 4. Interactive Comparison, 3D Engine Walkthrough & Studio Narration
 
-Added [`docs/compare.html`](../docs/compare.html) (live at `https://optane.chronara.io/compare.html`) with an interactive zero-dependency WebGL2 3D helical tower, per-test side-by-side real output explorer, and 3D engine architecture comparison (TensorFold `/slide` `slide_tower.js` + live MiniMax-M2.7 WebGL2 shader generation at `125.1 tok/s`).
+- Added [`docs/compare.html`](../docs/compare.html) (live at `https://optane.chronara.io/compare.html`) with an interactive zero-dependency WebGL2 3D helical tower, per-test side-by-side real output explorer (including TensorFold 1.4.0 Folded Memory v6), and 3D engine architecture comparison (TensorFold `/slide` `slide_tower.js` + live MiniMax-M2.7 WebGL2 shader generation at `125.1 tok/s`).
+- Added studio voiceover [`docs/audio/vo-tensorfold.mp3`](../docs/audio/vo-tensorfold.mp3) wired into [`docs/index.html`](../docs/index.html) (`startNarratedTour()` 4-stage tour & Sector 4 TensorFold Helical Neural Tower briefing).

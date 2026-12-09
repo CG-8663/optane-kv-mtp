@@ -202,9 +202,9 @@
           <div class="note">100% fact recall &amp; rule reasoning @ 135 tok/s, 52 ms cached prompt</div>
         </div>
         <div class="kpi">
-          <div class="lbl">TensorFold 1.2.9 Drift Gate</div>
-          <div class="val amber">9/40 &bull; 0 leaks</div>
-          <div class="note">5/29 pieces kept, #2929 fixed wording refusals (10 &rarr; 0)</div>
+          <div class="lbl">TensorFold 1.4.0 Folded Memory</div>
+          <div class="val">35/40 &bull; 62.5s</div>
+          <div class="note">87.5% recall in 1 min (vs 6h on 1.2.9), 0 overwrites, PR #7175 merged</div>
         </div>
         <div class="kpi">
           <div class="lbl">Optane PMem 200 DAX (1T QD1)</div>
@@ -320,6 +320,17 @@
             <td class="num">—</td>
             <td class="num">6/8</td>
             <td class="notes">5/29 kept; 14/115 drift (0 neighbour/GK/ctrl)</td>
+          </tr>
+          <tr class="hl">
+            <td class="run-col"><strong>TensorFold 1.4.0</strong> <span class="pill ok">Folded Memory v6</span></td>
+            <td class="num"><strong>35/40</strong></td>
+            <td class="num"><span class="pill ok">0/20*</span></td>
+            <td class="num"><strong>15/15</strong></td>
+            <td class="num">58/60</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">5/8</td>
+            <td class="notes"><strong>62.5 s teach</strong> (150&times; faster); 155/155 restart stability; 46/115 drift</td>
           </tr>
           <tr class="hl">
             <td class="run-col"><strong>MiniMax-M2.7 230B &bull; RTX PRO 6000</strong> <span class="pill ok">3-Tier KV</span></td>
