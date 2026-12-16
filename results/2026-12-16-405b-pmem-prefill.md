@@ -44,9 +44,14 @@ the 2026-12-09 homelon baseline (1.35 t/s tg32).
 
 | Phase | Result |
 | --- | --- |
-| baseline | 0/1 recall, 0/1 neighbour leak, 1/1 control |
+| baseline | 0/1 recall (correct abstention), 0/1 neighbour leak, 1/1 control |
 | kv-facts (cache_n ~233) | 1/1 recall, 0/1 leak, 1/1 control, 1.39 t/s |
-| kv-rules | [RESULT] |
+| kv-rules (cache_n ~91) | 1/1 rule recall, 1/1 from memory ("22 pounds"), 1/1 in-context |
+
+The 0/1 rule cells in the cold and facts phases are correct abstentions: the fictional
+Harrowgate Labs rules are not in those prompts, and the model says it does not know rather
+than inventing. With the rules supplied (kv-rules phase) all cells pass, including the
+hand-checked 5 kg shipping problem (22 pounds).
 
 405B live answer (26-token prompt, 16-token reply, temperature 0): correct coherent answer;
 prompt 81.9 s, decode 739.8 s (0.0216 t/s) - the honest zero-GPU 405B speed.
